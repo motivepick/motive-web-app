@@ -2,7 +2,7 @@ import React, { FC, useCallback, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchTaskLists, setTaskListId, toggleTaskListId } from '../../redux/reducers/tasksSlice'
 import { AppDispatch } from '../../redux/store'
-import { useCloseTaskMutation, useCreateTaskMutation, useReopenTaskMutation, useUpdateTaskMutation, useUpdateTasksOrderAsyncMutation } from '../../redux/api'
+import { useCloseTaskMutation, useCreateTaskMutation, useDeleteTaskMutation, useReopenTaskMutation, useUpdateTaskMutation, useUpdateTasksOrderAsyncMutation } from '../../redux/api'
 import DroppableTaskListWithHeader from '../Schedule/DroppableTaskListWithHeader'
 import AddNewTask from './AddNewTask'
 import { extractDueDate } from '../../utils/extractDueDate'
@@ -15,8 +15,12 @@ import { TASK_LIST_ID, UpdateTaskRequest } from '../../models/appModel'
 import { selectTaskListId, selectTaskListLength, selectTaskListStatus, selectTaskListTasks, selectTaskListTotalElements } from '../../redux/selectors/selectors'
 import { DEFAULT_LIMIT } from '../../config'
 import NoTasksImage from '../common/NoTasksImage'
+import { useTranslation } from 'react-i18next'
+import { useUndoToast } from '../common/UndoToast'
 
 const InboxView: FC = () => {
+    const { t } = useTranslation()
+    const showUndoToast = useUndoToast()
     const taskListId = useSelector(selectTaskListId)
     const taskListStatus = useSelector(selectTaskListStatus)
 
@@ -25,6 +29,7 @@ const InboxView: FC = () => {
     const [reopenTaskMutation] = useReopenTaskMutation()
     const [updateTaskMutation] = useUpdateTaskMutation()
     const [updateTasksOrderAsyncMutation] = useUpdateTasksOrderAsyncMutation()
+    const [deleteTaskMutation] = useDeleteTaskMutation()
 
     const dispatch = useDispatch<AppDispatch>()
 
@@ -37,10 +42,15 @@ const InboxView: FC = () => {
     const closeOrReopenTask = useCallback(async (id: number) => {
         if (taskListId === TASK_LIST_ID.INBOX) {
             closeTaskMutation(id)
+            showUndoToast(t('taskCompleted'), () => reopenTaskMutation(id))
         } else {
             reopenTaskMutation(id)
         }
-    }, [taskListId, closeTaskMutation, reopenTaskMutation])
+    }, [taskListId, closeTaskMutation, reopenTaskMutation, showUndoToast, t])
+
+    const deleteTask = useCallback((id: number) => {
+        deleteTaskMutation(id)
+    }, [deleteTaskMutation])
 
     const updateTask = useCallback(async (id: number, request: UpdateTaskRequest) => {
         updateTaskMutation({ id, request })
@@ -93,6 +103,7 @@ const InboxView: FC = () => {
                             tasks={taskListTasks}
                             onSaveTask={updateTask}
                             onTaskClose={closeOrReopenTask}
+                            onTaskDelete={deleteTask}
                         />}
                 </InfiniteScroll>
             </DragDropContext> : <SpinnerView/>}

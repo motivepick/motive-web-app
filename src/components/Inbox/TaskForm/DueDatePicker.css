@@ -1,0 +1,21 @@
+.due-date-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+}
+
+.due-date-picker-calendar {
+    position: relative;
+    overflow: hidden;
+}
+
+/* The native date input is invisible but covers the button, so a click (or a tap on mobile) opens the native picker */
+.due-date-picker-calendar input[type=date] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}

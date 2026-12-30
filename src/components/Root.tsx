@@ -11,6 +11,7 @@ import ProtectedRoute from './ProtectedRoute'
 import { TASK_LIST_ID } from '../models/appModel'
 import { DEFAULT_LIMIT } from '../config'
 import { SCHEDULE_TAG } from '../redux/tags'
+import { UndoToastProvider } from './common/UndoToast'
 
 const Root: FC = () => {
     const dispatch = useDispatch<AppDispatch>()
@@ -32,13 +33,15 @@ const Root: FC = () => {
     const { data: user, isLoading } = useFetchUserQuery()
 
     return (
-        <div className="container-xl">
-            {isLoading ? <Spinner/> : <ProtectedRoute isAllowed={!!user} redirectPath="/login">
-                <Navigation isTemporaryUserLoggedIn={user?.temporary} onAllTasksClick={handleAllTasksClick} onSynchronize={handleSynchronize}/>
-                <Outlet/>
-                <Footer/>
-            </ProtectedRoute>}
-        </div>
+        <UndoToastProvider>
+            <div className="container-xl">
+                {isLoading ? <Spinner/> : <ProtectedRoute isAllowed={!!user} redirectPath="/login">
+                    <Navigation isTemporaryUserLoggedIn={user?.temporary} onAllTasksClick={handleAllTasksClick} onSynchronize={handleSynchronize}/>
+                    <Outlet/>
+                    <Footer/>
+                </ProtectedRoute>}
+            </div>
+        </UndoToastProvider>
     )
 }
 

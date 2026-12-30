@@ -1,5 +1,7 @@
+import { faTrashCan } from '@fortawesome/free-regular-svg-icons/faTrashCan'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { DateTime } from 'luxon'
-import React, { FC, FormEvent, MouseEvent, PropsWithChildren, useCallback, useState } from 'react'
+import React, { FC, KeyboardEvent, MouseEvent, PropsWithChildren, useCallback, useEffect, useState } from 'react'
 import { Draggable, DraggableProps } from '@hello-pangea/dnd'
 import { useTranslation } from 'react-i18next'
 import { CheckMark } from '../common/task-header/check-mark'
@@ -7,29 +9,53 @@ import { Title } from '../common/task-header/title'
 import { API_URL, TASK_DESCRIPTION_LIMIT, TASK_NAME_LIMIT } from '../../config'
 import { UpdateTaskRequest } from '../../models/appModel'
 import { extractDueDate } from '../../utils/extractDueDate'
-
-import { CustomInput } from '../common/CustomInput'
+import { TaskNameInput } from './TaskForm/TaskNameInput'
+import { DescriptionInput } from './TaskForm/DescriptionInput'
+import { DueDatePicker } from './TaskForm/DueDatePicker'
 
 import './Task.css'
-import { DateTimeMaybeValid } from 'luxon/src/datetime'
 import TaskStatusBar from './TaskStatusBar'
 
-const DUE_DATE_FORMAT = 'yyyy-MM-dd'
+const CONTROL_CLASS_NAMES = ['complete-circle', 'incomplete-circle', 'task-form', 'task-name-input']
 
-const CONTROL_CLASS_NAMES = ['complete-circle', 'incomplete-circle', 'task-form']
+const DELETE_CONFIRMATION_TIMEOUT_MS = 3000
+
+const DeleteButton: FC<{ onDelete: () => void }> = ({ onDelete }) => {
+    const { t } = useTranslation()
+    const [confirming, setConfirming] = useState(false)
+
+    useEffect(() => {
+        if (!confirming) return
+        const timeout = setTimeout(() => setConfirming(false), DELETE_CONFIRMATION_TIMEOUT_MS)
+        return () => clearTimeout(timeout)
+    }, [confirming])
+
+    return (
+        <button
+            type="button"
+            className={`btn btn-sm ${confirming ? 'btn-danger' : 'btn-outline-danger'}`}
+            onClick={() => confirming ? onDelete() : setConfirming(true)}
+        >
+            <FontAwesomeIcon icon={faTrashCan}/> {t(confirming ? 'task.confirmDelete' : 'task.delete')}
+        </button>
+    )
+}
 
 interface TaskItemProps {
     detailsShown: boolean
     name: string
     description?: string | null
-    dueDate: DateTimeMaybeValid | null
+    dueDate: DateTime | null
+    showDueDate: boolean
     closed: boolean
     handleTaskClick: (e: MouseEvent<HTMLElement>) => void
     handleTaskClose: () => Promise<void>
+    hideDetails: () => void
     saveName: (name: string) => string
-    saveDescription: (description: string) => string
+    saveDescription: (description: string) => void
     forceSaveDescription: (description: string) => void
-    saveDate: (dueDate: string) => string
+    saveDate: (dueDate: DateTime | null) => void
+    deleteTask: () => void
 }
 
 const TaskItem: FC<TaskItemProps> = props => {
@@ -37,46 +63,56 @@ const TaskItem: FC<TaskItemProps> = props => {
         name,
         description,
         dueDate,
+        showDueDate,
         closed,
         detailsShown,
         handleTaskClick,
         handleTaskClose,
+        hideDetails,
         saveName,
         saveDescription,
         forceSaveDescription,
-        saveDate
+        saveDate,
+        deleteTask
     } = props
     const { t } = useTranslation()
+
+    const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+        if (detailsShown && e.key === 'Escape') {
+            hideDetails()
+        }
+    }
+
     return (
         <div className="task-container">
-            <div className="task" onClick={handleTaskClick}>
+            <div className={`task ${detailsShown ? 'task-expanded' : ''}`} onClick={handleTaskClick} onKeyDown={handleKeyDown}>
                 <div className="task-header">
                     <CheckMark toggled={closed} onToggle={handleTaskClose}/>
                     <div className="task-body">
-                        <Title dimmedStyle={closed}>{name}</Title>
-                        <TaskStatusBar description={description} dueDate={dueDate} closed={closed}/>
+                        {detailsShown
+                            ? <TaskNameInput value={name} onSave={saveName} maxLength={TASK_NAME_LIMIT}/>
+                            : <>
+                                <Title dimmedStyle={closed}>{name}</Title>
+                                <TaskStatusBar description={description} dueDate={showDueDate ? dueDate : null} closed={closed}/>
+                            </>}
                     </div>
                 </div>
 
                 {detailsShown &&
-                    <form className="task-form" onSubmit={(e: FormEvent<HTMLFormElement>) => e.preventDefault()} data-testid="task-form">
-                        <div className="mb-3">
-                            <CustomInput type="text" value={name} onSave={saveName} maxLength={TASK_NAME_LIMIT}/>
+                    <div className="task-form" data-testid="task-form">
+                        <DueDatePicker value={dueDate} onChange={saveDate}/>
+                        <DescriptionInput
+                            placeholder={t('task.description')}
+                            value={description ?? ''}
+                            onSave={saveDescription}
+                            onForceSave={forceSaveDescription}
+                            maxLength={TASK_DESCRIPTION_LIMIT}
+                        />
+                        <div className="task-form-actions">
+                            <DeleteButton onDelete={deleteTask}/>
+                            <button type="button" className="btn btn-sm btn-primary" onClick={hideDetails}>{t('task.done')}</button>
                         </div>
-                        <div className="mb-3">
-                            <CustomInput type="date" value={dueDate && dueDate.toFormat(DUE_DATE_FORMAT)} onSave={saveDate} maxLength={DUE_DATE_FORMAT.length}/>
-                        </div>
-                        <div className="mb-3 task-form-description">
-                            <CustomInput
-                                type="textarea"
-                                placeholder={t('task.description')}
-                                value={description}
-                                onSave={saveDescription}
-                                onForceSave={forceSaveDescription}
-                                maxLength={TASK_DESCRIPTION_LIMIT}
-                            />
-                        </div>
-                    </form>
+                    </div>
                 }
             </div>
         </div>
@@ -114,16 +150,19 @@ interface Props extends DraggableProps {
     name: string
     description?: string | null
     dueDate?: string | null
+    showDueDate?: boolean
     closed: boolean
     isDraggable: boolean
     saveTask: (id: number, task: UpdateTaskRequest) => void
     onTaskClose: (id: number) => void
+    onTaskDelete: (id: number) => void
 }
 
 const Task: FC<Props> = props => {
-    const { id, name, description, dueDate, isDraggable, index, saveTask, onTaskClose } = props
+    const { id, name, description, dueDate, showDueDate = true, isDraggable, index, saveTask, onTaskClose, onTaskDelete } = props
     const [detailsShown, setDetailsShown] = useState(false)
     const [closed, setClosed] = useState(props.closed)
+    const parsedDueDate = dueDate ? DateTime.fromISO(dueDate) : null
 
     const handleTaskClose = useCallback(async () => {
         setClosed(closed => !closed)
@@ -136,42 +175,48 @@ const Task: FC<Props> = props => {
         }
     }, [])
 
+    const hideDetails = useCallback(() => setDetailsShown(false), [])
+
     const saveName = useCallback((name: string) => {
-        const task = extractDueDate(name ? name.trim() : '')
+        const task = extractDueDate(name.trim())
         saveTask(id, task)
         return task.name
     }, [id, saveTask])
 
     const saveDescription = useCallback((description: string) => {
-        const task: UpdateTaskRequest = { description }
-        saveTask(id, task)
-        return task.description ?? ''
+        saveTask(id, { description })
     }, [id, saveTask])
 
     const forceSaveDescription = useCallback((value: string) => {
         navigator.sendBeacon(`${API_URL}/tasks/${id}`, new Blob([JSON.stringify({ description: value })], { type: 'application/json' }))
     }, [id])
 
-    const saveDate = useCallback((dueDate: string) => {
-        const task: UpdateTaskRequest = { dueDate: dueDate ? DateTime.fromISO(dueDate).endOf('day').toUTC() : null, deleteDueDate: !dueDate }
-        saveTask(id, task)
-        return task.dueDate?.toFormat('yyyy-MM-dd') ?? ''
-    }, [id, saveTask])
+    const saveDate = useCallback((date: DateTime | null) => {
+        const unchanged = date === null ? parsedDueDate === null : parsedDueDate !== null && date.hasSame(parsedDueDate, 'day')
+        if (!unchanged) {
+            saveTask(id, { dueDate: date ? date.endOf('day').toUTC() : null, deleteDueDate: !date })
+        }
+    }, [id, saveTask, dueDate])
+
+    const deleteTask = useCallback(() => onTaskDelete(id), [id, onTaskDelete])
 
     return (
         <DraggableWrapper id={id} index={index} isDraggable={isDraggable}>
             <TaskItem
                 name={name}
                 description={description}
-                dueDate={dueDate ? DateTime.fromISO(dueDate) : null}
+                dueDate={parsedDueDate}
+                showDueDate={showDueDate}
                 closed={closed}
                 detailsShown={detailsShown}
                 handleTaskClick={handleTaskClick}
                 handleTaskClose={handleTaskClose}
+                hideDetails={hideDetails}
                 saveName={saveName}
                 saveDescription={saveDescription}
                 forceSaveDescription={forceSaveDescription}
                 saveDate={saveDate}
+                deleteTask={deleteTask}
             />
         </DraggableWrapper>
     )

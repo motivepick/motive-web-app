@@ -1,5 +1,6 @@
 import { DraggableChildrenFn, Droppable, DroppableProvided, DroppableStateSnapshot } from '@hello-pangea/dnd'
-import React, { FC } from 'react'
+import React, { FC, KeyboardEvent, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ITask, TASK_LIST_ID, UpdateTaskRequest } from '../../models/appModel'
 import ScheduleHeader from '../common/ScheduleHeader'
 import Task from '.././Inbox/Task'
@@ -11,9 +12,12 @@ interface SectionedDroppableTaskListProps {
     header?: string
     isDraggable?: boolean
     isDropDisabled?: boolean
+    showDueDate?: boolean
     tasks: ITask[]
     onSaveTask: (id: number, request: UpdateTaskRequest) => void
     onTaskClose: (id: number) => void
+    onTaskDelete: (id: number) => void
+    onAddTask?: (name: string) => void
 }
 
 const noop: DraggableChildrenFn = () => null
@@ -30,8 +34,10 @@ const TaskList = ({
                       droppableProps,
                       placeholder,
                       isDraggable,
+                      showDueDate,
                       tasks,
                       onTaskClose,
+                      onTaskDelete,
                       onSaveTask
 }: SectionedDroppableTaskListProps & DroppableProvided) =>
     <div {...droppableProps} ref={innerRef}>
@@ -45,8 +51,10 @@ const TaskList = ({
                 name={task.name!}
                 description={task.description}
                 dueDate={task.dueDate}
+                showDueDate={showDueDate}
                 closed={droppableId === TASK_LIST_ID.CLOSED}
                 onTaskClose={onTaskClose}
+                onTaskDelete={onTaskDelete}
                 saveTask={onSaveTask}
             >
                 {noop}
@@ -55,11 +63,36 @@ const TaskList = ({
         {placeholder}
     </div>
 
+const AddTaskInput: FC<{ onAddTask: (name: string) => void, onDone: () => void }> = ({ onAddTask, onDone }) => {
+    const { t } = useTranslation()
+    const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+        const input = e.currentTarget
+        if (e.key === 'Enter' && input.value.trim()) {
+            onAddTask(input.value.trim())
+            input.value = ''
+        } else if (e.key === 'Escape') {
+            onDone()
+        }
+    }
+    return (
+        <input
+            className="form-control mb-2"
+            type="text"
+            placeholder={t('new.task')}
+            onKeyDown={handleKeyDown}
+            onBlur={e => !e.currentTarget.value.trim() && onDone()}
+            autoFocus
+        />
+    )
+}
+
 const DroppableTaskListWithHeader: FC<SectionedDroppableTaskListProps> = (props) => {
-    const { droppableId, header, isDropDisabled } = props
+    const { droppableId, header, isDropDisabled, tasks, onAddTask } = props
+    const [addingTask, setAddingTask] = useState(false)
     return (
         <>
-            {header && <ScheduleHeader>{header}</ScheduleHeader>}
+            {header && <ScheduleHeader onAddTaskClick={onAddTask && (() => setAddingTask(true))}>{header}</ScheduleHeader>}
+            {onAddTask && addingTask && <AddTaskInput onAddTask={onAddTask} onDone={() => setAddingTask(false)}/>}
             <Droppable droppableId={droppableId} isDropDisabled={isDropDisabled || false}>
                 {(dropProvided: DroppableProvided, dropSnapshot: DroppableStateSnapshot) =>
                     header

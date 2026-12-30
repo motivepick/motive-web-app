@@ -1,0 +1,14 @@
+.undo-toast-container {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1090;
+    max-width: calc(100% - 2rem);
+}
+
+.undo-toast-button {
+    color: var(--bs-warning);
+    text-decoration: none;
+    font-weight: 600;
+}

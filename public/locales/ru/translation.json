@@ -27,5 +27,16 @@
   "futureTasks": "Будущие задачи",
   "overdueTasks": "Просроченные задачи",
   "noTasksAlt": "Задач нет!",
-  "noTasksImg": "/images/no-tasks-ru.png"
+  "noTasksImg": "/images/no-tasks-ru.png",
+  "task.done": "Готово",
+  "task.delete": "Удалить",
+  "task.confirmDelete": "Нажмите ещё раз, чтобы удалить",
+  "dueDatePicker.today": "Сегодня",
+  "dueDatePicker.tomorrow": "Завтра",
+  "dueDatePicker.nextWeek": "След. неделя",
+  "dueDatePicker.pickDate": "Выбрать дату",
+  "dueDatePicker.noDate": "Без даты",
+  "taskCompleted": "Задача выполнена",
+  "undo": "Отменить",
+  "addTask": "Добавить"
 }

@@ -48,6 +48,12 @@ export const api = createApi({
                 method: 'PUT'
             })
         }),
+        deleteTask: builder.mutation<ITask, number>({
+            query: (id) => ({
+                url: `/tasks/${id}`,
+                method: 'DELETE'
+            })
+        }),
         updateTask: builder.mutation<ITask, { id: number, request: UpdateTaskRequest }>({
             query: ({ id, request }) => ({
                 url: `/tasks/${id}`,
@@ -66,5 +72,6 @@ export const {
     useCloseTaskMutation,
     useReopenTaskMutation,
     useUpdateTaskMutation,
+    useDeleteTaskMutation,
     useFetchScheduleQuery
 } = api

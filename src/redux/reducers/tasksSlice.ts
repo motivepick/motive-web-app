@@ -166,8 +166,11 @@ const tasksSlice = createSlice({
             })
             .addMatcher(api.endpoints.createTask.matchFulfilled, (state, { payload }) => {
                 const taskList = state.taskLists[TASK_LIST_ID.INBOX]
-                taskList.totalElements += 1
-                taskList.allIds.unshift(payload.id)
+                // If the inbox is not loaded yet, the task will come with it, otherwise it would be duplicated
+                if (taskList.status === 'SUCCEEDED') {
+                    taskList.totalElements += 1
+                    taskList.allIds.unshift(payload.id)
+                }
                 state.byId[payload.id] = payload
                 if (state.taskLists[TASK_LIST_ID.SCHEDULE_0].status === 'SUCCEEDED' && payload.dueDate) {
                     SCHEDULE_TASK_LIST_IDS.forEach(it => prependTaskIfScheduled(state.taskLists[it], payload))
@@ -187,7 +190,7 @@ const tasksSlice = createSlice({
             .addMatcher(api.endpoints.reopenTask.matchFulfilled, (state, { payload }) => {
                 state.taskLists[TASK_LIST_ID.CLOSED].totalElements -= 1
                 removeTask(state.taskLists[TASK_LIST_ID.CLOSED], payload.id)
-                if (state.taskLists[TASK_LIST_ID.INBOX].status === 'SUCCEEDED') {
+                if (state.taskLists[TASK_LIST_ID.INBOX].status === 'SUCCEEDED' && !state.taskLists[TASK_LIST_ID.INBOX].allIds.includes(payload.id)) {
                     state.taskLists[TASK_LIST_ID.INBOX].totalElements += 1
                     state.taskLists[TASK_LIST_ID.INBOX].allIds.unshift(payload.id)
                 }
@@ -203,6 +206,15 @@ const tasksSlice = createSlice({
                     })
                 }
                 state.byId[payload.id] = payload
+            })
+            .addMatcher(api.endpoints.deleteTask.matchPending, (state, { meta }) => {
+                const taskId = meta.arg.originalArgs
+                Object.values(state.taskLists)
+                    .filter(taskList => taskList.allIds.includes(taskId))
+                    .forEach(taskList => {
+                        taskList.totalElements -= 1
+                        removeTask(taskList, taskId)
+                    })
             })
             .addMatcher(api.endpoints.updateTasksOrderAsync.matchPending, (state, { meta }) => {
                 const { sourceListId, taskId, destinationListId, destinationIndex } = meta.arg.originalArgs

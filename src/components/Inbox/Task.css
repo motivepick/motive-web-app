@@ -31,8 +31,21 @@
 
 .task-form {
     padding: .65rem .6rem;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
 }
 
-.task-form-description {
-    margin-bottom: 0
+.task-form-actions {
+    display: flex;
+    justify-content: space-between;
+}
+
+.task-expanded {
+    box-shadow: 0 0 0 1px var(--bs-border-color);
+}
+
+.task-expanded .task-body {
+    flex-grow: 1;
+    padding: 6px .6rem 6px 0;
 }

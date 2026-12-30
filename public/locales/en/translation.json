@@ -26,5 +26,16 @@
   "futureTasks": "Future Tasks",
   "overdueTasks": "Overdue Tasks",
   "noTasksAlt": "No tasks!",
-  "noTasksImg": "/images/no-tasks-en.png"
+  "noTasksImg": "/images/no-tasks-en.png",
+  "task.done": "Done",
+  "task.delete": "Delete",
+  "task.confirmDelete": "Click again to delete",
+  "dueDatePicker.today": "Today",
+  "dueDatePicker.tomorrow": "Tomorrow",
+  "dueDatePicker.nextWeek": "Next week",
+  "dueDatePicker.pickDate": "Pick a date",
+  "dueDatePicker.noDate": "No date",
+  "taskCompleted": "Task completed",
+  "undo": "Undo",
+  "addTask": "Add task"
 }
