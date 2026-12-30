@@ -30,8 +30,8 @@ const openPicker = (e: MouseEvent<HTMLInputElement>) => {
 
 export const DueDatePicker: FC<Props> = ({ value, onChange }) => {
     const { t } = useTranslation()
-    const activeOption = value ? QUICK_OPTIONS.find(it => value.hasSame(it.date(), 'day')) : undefined
-    const customDateSelected = value !== null && activeOption === undefined
+    const activeOption = value ? QUICK_OPTIONS.find(it => value.hasSame(it.date(), 'day')) ?? null : null
+    const customDateSelected = value !== null && activeOption === null
 
     const handleDateInputChange = (isoDate: string) => {
         if (!isoDate) {

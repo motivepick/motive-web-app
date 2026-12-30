@@ -13,7 +13,9 @@ interface Toast {
     onUndo: () => void
 }
 
-const UndoToastContext = createContext<ShowUndoToast>(() => undefined)
+const UndoToastContext = createContext<ShowUndoToast>(() => {
+    // No-op outside of the provider
+})
 
 export const useUndoToast = (): ShowUndoToast => useContext(UndoToastContext)
 
