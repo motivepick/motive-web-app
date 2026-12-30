@@ -91,10 +91,8 @@ const TaskItem: FC<TaskItemProps> = props => {
                     <div className="task-body">
                         {detailsShown
                             ? <TaskNameInput value={name} onSave={saveName} maxLength={TASK_NAME_LIMIT}/>
-                            : <>
-                                <Title dimmedStyle={closed}>{name}</Title>
-                                <TaskStatusBar description={description} dueDate={showDueDate ? dueDate : null} closed={closed}/>
-                            </>}
+                            : <Title dimmedStyle={closed}>{name}</Title>}
+                        <TaskStatusBar description={description} dueDate={showDueDate ? dueDate : null} closed={closed}/>
                     </div>
                 </div>
 

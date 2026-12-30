@@ -96,7 +96,7 @@ const DroppableTaskListWithHeader: FC<SectionedDroppableTaskListProps> = (props)
             <Droppable droppableId={droppableId} isDropDisabled={isDropDisabled || false}>
                 {(dropProvided: DroppableProvided, dropSnapshot: DroppableStateSnapshot) =>
                     header
-                        ? <div className={`task-list-container ${getBackgroundColorClassName(dropSnapshot)}`}>
+                        ? <div className={`task-list-container ${tasks.length === 0 ? 'empty' : ''} ${getBackgroundColorClassName(dropSnapshot)}`}>
                             <TaskList {...dropProvided} {...props} />
                         </div>
                         : <TaskList {...dropProvided} {...props} />}

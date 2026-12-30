@@ -36,8 +36,10 @@
     cursor: pointer;
 }
 
+/* The form starts at the title column (the check mark button is 47px wide) */
 .task-form {
-    padding: var(--ms-space-1) var(--ms-space-3) var(--ms-space-4);
+    padding: var(--ms-space-1) var(--ms-space-3) var(--ms-space-4) 47px;
+    animation: task-form-appear .18s ease-out;
     display: flex;
     flex-direction: column;
     gap: var(--ms-space-3);
@@ -48,9 +50,44 @@
     justify-content: space-between;
 }
 
+@keyframes task-form-appear {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .task-form {
+        animation: none;
+    }
+}
+
+/* Opening a task must not move anything: only the shadow changes and the form appears below the header */
 .task-expanded, .task-expanded:hover {
     box-shadow: var(--ms-shadow-raised);
-    margin: var(--ms-space-2) 0 var(--ms-space-3);
+}
+
+/* The title is edited in place, so the input looks exactly like the title it replaces */
+.task-expanded .form-control.task-name-input {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    word-spacing: inherit;
+    color: var(--ms-text);
+    min-height: 0;
+    resize: none;
+    overflow: hidden;
+}
+
+/* The description is right below in the form, the date stays as a live preview of the picked value */
+.task-expanded .task-status-description {
+    visibility: hidden;
 }
 
 .task-expanded .task-body {
@@ -59,12 +96,12 @@
 }
 
 /* Inside the white card the inputs are tinted instead of floating on a shadow */
-.task-expanded .form-control {
+.task-expanded .form-control:not(.task-name-input) {
     background-color: var(--ms-page-bg);
     box-shadow: none;
 }
 
-.task-expanded .form-control:focus {
+.task-expanded .form-control:not(.task-name-input):focus {
     background-color: var(--ms-surface);
     box-shadow: var(--ms-focus-ring);
 }

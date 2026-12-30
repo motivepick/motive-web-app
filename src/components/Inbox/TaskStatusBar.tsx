@@ -18,7 +18,7 @@ const TaskStatusBar: FC<TaskItemProps> = props => {
         <div className="text-secondary" style={{ display: 'flex', gap: '16px', fontSize: '.875em' }}>
             {dueDate && <DueDate dimmedStyle={closed} value={dueDate}/>}
             {description && <span
-                className={closed ? 'dimmed' : ''}
+                className={`task-status-description${closed ? ' dimmed' : ''}`}
                 style={{ textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: '500px' }}
             >
                 <FontAwesomeIcon icon={faNoteSticky} data-testid="description-icon"/> {description}
