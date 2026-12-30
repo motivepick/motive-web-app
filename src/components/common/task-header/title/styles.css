@@ -1,7 +1,7 @@
 .dimmed {
-    color: #8E8E93;
+    color: var(--ms-text-tertiary);
 }
 
 .dimmed a {
-    color: #8E8E93;
+    color: var(--ms-text-tertiary);
 }

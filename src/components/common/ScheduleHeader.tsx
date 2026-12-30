@@ -10,19 +10,12 @@ interface Props {
 const ScheduleHeader: FC<PropsWithChildren<Props>> = ({ children, onAddTaskClick }) => {
     const { t } = useTranslation()
     return (
-        <div className="row align-items-center" style={{ padding: '10px 4px 6px 4px', textTransform: 'uppercase', fontSize: '80%' }}>
-            <div className="col" style={{ color: '#8E8E93' }}>{children}</div>
+        <div className="section-title">
+            <span className="section-title-label schedule-header-label">{children}</span>
             {onAddTaskClick &&
-                <div className="col-auto">
-                    <button
-                        type="button"
-                        className="btn btn-link btn-sm p-0 text-secondary"
-                        style={{ fontSize: 'inherit', textTransform: 'inherit', textDecoration: 'none' }}
-                        onClick={onAddTaskClick}
-                    >
-                        <FontAwesomeIcon icon={faPlus}/> {t('addTask')}
-                    </button>
-                </div>}
+                <button type="button" className="section-title-action" onClick={onAddTaskClick}>
+                    <FontAwesomeIcon icon={faPlus}/> {t('addTask')}
+                </button>}
         </div>
     )
 }

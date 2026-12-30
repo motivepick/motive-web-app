@@ -1,14 +1,25 @@
 .undo-toast-container {
     position: fixed;
-    bottom: 1.5rem;
+    bottom: var(--ms-space-5);
     left: 50%;
     transform: translateX(-50%);
     z-index: 1090;
     max-width: calc(100% - 2rem);
 }
 
+.undo-toast-container .toast {
+    --bs-toast-border-radius: var(--ms-radius-lg);
+    --bs-toast-box-shadow: var(--ms-shadow-raised);
+    background-color: #1d1d1f !important;
+    color: #f5f5f7 !important;
+}
+
+[data-bs-theme=dark] .undo-toast-container .toast {
+    background-color: #2c2c2e !important;
+}
+
 .undo-toast-button {
-    color: var(--bs-warning);
+    color: #409cff;
     text-decoration: none;
     font-weight: 600;
 }

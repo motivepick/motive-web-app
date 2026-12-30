@@ -18,7 +18,7 @@ const DropdownNav: FC<Props> = ({ onSynchronize, isTemporaryUserLoggedIn }) => {
 
     return (
         <li className="nav-item dropdown">
-            <a href="#" className="nav-link" aria-expanded="false" data-bs-toggle="dropdown">
+            <a href="#" className="nav-link" aria-expanded="false" aria-label="Menu" data-bs-toggle="dropdown">
                 <Icon icon="fa-solid fa-bars"/>
             </a>
             <ul className="dropdown-menu dropdown-menu-end">
@@ -30,29 +30,24 @@ const DropdownNav: FC<Props> = ({ onSynchronize, isTemporaryUserLoggedIn }) => {
                 {isTemporaryUserLoggedIn && <>
                     <li>
                         <button type="button" className="dropdown-item" role="menuitem" onClick={handleGitHubLogin}>
-                            <Icon icon="fa-brands fa-github" style={{ marginRight: '0.1em' }}/> {t('login.github')}
+                            <Icon icon="fa-brands fa-github"/> {t('login.github')}
                         </button>
                     </li>
                     <li>
                         <button type="button" className="dropdown-item" role="menuitem" onClick={handleVkLogin}>
-                            <Icon icon="fa-brands fa-vk" style={{ marginRight: '0.1em' }}/> {t('login.vk')}
+                            <Icon icon="fa-brands fa-vk"/> {t('login.vk')}
                         </button>
                     </li>
                 </>}
                 <li>
-                    <NavLink
-                        to="/feedback"
-                        className={(isTemporaryUserLoggedIn ? 'text-success ' : '') + 'dropdown-item'}
-                        role="menuitem"
-                    >
-                        <Icon icon="fa-solid fa-comment" style={{ marginRight: '0.2em' }}/>
-                        {t('giveFeedback')}
+                    <NavLink to="/feedback" className="dropdown-item" role="menuitem">
+                        <Icon icon="fa-solid fa-comment"/> {t('giveFeedback')}
                     </NavLink>
                 </li>
+                <li><hr className="dropdown-divider"/></li>
                 <li>
                     <button type="button" className="text-danger dropdown-item" role="menuitem" onClick={handleLogout}>
-                        <Icon icon="fa-solid fa-right-from-bracket" style={{ marginRight: '0.2em' }}/>
-                        {isTemporaryUserLoggedIn ? t('deleteTasksAndLogout') : t('logout')}
+                        <Icon icon="fa-solid fa-right-from-bracket"/> {isTemporaryUserLoggedIn ? t('deleteTasksAndLogout') : t('logout')}
                     </button>
                 </li>
             </ul>

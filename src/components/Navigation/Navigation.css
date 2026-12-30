@@ -1,0 +1,57 @@
+.app-nav {
+    --bs-navbar-nav-link-padding-x: 0;
+    padding: var(--ms-space-4) 0 var(--ms-space-2);
+}
+
+.app-nav-links {
+    gap: var(--ms-space-5);
+    font-size: 17px;
+}
+
+.app-nav-links .nav-link {
+    padding: 0;
+    color: var(--ms-text-secondary);
+}
+
+.app-nav-links .nav-link:hover {
+    color: var(--ms-text);
+}
+
+.app-nav-links .nav-link.active {
+    color: var(--ms-text);
+    font-weight: 600;
+}
+
+.app-nav .dropdown-menu {
+    --bs-dropdown-bg: var(--ms-surface);
+    --bs-dropdown-border-width: 0;
+    --bs-dropdown-border-radius: var(--ms-radius-lg);
+    --bs-dropdown-box-shadow: var(--ms-shadow-raised);
+    --bs-dropdown-padding-x: var(--ms-space-1);
+    --bs-dropdown-padding-y: var(--ms-space-1);
+    --bs-dropdown-item-padding-x: var(--ms-space-3);
+    --bs-dropdown-item-padding-y: var(--ms-space-2);
+    --bs-dropdown-item-border-radius: var(--ms-radius-sm);
+    --bs-dropdown-link-color: var(--ms-text);
+    --bs-dropdown-link-hover-bg: var(--ms-page-bg);
+    --bs-dropdown-link-active-bg: var(--ms-accent);
+    --bs-dropdown-divider-bg: var(--ms-line);
+    --bs-dropdown-divider-margin-y: var(--ms-space-1);
+    box-shadow: var(--bs-dropdown-box-shadow);
+    min-width: 240px;
+}
+
+.app-nav .dropdown-item svg {
+    width: 1.25em;
+    margin-right: var(--ms-space-1);
+    color: var(--ms-text-secondary);
+}
+
+.app-nav .dropdown-item.text-danger svg {
+    color: inherit;
+}
+
+[data-bs-theme=dark] .app-nav .dropdown-menu {
+    --bs-dropdown-bg: #2c2c2e;
+    --bs-dropdown-link-hover-bg: #3a3a3c;
+}

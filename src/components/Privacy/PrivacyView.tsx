@@ -3,20 +3,13 @@ import { Link } from 'react-router-dom'
 import { CONTACT_EMAIL } from '../../config'
 
 const PrivacyView: FC = () =>
-    <div className="container-xl">
-        <main>
-            <div className="row" style={{ marginTop: '40px', marginBottom: '10px' }}>
-                <div className="col text-center">
-                    <img src="/logo.png" alt="Milestone Logo"/>
-                </div>
+    <div className="app-container">
+        <main className="page">
+            <div className="page-centered">
+                <img className="page-logo" src="/logo.png" alt="Milestone Logo"/>
+                <h1 className="page-title">Privacy policy</h1>
             </div>
-            <div className="row" style={{ marginTop: '20px', marginBottom: '10px' }}>
-                <div className="col text-center">
-                    <h1>Privacy Policy</h1>
-                </div>
-            </div>
-            <div className="row" style={{ fontSize: '14px' }}>
-                <div className="col-sm-12 col-md-6 offset-md-3">
+            <div className="page-prose">
                     <p>At Milestone, accessible from <a
                         href="https://milestone.yaskovdev.com">https://milestone.yaskovdev.com</a>,
                         one of our main priorities is the
@@ -27,7 +20,7 @@ const PrivacyView: FC = () =>
                         not hesitate to contact us through email at <a
                             href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
 
-                    <h3 className="text-center">General Data Protection Regulation (GDPR)</h3>
+                    <h2>General Data Protection Regulation (GDPR)</h2>
                     <p>We are a Data Controller of your information. If you'd like to learn more about GDPR and
                         your rights under GDPR, please read the <a
                             href="https://www.freeprivacypolicy.com/blog/gdpr-privacy-policy/">GDPR guide</a>.
@@ -61,7 +54,7 @@ const PrivacyView: FC = () =>
                         <li>The right to withdraw consent</li>
                     </ul>
 
-                    <h3 className="text-center">Log Files</h3>
+                    <h2>Log Files</h2>
 
                     <p>Milestone follows a standard procedure of using log files. These files log visitors when
                         they visit websites. All hosting companies do this and a part of hosting services'
@@ -72,7 +65,7 @@ const PrivacyView: FC = () =>
                         analyzing trends, administering the site, tracking users' movement on the website, and
                         gathering demographic information.</p>
 
-                    <h3 className="text-center">Cookies</h3>
+                    <h2>Cookies</h2>
 
                     <p>Like any other website, Milestone uses 'cookies'. These cookies are used to store
                         information including visitors' preferences, and the pages on the website that the
@@ -85,7 +78,7 @@ const PrivacyView: FC = () =>
                     </p>
 
 
-                    <h3 className="text-center">Privacy Policies</h3>
+                    <h2>Privacy Policies</h2>
 
                     <p>You may consult this list to find the Privacy Policy for each of the advertising partners
                         of Milestone.</p>
@@ -100,7 +93,7 @@ const PrivacyView: FC = () =>
                     <p>Note that Milestone has no access to or control over these cookies that are used by
                         third-party advertisers.</p>
 
-                    <h3 className="text-center">Third Party Privacy Policies</h3>
+                    <h2>Third Party Privacy Policies</h2>
 
                     <p>Milestone's Privacy Policy does not apply to other advertisers or websites. Thus, we are
                         advising you to consult the respective Privacy Policies of these third-party ad servers
@@ -112,7 +105,7 @@ const PrivacyView: FC = () =>
                         detailed information about cookie management with specific web browsers, it can be found
                         at the browsers' respective websites. What Are Cookies?</p>
 
-                    <h3 className="text-center">Children's Information</h3>
+                    <h2>Children's Information</h2>
 
                     <p>Another part of our priority is adding protection for children while using the internet.
                         We encourage parents and guardians to observe, participate in, and/or monitor and guide
@@ -123,7 +116,7 @@ const PrivacyView: FC = () =>
                         our website, we strongly encourage you to contact us immediately and we will do our best
                         efforts to promptly remove such information from our records.</p>
 
-                    <h3 className="text-center">Online Privacy Policy Only</h3>
+                    <h2>Online Privacy Policy Only</h2>
 
                     <p>Our Privacy Policy created at GDPRPrivacyPolicy.net) applies only to our online
                         activities and is valid for visitors to our website with regards to the information that
@@ -132,16 +125,13 @@ const PrivacyView: FC = () =>
                             href="https://gdprprivacypolicy.net">Our GDPR Privacy Policy</a> was generated from
                         the GDPR Privacy Policy Generator.</p>
 
-                    <h3 className="text-center">Consent</h3>
+                    <h2>Consent</h2>
 
                     <p>By using our website, you hereby consent to our Privacy Policy and agree to its
                         terms.</p>
-                </div>
             </div>
-            <div className="row" style={{ marginTop: '30px', marginBottom: '10px' }}>
-                <div className="col text-center">
-                    <Link to="/">Go to Main Page</Link>
-                </div>
+            <div className="page-centered my-5">
+                <Link to="/" className="btn btn-outline-secondary">Back to main page</Link>
             </div>
         </main>
     </div>

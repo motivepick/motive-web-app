@@ -1,9 +1,253 @@
+/* Design tokens. Bootstrap variables are overridden too, so its components follow the same palette. */
+:root, [data-bs-theme=light] {
+    --ms-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --ms-page-bg: #f2f2f7;
+    --ms-surface: #fff;
+    --ms-text: #1d1d1f;
+    --ms-text-secondary: #6e6e73;
+    --ms-text-tertiary: #aeaeb2;
+    --ms-accent: #0071e3;
+    --ms-accent-hover: #0077ed;
+    --ms-danger: #e5383b;
+    --ms-line: rgba(0, 0, 0, .08);
+    --ms-shadow-card: 0 1px 2px rgba(0, 0, 0, .05), 0 1px 1px rgba(0, 0, 0, .03);
+    --ms-shadow-card-hover: 0 4px 12px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .05);
+    --ms-shadow-raised: 0 10px 30px rgba(0, 0, 0, .10), 0 1px 3px rgba(0, 0, 0, .06);
+    --ms-focus-ring: 0 0 0 3px rgba(0, 113, 227, .25);
+
+    --ms-space-1: 4px;
+    --ms-space-2: 8px;
+    --ms-space-3: 12px;
+    --ms-space-4: 16px;
+    --ms-space-5: 24px;
+    --ms-space-6: 32px;
+
+    --ms-radius-sm: 8px;
+    --ms-radius: 10px;
+    --ms-radius-lg: 12px;
+    --ms-radius-pill: 980px;
+
+    --ms-content-width: 720px;
+
+    --bs-body-font-family: var(--ms-font);
+    --bs-body-bg: var(--ms-page-bg);
+    --bs-body-color: var(--ms-text);
+    --bs-secondary-color: var(--ms-text-secondary);
+    --bs-tertiary-bg: var(--ms-surface);
+    --bs-border-color: var(--ms-line);
+    --bs-link-color: var(--ms-accent);
+    --bs-link-color-rgb: 0, 113, 227;
+    --bs-link-hover-color: var(--ms-accent-hover);
+    --bs-primary-rgb: 0, 113, 227;
+    --bs-secondary-rgb: 110, 110, 115;
+    --bs-danger-rgb: 229, 56, 59;
+}
+
+[data-bs-theme=dark] {
+    --ms-page-bg: #000;
+    --ms-surface: #1c1c1e;
+    --ms-text: #f5f5f7;
+    --ms-text-secondary: #98989d;
+    --ms-text-tertiary: #636366;
+    --ms-accent: #0a84ff;
+    --ms-accent-hover: #409cff;
+    --ms-danger: #ff453a;
+    --ms-line: rgba(255, 255, 255, .1);
+    --ms-shadow-card: 0 0 0 1px rgba(255, 255, 255, .06);
+    --ms-shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, .14);
+    --ms-shadow-raised: 0 10px 30px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .1);
+    --ms-focus-ring: 0 0 0 3px rgba(10, 132, 255, .35);
+
+    --bs-link-color-rgb: 10, 132, 255;
+    --bs-primary-rgb: 10, 132, 255;
+    --bs-secondary-rgb: 152, 152, 157;
+    --bs-danger-rgb: 255, 69, 58;
+}
+
 html {
-    scroll-behavior: unset !important
+    scroll-behavior: unset !important;
+    background-color: var(--ms-page-bg);
 }
 
 body {
     margin: 0;
     padding: 0;
-    font-family: sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -.01em;
+}
+
+.app-container {
+    max-width: var(--ms-content-width);
+    margin: 0 auto;
+    padding: 0 var(--ms-space-4) var(--ms-space-6);
+}
+
+/* The list scrolls itself (overflow: auto), so it needs room for the card shadows not to be clipped */
+.infinite-scroll-component {
+    margin: 0 calc(-1 * var(--ms-space-5));
+    padding: 0 var(--ms-space-5) var(--ms-space-6);
+}
+
+.form-control {
+    background-color: var(--ms-surface);
+    border: none;
+    border-radius: var(--ms-radius-lg);
+    box-shadow: var(--ms-shadow-card);
+    padding: var(--ms-space-3) var(--ms-space-4);
+}
+
+.form-control:focus {
+    background-color: var(--ms-surface);
+    box-shadow: var(--ms-focus-ring);
+}
+
+.btn {
+    --bs-btn-border-radius: var(--ms-radius-pill);
+    --bs-btn-padding-x: var(--ms-space-3);
+    --bs-btn-font-weight: 500;
+}
+
+.btn-sm {
+    --bs-btn-border-radius: var(--ms-radius-pill);
+    --bs-btn-padding-x: var(--ms-space-3);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--ms-accent);
+    --bs-btn-border-color: var(--ms-accent);
+    --bs-btn-hover-bg: var(--ms-accent-hover);
+    --bs-btn-hover-border-color: var(--ms-accent-hover);
+    --bs-btn-active-bg: var(--ms-accent);
+    --bs-btn-active-border-color: var(--ms-accent);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--ms-text);
+    --bs-btn-border-color: var(--ms-line);
+    --bs-btn-hover-color: var(--ms-text);
+    --bs-btn-hover-bg: var(--ms-line);
+    --bs-btn-hover-border-color: var(--ms-line);
+    --bs-btn-active-color: var(--ms-text);
+    --bs-btn-active-bg: var(--ms-line);
+    --bs-btn-active-border-color: var(--ms-line);
+    background-color: var(--ms-surface);
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--ms-danger);
+    --bs-btn-border-color: var(--ms-danger);
+    --bs-btn-hover-bg: var(--ms-danger);
+    --bs-btn-hover-border-color: var(--ms-danger);
+    --bs-btn-active-bg: var(--ms-danger);
+    --bs-btn-active-border-color: var(--ms-danger);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--ms-danger);
+    --bs-btn-border-color: var(--ms-line);
+    --bs-btn-hover-bg: var(--ms-danger);
+    --bs-btn-hover-border-color: var(--ms-danger);
+}
+
+/* Standalone pages (login, privacy policy, feedback, errors) */
+.page {
+    padding-top: var(--ms-space-6);
+}
+
+.page-centered {
+    text-align: center;
+}
+
+.page-logo {
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--ms-space-4);
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    margin-bottom: var(--ms-space-3);
+}
+
+.page-subtitle {
+    color: var(--ms-text-secondary);
+    margin-bottom: var(--ms-space-5);
+}
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ms-space-2);
+}
+
+.page-prose {
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.page-prose h2 {
+    font-size: 19px;
+    font-weight: 600;
+    margin-top: var(--ms-space-5);
+    margin-bottom: var(--ms-space-2);
+}
+
+.page-footer {
+    position: fixed;
+    bottom: var(--ms-space-3);
+    left: var(--ms-space-4);
+    right: var(--ms-space-4);
+    font-size: 12px;
+    text-align: right;
+    color: var(--ms-text-secondary);
+}
+
+.page-footer a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.page-footer a:hover {
+    color: var(--ms-text);
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--ms-space-5) var(--ms-space-1) var(--ms-space-2);
+    font-size: 13px;
+}
+
+.section-title-label {
+    color: var(--ms-text-secondary);
+    font-weight: 600;
+}
+
+.section-title-action {
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: inherit;
+    color: var(--ms-accent);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.section-title-action:hover {
+    color: var(--ms-accent-hover);
+}
+
+/* Relative day names ("today", "tomorrow") come in lower case */
+.schedule-header-label::first-letter {
+    text-transform: uppercase;
+}
+
+.schedule-header-label {
+    display: inline-block;
 }

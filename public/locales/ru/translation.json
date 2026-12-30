@@ -3,7 +3,7 @@
   "description": "Простое <link1>open-source</link1> приложение для управления задачами, созданное для удобной организации ваших дел",
   "login.github": "Войти через GitHub",
   "login.vk": "Войти через VK",
-  "tryWithoutLogin": "Попробовать без логина",
+  "tryWithoutLogin": "Попробовать без входа",
   "logout": "Выйти",
   "giveFeedback": "Оставить отзыв",
   "feedbackBody": "Расскажите нам о своём опыте с Milestone!",
@@ -38,5 +38,9 @@
   "dueDatePicker.noDate": "Без даты",
   "taskCompleted": "Задача выполнена",
   "undo": "Отменить",
-  "addTask": "Добавить"
+  "addTask": "Добавить",
+  "notFound.title": "Страница не найдена",
+  "notFound.error": "Что-то пошло не так",
+  "notFound.back": "Вернуться к задачам",
+  "feedbackSubtitle": "Что работает, что нет, чего не хватает. Любые мысли пригодятся."
 }

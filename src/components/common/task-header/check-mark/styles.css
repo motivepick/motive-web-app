@@ -1,7 +1,12 @@
 .complete-circle {
-    color: #8E8E93;
+    color: var(--ms-text-tertiary);
 }
 
 .incomplete-circle {
-    color: var(--bs-body-color);
+    color: var(--ms-text-tertiary);
+    transition: color .15s;
+}
+
+.incomplete-circle:hover {
+    color: var(--ms-accent);
 }

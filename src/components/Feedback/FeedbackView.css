@@ -1,0 +1,14 @@
+.feedback {
+    padding-top: var(--ms-space-4);
+}
+
+.feedback-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    margin-bottom: var(--ms-space-1);
+}
+
+.feedback textarea {
+    resize: vertical;
+}

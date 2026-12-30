@@ -34,7 +34,7 @@ const Root: FC = () => {
 
     return (
         <UndoToastProvider>
-            <div className="container-xl">
+            <div className="app-container">
                 {isLoading ? <Spinner/> : <ProtectedRoute isAllowed={!!user} redirectPath="/login">
                     <Navigation isTemporaryUserLoggedIn={user?.temporary} onAllTasksClick={handleAllTasksClick} onSynchronize={handleSynchronize}/>
                     <Outlet/>

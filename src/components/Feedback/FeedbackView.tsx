@@ -1,5 +1,6 @@
 import React, { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import './FeedbackView.css'
 
 const FeedbackView: FC = () => {
     const { t } = useTranslation()
@@ -7,8 +8,9 @@ const FeedbackView: FC = () => {
     const [feedback, setFeedback] = useState('')
 
     return (
-        <div className="row">
-            <div className="col-12 col-md-6 mx-auto">
+        <div className="feedback">
+            <h1 className="feedback-title">{t('giveFeedback')}</h1>
+            <p className="page-subtitle">{t('feedbackSubtitle')}</p>
                 <form method="POST" action="https://submit-form.com/lYd1N6pIw" data-botpoison-public-key="pk_be0e80db-608d-4f34-9113-87618b110d0b">
                     <input type="hidden" name="_redirect" value={redirectUrl}/>
                     <input type="hidden" name="_email.subject" value="Milestone Feedback"/>
@@ -31,13 +33,12 @@ const FeedbackView: FC = () => {
                             placeholder={t('feedbackEmail')}
                         />
                     </div>
-                    <div className="d-flex justify-content-center">
-                        <button type="submit" className="btn btn-primary mb-3" disabled={!feedback.trim()}>
+                    <div className="d-flex justify-content-end">
+                        <button type="submit" className="btn btn-primary" disabled={!feedback.trim()}>
                             {t('feedbackSubmit')}
                         </button>
                     </div>
                 </form>
-            </div>
         </div>
     )
 }

@@ -1,6 +1,7 @@
 import React from 'react'
 import DropdownNav from './DropdownNav'
 import ExpandedNav from './ExpandedNav'
+import './Navigation.css'
 
 interface NavigationProps {
     isTemporaryUserLoggedIn?: boolean
@@ -9,16 +10,14 @@ interface NavigationProps {
 }
 
 const Navigation: React.FC<NavigationProps> = ({ isTemporaryUserLoggedIn, onAllTasksClick, onSynchronize }) =>
-    <nav className="navbar navbar-expand navbar-light bg-body-tertiary" style={{ borderRadius: '.25rem' }}>
-        <div className="container-fluid">
-            <div className="collapse navbar-collapse">
-                <ul className="navbar-nav me-auto" style={{ textTransform: 'uppercase', fontSize: '80%' }}>
-                    <ExpandedNav onAllTasksClick={onAllTasksClick}/>
-                </ul>
-                <ul className="navbar-nav ml-auto">
-                    <DropdownNav onSynchronize={onSynchronize} isTemporaryUserLoggedIn={isTemporaryUserLoggedIn}/>
-                </ul>
-            </div>
+    <nav className="navbar navbar-expand app-nav">
+        <div className="collapse navbar-collapse">
+            <ul className="navbar-nav me-auto app-nav-links">
+                <ExpandedNav onAllTasksClick={onAllTasksClick}/>
+            </ul>
+            <ul className="navbar-nav ml-auto">
+                <DropdownNav onSynchronize={onSynchronize} isTemporaryUserLoggedIn={isTemporaryUserLoggedIn}/>
+            </ul>
         </div>
     </nav>
 

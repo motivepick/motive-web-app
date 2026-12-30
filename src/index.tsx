@@ -17,6 +17,7 @@ import Fallback from './components/Fallback'
 import { faBars, faComment, faRightFromBracket, faRotate } from '@fortawesome/free-solid-svg-icons'
 import { faGithub, faVk } from '@fortawesome/free-brands-svg-icons'
 import FeedbackView from './components/Feedback/FeedbackView'
+import ErrorView from './components/Error/ErrorView'
 
 const container = document.getElementById('root') as Element
 const root = createRoot(container)
@@ -25,7 +26,7 @@ const router = createBrowserRouter([
     {
         path: '/',
         element: <Root/>,
-        errorElement: <div>404</div>,
+        errorElement: <ErrorView/>,
         children: [
             {
                 path: '/',

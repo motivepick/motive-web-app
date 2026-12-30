@@ -9,7 +9,7 @@ interface AddNewTaskProps {
 const AddNewTask: FC<AddNewTaskProps> = ({ onAddNewTask }) => {
     const { t } = useTranslation()
     return (
-        <div className="row" style={{ marginTop: '10px' }}>
+        <div className="row mt-2">
             <div className="col">
                <TaskInputWithSuggestion onSubmit={onAddNewTask} placeholder={t('new.task')} />
             </div>

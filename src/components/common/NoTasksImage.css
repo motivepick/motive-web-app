@@ -1,0 +1,15 @@
+.no-tasks {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--ms-space-5);
+}
+
+.no-tasks img {
+    max-width: 280px;
+    width: 100%;
+}
+
+/* The drawing has black lines on a transparent background */
+[data-bs-theme=dark] .no-tasks img {
+    filter: invert(1) hue-rotate(180deg);
+}

@@ -1,11 +1,12 @@
 import React, { FC } from 'react'
 import { useTranslation } from 'react-i18next'
+import './NoTasksImage.css'
 
 const NoTasksImage: FC = () => {
     const { t } = useTranslation()
     return (
-        <div style={{ display: 'flex', justifyContent: 'center', alignContent: 'center' }}>
-            <img src={t('noTasksImg')} className="d-inline-block align-center" alt={t('noTasksAlt')}/>
+        <div className="no-tasks">
+            <img src={t('noTasksImg')} alt={t('noTasksAlt')}/>
         </div>
     )
 }

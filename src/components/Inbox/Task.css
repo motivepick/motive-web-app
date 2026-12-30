@@ -1,12 +1,18 @@
 .task-container {
-    padding: 3px 0;
+    padding-bottom: 6px;
     cursor: default;
 }
 
 .task {
-    background-color: var(--bs-tertiary-bg);
-    border-radius: .25rem;
-    padding: 3px;
+    background-color: var(--ms-surface);
+    border-radius: var(--ms-radius);
+    box-shadow: var(--ms-shadow-card);
+    padding: 0 var(--ms-space-1);
+    transition: box-shadow .15s ease;
+}
+
+.task:hover {
+    box-shadow: var(--ms-shadow-card-hover);
 }
 
 .task-body {
@@ -25,15 +31,16 @@
 .task-header {
     display: flex;
     align-items: center;
-    min-height: 45px; /* the combined height of the div and the small elements inside the task-body */
+    min-height: 52px;
+    padding: var(--ms-space-2) 0;
     cursor: pointer;
 }
 
 .task-form {
-    padding: .65rem .6rem;
+    padding: var(--ms-space-1) var(--ms-space-3) var(--ms-space-4);
     display: flex;
     flex-direction: column;
-    gap: .75rem;
+    gap: var(--ms-space-3);
 }
 
 .task-form-actions {
@@ -41,11 +48,23 @@
     justify-content: space-between;
 }
 
-.task-expanded {
-    box-shadow: 0 0 0 1px var(--bs-border-color);
+.task-expanded, .task-expanded:hover {
+    box-shadow: var(--ms-shadow-raised);
+    margin: var(--ms-space-2) 0 var(--ms-space-3);
 }
 
 .task-expanded .task-body {
     flex-grow: 1;
-    padding: 6px .6rem 6px 0;
+    padding-right: var(--ms-space-2);
+}
+
+/* Inside the white card the inputs are tinted instead of floating on a shadow */
+.task-expanded .form-control {
+    background-color: var(--ms-page-bg);
+    box-shadow: none;
+}
+
+.task-expanded .form-control:focus {
+    background-color: var(--ms-surface);
+    box-shadow: var(--ms-focus-ring);
 }
