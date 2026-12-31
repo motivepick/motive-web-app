@@ -1,7 +1,7 @@
 import { faTrashCan } from '@fortawesome/free-regular-svg-icons/faTrashCan'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { DateTime } from 'luxon'
-import React, { FC, KeyboardEvent, MouseEvent, PropsWithChildren, useCallback, useEffect, useState } from 'react'
+import React, { FC, MouseEvent, PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react'
 import { Draggable, DraggableProps, DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd'
 import { useTranslation } from 'react-i18next'
 import { CheckMark } from '../common/task-header/check-mark'
@@ -20,6 +20,8 @@ import TaskStatusBar from './TaskStatusBar'
 const CONTROL_CLASS_NAMES = ['complete-circle', 'incomplete-circle', 'task-form', 'task-name-input']
 
 const DELETE_CONFIRMATION_TIMEOUT_MS = 3000
+
+const CLOSE_WITHOUT_CLICK_DELAY_MS = 300
 
 const DeleteButton: FC<{ onDelete: () => void }> = ({ onDelete }) => {
     const { t } = useTranslation()
@@ -78,15 +80,45 @@ const TaskItem: FC<TaskItemProps> = props => {
     } = props
     const { t } = useTranslation()
 
-    const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-        if (detailsShown && e.key === 'Escape') {
-            hideDetails()
+    const card = useRef<HTMLDivElement>(null)
+
+    // A click outside of the expanded card or Escape closes it. The card closes on click rather than on pointerdown, so
+    // the list does not shift under the pointer in the middle of a click or a tap, e.g. when the user taps the next task.
+    // A gesture outside that ends without a click (dragging another task) closes the card shortly after pointerup.
+    useEffect(() => {
+        if (!detailsShown) return
+        let pressedOutside = false
+        let fallback = 0
+        const isOutside = (e: Event) => e.target instanceof Node && !card.current?.contains(e.target)
+        const onPointerDown = (e: PointerEvent) => {
+            pressedOutside = isOutside(e)
         }
-    }
+        const onPointerUp = (e: PointerEvent) => {
+            if (pressedOutside && isOutside(e)) fallback = window.setTimeout(hideDetails, CLOSE_WITHOUT_CLICK_DELAY_MS)
+        }
+        const onClick = (e: Event) => {
+            window.clearTimeout(fallback)
+            if (pressedOutside && isOutside(e)) hideDetails()
+        }
+        const onKeyDown = (e: { key: string }) => {
+            if (e.key === 'Escape') hideDetails()
+        }
+        document.addEventListener('pointerdown', onPointerDown, true)
+        document.addEventListener('pointerup', onPointerUp, true)
+        document.addEventListener('click', onClick, true)
+        document.addEventListener('keydown', onKeyDown)
+        return () => {
+            window.clearTimeout(fallback)
+            document.removeEventListener('pointerdown', onPointerDown, true)
+            document.removeEventListener('pointerup', onPointerUp, true)
+            document.removeEventListener('click', onClick, true)
+            document.removeEventListener('keydown', onKeyDown)
+        }
+    }, [detailsShown, hideDetails])
 
     return (
         <div className="task-container">
-            <div className={`task ${detailsShown ? 'task-expanded' : ''}`} onClick={handleTaskClick} onKeyDown={handleKeyDown}>
+            <div ref={card} className={`task ${detailsShown ? 'task-expanded' : ''}`} onClick={handleTaskClick}>
                 <div className="task-header">
                     <div className="task-check">
                         <CheckMark toggled={closed} onToggle={handleTaskClose}/>
@@ -178,8 +210,9 @@ const Task: FC<Props> = props => {
     }, [id, onTaskClose])
 
     const handleTaskClick = useCallback((e: MouseEvent<HTMLElement>) => {
+        // Only opens: clicks inside an expanded card are for editing, it is closed by a click outside, Escape or Done
         if (isTaskToggle(e.target)) {
-            setDetailsShown(detailsShown => !detailsShown)
+            setDetailsShown(true)
         }
     }, [])
 

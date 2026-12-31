@@ -36,6 +36,11 @@
     cursor: pointer;
 }
 
+/* Clicking an expanded card does nothing, it closes by a click outside, Escape or Done */
+.task-expanded .task-header {
+    cursor: default;
+}
+
 /*
  * The check mark is centered against the text, but only within the height of a title line plus a due date line, so
  * on a long title it stays at the top instead of drifting to the middle of the card

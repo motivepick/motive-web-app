@@ -56,6 +56,38 @@ describe('Task', () => {
         expect(screen.queryByTestId('task-form')).toBeInTheDocument()
     })
 
+    it('closes task form when the user clicks outside of the task', () => {
+        render(task())
+        fireEvent.click(screen.getByTestId('description-icon'))
+        fireEvent.pointerDown(document.body)
+        fireEvent.pointerUp(document.body)
+        fireEvent.click(document.body)
+        expect(screen.queryByTestId('task-form')).not.toBeInTheDocument()
+    })
+
+    it('does not close task form when a click inside the task ends outside of it', () => {
+        render(task())
+        fireEvent.click(screen.getByTestId('description-icon'))
+        fireEvent.pointerDown(screen.getByTestId('task-form'))
+        fireEvent.pointerUp(document.body)
+        fireEvent.click(document.body)
+        expect(screen.queryByTestId('task-form')).toBeInTheDocument()
+    })
+
+    it('does not close task form when the task header is clicked', () => {
+        render(task())
+        fireEvent.click(screen.getByTestId('description-icon'))
+        fireEvent.click(screen.getByTestId('description-icon'))
+        expect(screen.queryByTestId('task-form')).toBeInTheDocument()
+    })
+
+    it('closes task form when Escape is pressed anywhere', () => {
+        render(task())
+        fireEvent.click(screen.getByTestId('description-icon'))
+        fireEvent.keyDown(document.body, { key: 'Escape' })
+        expect(screen.queryByTestId('task-form')).not.toBeInTheDocument()
+    })
+
     it('does not save the name if it was not changed', () => {
         const saveTask = jest.fn()
         render(task(saveTask))
