@@ -31,8 +31,6 @@
     "start": "vite",
     "build": "tsc --noEmit -p . && vite build",
     "test": "vitest run",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d build",
     "preview": "vite preview",
     "serve": "node server/server.ts build"
   },
@@ -46,7 +44,6 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
-    "gh-pages": "6.3.0",
     "jsdom": "31.3.0",
     "typescript": "7.1.2",
     "vite": "8.4.6",
