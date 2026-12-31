@@ -1,5 +1,6 @@
 import React, { FC, PropsWithChildren } from 'react'
-import Linkify from 'react-linkify'
+import Linkify from 'linkify-react'
+import type { IntermediateRepresentation } from 'linkifyjs'
 
 const MAX_LENGTH = 40
 
@@ -42,16 +43,14 @@ export const shortenUrl = (href: string, text: string): string => {
     return `${label}/…`
 }
 
-/**
- * Due to a bug in the library, properties do not propagate to links. Using custom decorator to propagate the target property
- * to make the links open in a new tab.
- */
-const componentDecorator = (href: string, text: string, key: number) => (
-    <a href={href} key={key} target="_blank" rel="noopener noreferrer" title={href}>
-        {shortenUrl(href, text)}
+const renderLink = ({ attributes: { href }, content }: IntermediateRepresentation) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" title={href}>
+        {shortenUrl(href, content)}
     </a>
 )
 
-const WithLinks: FC<PropsWithChildren> = ({ children }) => <Linkify componentDecorator={componentDecorator}>{children}</Linkify>
+const options = { defaultProtocol: 'https', render: renderLink }
+
+const WithLinks: FC<PropsWithChildren> = ({ children }) => <Linkify options={options}>{children}</Linkify>
 
 export default WithLinks

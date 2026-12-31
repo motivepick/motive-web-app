@@ -5,8 +5,12 @@ organize tasks efficiently.
 
 Try it out at [https://milestone.yaskovdev.com](https://milestone.yaskovdev.com).
 
-To run locally run `npm start`.
+Requires Node.js 22.12 or newer. The app is built with [Vite](https://vite.dev) and tested with [Vitest](https://vitest.dev).
 
-To run unit tests in a non-interactive mode run `npm test` (`npm test -- --watchAll=true` for an interactive mode).
+To run locally run `npm start` and open http://localhost:3000. The back end URL is in `.env.development`.
+
+To run unit tests run `npm test` (`npx vitest` for a watch mode).
+
+To check the production build locally run `npm run build && npm run preview`.
 
 To deploy to GitHub Pages run `npm run deploy`.

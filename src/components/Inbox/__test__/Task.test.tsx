@@ -1,10 +1,9 @@
-import '@testing-library/jest-dom'
 import * as React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import Task from '../Task'
 import { DraggableChildrenFn } from '@hello-pangea/dnd'
 
-jest.mock('react-i18next', () => ({
+vi.mock('react-i18next', () => ({
     useTranslation: () => ({
         t: (str: string) => str
     })
@@ -12,7 +11,7 @@ jest.mock('react-i18next', () => ({
 
 const noop: DraggableChildrenFn = () => null
 
-const task = (saveTask = jest.fn(), dueDate: string | null = null) => (
+const task = (saveTask = vi.fn(), dueDate: string | null = null) => (
     <Task
         id={382}
         name="Athens and Thessaloniki: check activities on https://www.tripadvisor.com"
@@ -23,8 +22,8 @@ const task = (saveTask = jest.fn(), dueDate: string | null = null) => (
         draggableId="382"
         index={0}
         saveTask={saveTask}
-        onTaskClose={jest.fn()}
-        onTaskDelete={jest.fn()}
+        onTaskClose={vi.fn()}
+        onTaskDelete={vi.fn()}
     >
         {noop}
     </Task>
@@ -89,7 +88,7 @@ describe('Task', () => {
     })
 
     it('does not save the name if it was not changed', () => {
-        const saveTask = jest.fn()
+        const saveTask = vi.fn()
         render(task(saveTask))
         fireEvent.click(screen.getByTestId('description-icon'))
         fireEvent.blur(screen.getByTestId('input-text'))
@@ -97,7 +96,7 @@ describe('Task', () => {
     })
 
     it('saves the changed name once when Enter is pressed', () => {
-        const saveTask = jest.fn()
+        const saveTask = vi.fn()
         render(task(saveTask))
         fireEvent.click(screen.getByTestId('description-icon'))
         const input = screen.getByTestId('input-text')
@@ -110,7 +109,7 @@ describe('Task', () => {
     })
 
     it('reverts the changed name when Escape is pressed', () => {
-        const saveTask = jest.fn()
+        const saveTask = vi.fn()
         render(task(saveTask))
         fireEvent.click(screen.getByTestId('description-icon'))
         const input = screen.getByTestId('input-text')
@@ -123,7 +122,7 @@ describe('Task', () => {
     })
 
     it('saves the due date as soon as it is picked', () => {
-        const saveTask = jest.fn()
+        const saveTask = vi.fn()
         render(task(saveTask))
         fireEvent.click(screen.getByTestId('description-icon'))
         fireEvent.change(screen.getByTestId('input-date'), { target: { value: '2027-02-15' } })
@@ -133,9 +132,9 @@ describe('Task', () => {
     })
 
     it('shows the up-to-date due date in the form when the task due date changes', () => {
-        const { rerender } = render(task(jest.fn(), '2027-01-02T12:00:00Z'))
+        const { rerender } = render(task(vi.fn(), '2027-01-02T12:00:00Z'))
         fireEvent.click(screen.getByTestId('description-icon'))
-        rerender(task(jest.fn(), '2027-03-10T12:00:00Z'))
+        rerender(task(vi.fn(), '2027-03-10T12:00:00Z'))
         expect(screen.getByTestId('input-date')).toHaveValue('2027-03-10')
     })
 })

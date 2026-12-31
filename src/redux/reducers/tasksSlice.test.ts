@@ -4,9 +4,9 @@ import tasksReducer, { fetchTaskLists, showCachedInbox } from './tasksSlice'
 import fetchClient from '../../fetchClient'
 import { ITask, TASK_LIST_ID } from '../../models/appModel'
 
-jest.mock('../../fetchClient', () => ({ __esModule: true, default: { get: jest.fn() } }))
+vi.mock('../../fetchClient', () => ({ __esModule: true, default: { get: vi.fn() } }))
 
-const get = fetchClient.get as jest.Mock
+const get = vi.mocked(fetchClient.get)
 
 const task = (id: number, name: string) => ({ id, name, description: '', closed: false, created: '2024-01-01T00:00:00Z' }) as unknown as ITask
 
