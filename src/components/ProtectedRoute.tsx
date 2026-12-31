@@ -1,5 +1,5 @@
 import React, { FC, PropsWithChildren } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router'
 
 interface Props {
     isAllowed: boolean,

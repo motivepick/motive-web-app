@@ -32,11 +32,11 @@ const isSupportedDateFormat = (dateStr: string) => getDateInFormat(dateStr, DATE
 
 const getDateFromRelativeString = (dateStr: string): DateTime => {
     const lastWord = dateStr.split(' ').pop()!
-    const casualDay: string | undefined = R.toPairs(CASUAL_DAY).find(entry => entry[1].includes(lastWord))?.[0]
-    const dayOfWeek: string | undefined = R.toPairs(DAYS_OF_WEEK).find(entry => entry[1].includes(lastWord))?.[0]
-    if (casualDay) {
+    const casualDay = R.toPairs(CASUAL_DAY).find(entry => entry[1].includes(lastWord))?.[0]
+    const dayOfWeek = R.toPairs(DAYS_OF_WEEK).find(entry => entry[1].includes(lastWord))?.[0]
+    if (casualDay !== undefined) {
         return DateTime.local().plus({ days: Number(casualDay) }).endOf('day')
-    } else if (dayOfWeek) {
+    } else if (dayOfWeek !== undefined) {
         const calcDaysToAdd = ((7 - DateTime.local().weekday + Number(dayOfWeek)) % 7) || 7
         return DateTime.local().plus({ days: calcDaysToAdd }).endOf('day')
     } else {

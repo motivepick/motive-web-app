@@ -2,7 +2,7 @@ import React, { FC, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { API_URL, GITHUB_AUTH_URL, VK_AUTH_URL } from '../../config'
 import Icon from '../Icon'
-import { NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router'
 import { clearCache } from '../../redux/cache'
 import 'bootstrap/js/dist/dropdown'
 

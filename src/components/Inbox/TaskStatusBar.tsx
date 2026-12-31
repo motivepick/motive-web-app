@@ -1,14 +1,14 @@
 import { faNoteSticky } from '@fortawesome/free-regular-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { DateTimeMaybeValid } from 'luxon/src/datetime'
 import React, { FC } from 'react'
+import type { DateTime } from 'luxon'
 import DueDate from '../common/task-header/due-date'
 
 import './Task.css'
 
 interface TaskItemProps {
     description?: string | null
-    dueDate?: DateTimeMaybeValid | null
+    dueDate?: DateTime | null
     closed: boolean
 }
 

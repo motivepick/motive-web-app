@@ -1,5 +1,5 @@
 import React, { FC } from 'react'
-import { isRouteErrorResponse, Link, useRouteError } from 'react-router-dom'
+import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
 const ErrorView: FC = () => {

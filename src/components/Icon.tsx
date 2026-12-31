@@ -1,10 +1,10 @@
-import React, { CSSProperties, FC } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import React, { FC } from 'react'
+import { FontAwesomeIcon, FontAwesomeIconProps } from '@fortawesome/react-fontawesome'
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
 
 interface Props {
     icon: string,
-    style?: CSSProperties
+    style?: FontAwesomeIconProps['style']
 }
 
 const Icon: FC<Props> = (props: Props) => {

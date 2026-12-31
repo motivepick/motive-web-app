@@ -5,11 +5,10 @@ import { useTranslation } from 'react-i18next'
 import { DateTime } from 'luxon'
 
 import './styles.css'
-import { DateTimeMaybeValid } from 'luxon/src/datetime'
 
 type Props = {
     dimmedStyle: boolean
-    value: DateTimeMaybeValid
+    value: DateTime
 }
 
 const classOf = (dueDate: DateTime | undefined, dimmedStyle: boolean): string => {

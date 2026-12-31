@@ -12,7 +12,7 @@ const i18nOptions: InitOptions = {
         en: { translation: en },
         ru: { translation: ru }
     },
-    initImmediate: false,
+    initAsync: false,
     load: 'languageOnly',
     fallbackLng: 'en',
     debug: I18N_DEBUG,

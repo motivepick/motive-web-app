@@ -1,5 +1,5 @@
 import React, { FC, useCallback, useEffect } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router'
 import { useDispatch } from 'react-redux'
 import { fetchTaskLists, resetTaskLists, setTaskListId } from '../redux/reducers/tasksSlice'
 import { AppDispatch } from '../redux/store'
