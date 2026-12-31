@@ -96,7 +96,8 @@ export type ScheduleTaskListMeta = {
 }
 
 export type TaskListState = {
-    status: 'IDLE' | 'PENDING' | 'SUCCEEDED' | 'FAILED'
+    // STALE means the tasks are shown from the local cache and are being refreshed
+    status: 'IDLE' | 'STALE' | 'PENDING' | 'SUCCEEDED' | 'FAILED'
     totalElements: number
     allIds: number[],
     meta: ScheduleTaskListMeta
@@ -106,6 +107,8 @@ export type TaskListsState = {
     taskListId: string
     taskLists: { [key: string]: TaskListState }
     byId: { [key: number]: ITask }
+    // Grows on every change of the tasks, so a list that was loading meanwhile knows its response may be outdated
+    version: number
 }
 
 export type FetchTaskListQueryParams = {

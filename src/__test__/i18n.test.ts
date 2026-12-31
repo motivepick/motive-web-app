@@ -1,6 +1,6 @@
 import i18n from '../i18n'
 import { DateTime, Settings } from 'luxon'
-import translation from '../../public/locales/en/translation.json'
+import translation from '../locales/en/translation.json'
 
 i18n.addResources('en', 'translation', translation)
 

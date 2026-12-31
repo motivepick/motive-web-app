@@ -6,6 +6,11 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import './index.css'
 import './i18n'
 import { store } from './redux/store'
+import { api } from './redux/api'
+import { fetchTaskLists, showCachedInbox } from './redux/reducers/tasksSlice'
+import { persistCache, readCache } from './redux/cache'
+import { TASK_LIST_ID } from './models/appModel'
+import { DEFAULT_LIMIT } from './config'
 import Root from './components/Root'
 import ScheduleView from './components/Schedule/ScheduleView'
 import InboxView from './components/Inbox/InboxView'
@@ -57,6 +62,18 @@ setTheme(mediaQuery.matches ? 'dark' : 'light')
 mediaQuery.addEventListener('change', ({ matches }) => setTheme(matches ? 'dark' : 'light'))
 
 library.add(faBars, faRightFromBracket, faGithub, faVk, faRotate, faComment)
+
+// Show the tasks from the last visit at once, then refresh them. The user and the tasks are requested in parallel.
+const cache = readCache()
+if (cache?.inbox) store.dispatch(showCachedInbox(cache.inbox))
+// eslint-disable-next-line no-undefined
+if (cache?.schedule) store.dispatch(api.util.upsertQueryData('fetchSchedule', undefined, cache.schedule))
+if (!['/login', '/privacy'].includes(window.location.pathname)) {
+    store.dispatch(api.endpoints.fetchUser.initiate())
+    if (window.location.pathname === '/') store.dispatch(fetchTaskLists({ type: TASK_LIST_ID.INBOX, offset: 0, limit: DEFAULT_LIMIT }))
+    if (window.location.pathname === '/schedule') store.dispatch(api.endpoints.fetchSchedule.initiate())
+}
+persistCache(store)
 
 root.render(
     <StrictMode>

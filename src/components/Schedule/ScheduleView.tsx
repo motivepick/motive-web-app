@@ -14,7 +14,7 @@ import {
     useUpdateTasksOrderAsyncMutation
 } from '../../redux/api'
 import { SCHEDULE_WEEK_TASK_LIST_IDS, TASK_LIST_ID, UpdateTaskRequest } from '../../models/appModel'
-import SpinnerView from '../common/Spinner'
+import TaskListSkeleton from '../common/TaskListSkeleton'
 import { userReallyChangedOrder } from '../../utils/dragAndDropUtils'
 import DroppableTaskListWithHeader from './DroppableTaskListWithHeader'
 import { updateScheduleTasksOrder } from '../../redux/reducers/tasksSlice'
@@ -28,7 +28,9 @@ const ScheduleView: FC = () => {
 
     const byId = useSelector((state: RootState) => state.tasks.byId)
     const schedule = useSelector((state: RootState) => state.tasks.taskLists)
-    const { isLoading, isFetching } = useFetchScheduleQuery()
+    // The schedule from the last visit or from the cache shows at once, and a fresh one replaces it when it arrives
+    // eslint-disable-next-line no-undefined
+    const { isLoading } = useFetchScheduleQuery(undefined, { refetchOnMountOrArgChange: true })
     const [updateTaskMutation] = useUpdateTaskMutation()
     const [updateTasksOrderAsyncMutation] = useUpdateTasksOrderAsyncMutation()
     const [closeTaskMutation] = useCloseTaskMutation()
@@ -69,7 +71,7 @@ const ScheduleView: FC = () => {
         createTaskMutation({ name: task.name, dueDate: task.dueDate ?? day.endOf('day').toUTC() })
     }, [createTaskMutation])
 
-    if (isLoading || isFetching) return <SpinnerView/>
+    if (isLoading) return <TaskListSkeleton/>
 
     const overdueTasks = schedule[TASK_LIST_ID.SCHEDULE_OVERDUE].allIds.map(id => byId[id])
 

@@ -12,5 +12,6 @@ export const store = configureStore({
     devTools: REDUX_DEV_TOOLS_ENABLED
 })
 
+export type AppStore = typeof store
 export type RootState = ReturnType<typeof store.getState>
 export type AppDispatch = typeof store.dispatch

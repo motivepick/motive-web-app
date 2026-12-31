@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice, isAnyOf, PayloadAction } from '@reduxjs/toolkit'
 import {
     FetchTaskListQueryParams,
     ISearchUserTasksResponse,
@@ -11,7 +11,7 @@ import {
     TaskListState,
     TaskPositionChange
 } from '../../models/appModel'
-import { api } from '../api'
+import { api, MAX_FETCH_ATTEMPTS } from '../api'
 import { AppDispatch, RootState } from '../store'
 import fetchClient from '../../fetchClient'
 import { selectTaskList } from '../selectors/selectors'
@@ -39,20 +39,25 @@ const INITIAL_STATE: TaskListsState = {
         [TASK_LIST_ID.SCHEDULE_OVERDUE]: emptyTaskList(),
         [TASK_LIST_ID.SCHEDULE_FUTURE]: emptyTaskList()
     },
-    byId: {}
+    byId: {},
+    version: 0
 }
 
 const TASK_LIST_IDS_TO_TOGGLE: string[] = [TASK_LIST_ID.INBOX, TASK_LIST_ID.CLOSED]
 
 export const createAppAsyncThunk = createAsyncThunk.withTypes<{ state: RootState, dispatch: AppDispatch }>()
 
-export const fetchTaskLists = createAppAsyncThunk('tasks/fetchTaskList', async (queryParams: FetchTaskListQueryParams) => {
+export const fetchTaskLists = createAppAsyncThunk('tasks/fetchTaskList', async (queryParams: FetchTaskListQueryParams, { getState }) => {
         const params = { offset: queryParams.offset, limit: queryParams.limit }
-        const response = await fetchClient.get<ISearchUserTasksResponse>(`/task-lists/${queryParams.type}`, { params })
-        return response.data
+        for (let attempt = 1; ; attempt++) {
+            const version = getState().tasks.version
+            const response = await fetchClient.get<ISearchUserTasksResponse>(`/task-lists/${queryParams.type}`, { params })
+            // A task changed while the list was loading, so the response may not have the change yet
+            if (getState().tasks.version === version || attempt === MAX_FETCH_ATTEMPTS) return response.data
+        }
     },
     {
-        condition: ({ type, offset }, { getState }) => selectTaskList(getState(), type).status === 'IDLE' || offset > 0
+        condition: ({ type, offset }, { getState }) => ['IDLE', 'STALE'].includes(selectTaskList(getState(), type).status) || offset > 0
     }
 )
 
@@ -103,6 +108,13 @@ const tasksSlice = createSlice({
         toggleTaskListId: (state) => {
             state.taskListId = TASK_LIST_IDS_TO_TOGGLE[(TASK_LIST_IDS_TO_TOGGLE.indexOf(state.taskListId) + 1) % TASK_LIST_IDS_TO_TOGGLE.length]
         },
+        showCachedInbox: (state, { payload }: PayloadAction<{ totalElements: number, tasks: ITask[] }>) => {
+            const inbox = state.taskLists[TASK_LIST_ID.INBOX]
+            inbox.status = 'STALE'
+            inbox.totalElements = payload.totalElements
+            inbox.allIds = payload.tasks.map(it => it.id)
+            payload.tasks.forEach(it => state.byId[it.id] = it)
+        },
         resetTaskLists: (state) => {
             state.taskLists = INITIAL_STATE.taskLists
             state.byId = INITIAL_STATE.byId
@@ -119,7 +131,9 @@ const tasksSlice = createSlice({
                 const taskList = state.taskLists[taskListId]
                 taskList.status = 'SUCCEEDED'
                 taskList.totalElements = payload.page.totalElements
-                taskList.allIds.push(...payload.content.map(it => it.id))
+                const ids = payload.content.map(it => it.id)
+                // The first page replaces whatever was shown before, e.g. the tasks from the cache
+                taskList.allIds = meta.arg.offset === 0 ? ids : [...taskList.allIds, ...ids]
                 payload.content.forEach(it => state.byId[it.id] = it)
             })
             .addCase(fetchTaskLists.rejected, (state, { meta }) => {
@@ -136,6 +150,17 @@ const tasksSlice = createSlice({
             .addCase(updateScheduleTasksOrder.fulfilled, (state, { payload }) => {
                 const task = state.byId[payload.id]
                 task.dueDate = payload.dueDate
+            })
+            .addMatcher(isAnyOf(
+                api.endpoints.createTask.matchFulfilled,
+                api.endpoints.closeTask.matchFulfilled,
+                api.endpoints.reopenTask.matchFulfilled,
+                api.endpoints.updateTask.matchFulfilled,
+                api.endpoints.deleteTask.matchPending,
+                api.endpoints.updateTasksOrderAsync.matchPending,
+                updateScheduleTasksOrder.pending
+            ), state => {
+                state.version += 1
             })
             .addMatcher(api.endpoints.fetchSchedule.matchFulfilled, (state, { payload }) => {
                 payload.forEach(it => state.byId[it.id] = it)
@@ -167,7 +192,7 @@ const tasksSlice = createSlice({
             .addMatcher(api.endpoints.createTask.matchFulfilled, (state, { payload }) => {
                 const taskList = state.taskLists[TASK_LIST_ID.INBOX]
                 // If the inbox is not loaded yet, the task will come with it, otherwise it would be duplicated
-                if (taskList.status === 'SUCCEEDED') {
+                if (taskList.status === 'SUCCEEDED' || taskList.status === 'STALE') {
                     taskList.totalElements += 1
                     taskList.allIds.unshift(payload.id)
                 }
@@ -224,5 +249,5 @@ const tasksSlice = createSlice({
     }
 })
 
-export const { toggleTaskListId, setTaskListId, resetTaskLists } = tasksSlice.actions
+export const { toggleTaskListId, setTaskListId, resetTaskLists, showCachedInbox } = tasksSlice.actions
 export default tasksSlice.reducer

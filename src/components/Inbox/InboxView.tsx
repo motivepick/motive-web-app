@@ -13,7 +13,7 @@ import {
 import DroppableTaskListWithHeader from '../Schedule/DroppableTaskListWithHeader'
 import AddNewTask from './AddNewTask'
 import { extractDueDate } from '../../utils/extractDueDate'
-import SpinnerView from '../common/Spinner'
+import TaskListSkeleton from '../common/TaskListSkeleton'
 import TasksSubtitle from '../common/TasksSubtitle'
 import InfiniteScroll from 'react-infinite-scroll-component'
 import { DragDropContext, OnDragEndResponder } from '@hello-pangea/dnd'
@@ -101,13 +101,13 @@ const InboxView: FC = () => {
     const onToggleOpenClosedTasks = useCallback(() => dispatch(toggleTaskListId()), [dispatch, toggleTaskListId])
 
     useEffect(() => {
-        if (taskListStatus === 'IDLE') dispatch(fetchTaskLists({ type: taskListId, offset: 0, limit: DEFAULT_LIMIT }))
+        if (taskListStatus === 'IDLE' || taskListStatus === 'STALE') dispatch(fetchTaskLists({ type: taskListId, offset: 0, limit: DEFAULT_LIMIT }))
     }, [taskListStatus, taskListId])
 
     const taskListTotalElements = useSelector(selectTaskListTotalElements)
     const taskListLength = useSelector(selectTaskListLength)
 
-    const initialized = ['SUCCEEDED', 'FAILED'].includes(taskListStatus) || taskListLength > 0
+    const initialized = ['SUCCEEDED', 'FAILED', 'STALE'].includes(taskListStatus) || taskListLength > 0
     return (
         <>
             <AddNewTask onAddNewTask={onAddNewTask}/>
@@ -127,7 +127,7 @@ const InboxView: FC = () => {
                     dataLength={taskListTasks.length}
                     next={() => dispatch(fetchTaskLists({ type: taskListId, offset: taskListLength, limit: DEFAULT_LIMIT }))}
                     hasMore={taskListTasks.length < taskListTotalElements}
-                    loader={<h4>Loading...</h4>}
+                    loader={<TaskListSkeleton count={2}/>}
                 >
                     {taskListTasks.length > 0 &&
                         <OverDayProvider value={dayStripHover.day !== null}>
@@ -142,7 +142,7 @@ const InboxView: FC = () => {
                         </OverDayProvider>}
                 </InfiniteScroll>
                 <DayStrip visible={dragging} activeDay={dayStripHover.day}/>
-            </DragDropContext> : <SpinnerView/>}
+            </DragDropContext> : <TaskListSkeleton/>}
         </>
     )
 }

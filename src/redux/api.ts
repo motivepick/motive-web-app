@@ -3,6 +3,8 @@ import { CreateTaskRequest, IRephrasedTask, ITask, IUser, TaskPositionChange, Up
 import { API_URL } from '../config'
 import { SCHEDULE_TAG } from './tags'
 
+export const MAX_FETCH_ATTEMPTS = 3
+
 export const api = createApi({
     reducerPath: 'api',
     baseQuery: fetchBaseQuery({ baseUrl: API_URL, credentials: 'include' }),
@@ -19,7 +21,16 @@ export const api = createApi({
             query: () => '/user'
         }),
         fetchSchedule: builder.query<ITask[], void>({
-            query: () => ({ url: '/schedule' }),
+            queryFn: async (_arg, { getState }, _extraOptions, baseQuery) => {
+                const version = () => (getState() as { tasks: { version: number } }).tasks.version
+                for (let attempt = 1; ; attempt++) {
+                    const before = version()
+                    const result = await baseQuery('/schedule')
+                    if (result.error) return { error: result.error }
+                    // A task changed while the schedule was loading, so the response may not have the change yet
+                    if (version() === before || attempt === MAX_FETCH_ATTEMPTS) return { data: result.data as ITask[] }
+                }
+            },
             providesTags: [SCHEDULE_TAG]
         }),
         updateTasksOrderAsync: builder.mutation<ITask, TaskPositionChange>({

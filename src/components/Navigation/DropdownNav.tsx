@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { API_URL, GITHUB_AUTH_URL, VK_AUTH_URL } from '../../config'
 import Icon from '../Icon'
 import { NavLink } from 'react-router-dom'
+import { clearCache } from '../../redux/cache'
 
 interface Props {
     onSynchronize: () => void
@@ -14,7 +15,10 @@ const DropdownNav: FC<Props> = ({ onSynchronize, isTemporaryUserLoggedIn }) => {
 
     const handleVkLogin = useCallback(() => window.location.href = VK_AUTH_URL, [])
     const handleGitHubLogin = useCallback(() => window.location.href = GITHUB_AUTH_URL, [])
-    const handleLogout = useCallback(() => window.location.href = `${API_URL}/logout`, [])
+    const handleLogout = useCallback(() => {
+        clearCache()
+        window.location.href = `${API_URL}/logout`
+    }, [])
 
     return (
         <li className="nav-item dropdown">
