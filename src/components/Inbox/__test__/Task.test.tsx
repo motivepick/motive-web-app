@@ -2,6 +2,7 @@ import * as React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import Task from '../Task'
 import { DraggableChildrenFn } from '@hello-pangea/dnd'
+import { DateTime } from 'luxon'
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
@@ -10,6 +11,9 @@ vi.mock('react-i18next', () => ({
 }))
 
 const noop: DraggableChildrenFn = () => null
+
+// The way the app stores due dates
+const endOfLocalDay = (isoDate: string) => DateTime.fromISO(isoDate).endOf('day').toUTC().toISO()!
 
 const task = (saveTask = vi.fn(), dueDate: string | null = null) => (
     <Task
@@ -132,9 +136,9 @@ describe('Task', () => {
     })
 
     it('shows the up-to-date due date in the form when the task due date changes', () => {
-        const { rerender } = render(task(vi.fn(), '2027-01-02T12:00:00Z'))
+        const { rerender } = render(task(vi.fn(), endOfLocalDay('2027-01-02')))
         fireEvent.click(screen.getByTestId('description-icon'))
-        rerender(task(vi.fn(), '2027-03-10T12:00:00Z'))
+        rerender(task(vi.fn(), endOfLocalDay('2027-03-10')))
         expect(screen.getByTestId('input-date')).toHaveValue('2027-03-10')
     })
 })

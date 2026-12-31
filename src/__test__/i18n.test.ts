@@ -6,6 +6,7 @@ i18n.addResources('en', 'translation', translation)
 
 const formatDateShort = (date: string, lng: string) => i18n.t('dueDate', { date: date, lng: lng })
 
+Settings.defaultZone = 'UTC+3'
 Settings.now = () => DateTime.fromJSDate(new Date('2024-08-25T00:59:59.999999999+03:00')).valueOf()
 
 describe('i18n', () => {
