@@ -4,6 +4,7 @@ import { API_URL, GITHUB_AUTH_URL, VK_AUTH_URL } from '../../config'
 import Icon from '../Icon'
 import { NavLink } from 'react-router-dom'
 import { clearCache } from '../../redux/cache'
+import 'bootstrap/js/dist/dropdown'
 
 interface Props {
     onSynchronize: () => void

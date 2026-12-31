@@ -1,11 +1,25 @@
-import React, { FC, useState } from 'react'
+import React, { FC, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import './FeedbackView.css'
+
+const BOTPOISON_SCRIPT_ID = 'botpoison'
+
+// The spam protection is needed only for this form, so it is not loaded with every page
+const loadBotpoison = () => {
+    if (document.getElementById(BOTPOISON_SCRIPT_ID)) return
+    const script = document.createElement('script')
+    script.id = BOTPOISON_SCRIPT_ID
+    script.src = 'https://unpkg.com/@botpoison/browser'
+    script.async = true
+    document.head.appendChild(script)
+}
 
 const FeedbackView: FC = () => {
     const { t } = useTranslation()
     const redirectUrl = window.location.origin + '/'
     const [feedback, setFeedback] = useState('')
+
+    useEffect(loadBotpoison, [])
 
     return (
         <div className="feedback">

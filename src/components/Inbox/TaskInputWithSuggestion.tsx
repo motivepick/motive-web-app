@@ -2,8 +2,10 @@ import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons
 import { faWandSparkles } from '@fortawesome/free-solid-svg-icons/faWandSparkles'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import React, { FC, KeyboardEvent, useCallback, useRef } from 'react'
-import { isBrowser } from 'react-device-detect'
 import { useRephraseTaskMutation } from '../../redux/api'
+
+// With a mouse the input is focused at once, on a touch screen that would pop up the keyboard
+const hasMouse = window.matchMedia('(pointer: fine)').matches
 
 interface TaskInputWithSuggestionProps {
     placeholder: string,
@@ -81,7 +83,7 @@ const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, p
                 type="text"
                 placeholder={placeholder}
                 onKeyDown={submitTask}
-                autoFocus={isBrowser}
+                autoFocus={hasMouse}
                 ref={inputRef}
             />
             {gptEnabled && gptIndex < gptSuggestions.length - 1 &&
