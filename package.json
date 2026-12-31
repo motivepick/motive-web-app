@@ -15,7 +15,6 @@
     "bootstrap": "5.3.3",
     "i18next": "23.12.2",
     "i18next-browser-languagedetector": "8.0.0",
-    "i18next-http-backend": "2.5.2",
     "luxon": "3.5.0",
     "prop-types": "15.7.2",
     "ramda": "0.30.1",
