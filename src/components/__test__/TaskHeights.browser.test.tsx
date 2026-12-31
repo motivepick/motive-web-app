@@ -50,6 +50,8 @@ const heights = (selector: string) =>
 // The heights depend on each other through the --ms-task-* sizes in index.css, the test keeps them in line
 describe('Task card heights', () => {
     beforeEach(() => {
+        // The app always sets a theme, the drop zone border (and so the layout of a day) depends on it
+        document.documentElement.dataset.bsTheme = 'light'
         document.body.style.width = '720px'
     })
 
@@ -84,5 +86,16 @@ describe('Task card heights', () => {
         </DragDropContext>)
         const [empty, withTask] = heights('.task-list-container')
         expect(empty).toBe(withTask)
+    })
+
+    it('keeps the height of an empty day when its new task input opens', () => {
+        render(<DragDropContext onDragEnd={vi.fn()}>
+            <Day header="Today" tasks={[]}/>
+            <Day header="Tomorrow" tasks={[]}/>
+        </DragDropContext>)
+        fireEvent.click(screen.getAllByRole('button', { name: 'addTask' })[0])
+        const [withInput, empty] = heights('.task-list-container')
+        expect(withInput).toBe(empty)
+        expect(heights('.task-list-container .task-input')).toEqual([ONE_LINE_CARD_HEIGHT])
     })
 })

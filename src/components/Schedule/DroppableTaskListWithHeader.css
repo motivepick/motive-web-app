@@ -13,6 +13,10 @@
     min-height: calc(var(--ms-task-height) + var(--ms-task-gap));
 }
 
+.task-list-container > .task-input {
+    margin-bottom: var(--ms-task-gap);
+}
+
 .task-list-container.dragging-over {
     background-color: var(--bs-success-bg-subtle);
     border-color: var(--bs-success-border-subtle);

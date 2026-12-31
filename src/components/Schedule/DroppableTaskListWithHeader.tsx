@@ -76,7 +76,7 @@ const AddTaskInput: FC<{ onAddTask: (name: string) => void, onDone: () => void }
     }
     return (
         <input
-            className="form-control task-input mb-2"
+            className="form-control task-input"
             type="text"
             placeholder={t('new.task')}
             onKeyDown={handleKeyDown}
@@ -92,11 +92,12 @@ const DroppableTaskListWithHeader: FC<SectionedDroppableTaskListProps> = (props)
     return (
         <>
             {header && <ScheduleHeader onAddTaskClick={onAddTask && (() => setAddingTask(true))}>{header}</ScheduleHeader>}
-            {onAddTask && addingTask && <AddTaskInput onAddTask={onAddTask} onDone={() => setAddingTask(false)}/>}
             <Droppable droppableId={droppableId} isDropDisabled={isDropDisabled || false}>
                 {(dropProvided: DroppableProvided, dropSnapshot: DroppableStateSnapshot) =>
                     header
-                        ? <div className={`task-list-container ${tasks.length === 0 ? 'empty' : ''} ${getBackgroundColorClassName(dropSnapshot)}`}>
+                        // The input is the first card of the day, an empty day holds just the input
+                        ? <div className={`task-list-container ${tasks.length === 0 && !addingTask ? 'empty' : ''} ${getBackgroundColorClassName(dropSnapshot)}`}>
+                            {onAddTask && addingTask && <AddTaskInput onAddTask={onAddTask} onDone={() => setAddingTask(false)}/>}
                             <TaskList {...dropProvided} {...props} />
                         </div>
                         : <TaskList {...dropProvided} {...props} />}
