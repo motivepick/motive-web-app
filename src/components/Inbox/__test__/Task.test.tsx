@@ -45,7 +45,7 @@ describe('Task', () => {
 
     it('does not open task form when the anchor (link) is clicked', () => {
         render(task())
-        fireEvent.click(screen.getByRole('link', { name: 'https://www.tripadvisor.com' }))
+        fireEvent.click(screen.getByRole('link', { name: 'tripadvisor.com' }))
         expect(screen.queryByTestId('task-form')).not.toBeInTheDocument()
     })
 
