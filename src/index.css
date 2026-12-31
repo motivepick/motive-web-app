@@ -95,7 +95,7 @@ body {
 .form-control {
     background-color: var(--ms-surface);
     border: none;
-    border-radius: var(--ms-radius-lg);
+    border-radius: var(--ms-radius);
     box-shadow: var(--ms-shadow-card);
     padding: var(--ms-space-3) var(--ms-space-4);
 }
