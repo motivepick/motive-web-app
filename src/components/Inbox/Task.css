@@ -36,6 +36,17 @@
     cursor: pointer;
 }
 
+/*
+ * The check mark is centered against the text, but only within the height of a title line plus a due date line, so
+ * on a long title it stays at the top instead of drifting to the middle of the card
+ */
+.task-check {
+    align-self: stretch;
+    max-height: 45px;
+    display: flex;
+    align-items: center;
+}
+
 /* The form starts at the title column (the check mark button is 47px wide) */
 .task-form {
     padding: var(--ms-space-1) var(--ms-space-3) var(--ms-space-4) 47px;

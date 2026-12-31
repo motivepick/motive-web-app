@@ -88,7 +88,9 @@ const TaskItem: FC<TaskItemProps> = props => {
         <div className="task-container">
             <div className={`task ${detailsShown ? 'task-expanded' : ''}`} onClick={handleTaskClick} onKeyDown={handleKeyDown}>
                 <div className="task-header">
-                    <CheckMark toggled={closed} onToggle={handleTaskClose}/>
+                    <div className="task-check">
+                        <CheckMark toggled={closed} onToggle={handleTaskClose}/>
+                    </div>
                     <div className="task-body">
                         {detailsShown
                             ? <TaskNameInput value={name} onSave={saveName} maxLength={TASK_NAME_LIMIT}/>
