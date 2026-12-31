@@ -9,7 +9,7 @@ Requires Node.js 22.22 or newer. The app is built with [Vite](https://vite.dev) 
 
 To run locally run `npm start` and open http://localhost:3000. The back end URL is in `.env.development`.
 
-To run unit tests run `npm test` (`npx vitest` for a watch mode).
+To run tests run `npm test` (`npx vitest` for a watch mode). Layout tests (`*.browser.test.tsx`) run in a headless Chromium, install it once with `npx playwright install chromium`.
 
 To check the production build locally run `npm run build && npm run serve` and open http://localhost:8080.
 

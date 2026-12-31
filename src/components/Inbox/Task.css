@@ -1,5 +1,5 @@
 .task-container {
-    padding-bottom: 6px;
+    padding-bottom: var(--ms-task-gap);
     cursor: default;
 }
 
@@ -31,8 +31,9 @@
 .task-header {
     display: flex;
     align-items: center;
-    min-height: 54px;
-    padding: 6px 0;
+    min-height: var(--ms-task-height);
+    padding: calc((var(--ms-task-height) - var(--ms-task-title-line) - var(--ms-task-meta-line)) / 2) 0;
+    line-height: var(--ms-task-title-line);
     cursor: pointer;
 }
 
@@ -41,7 +42,7 @@
     display: flex;
     gap: 16px;
     font-size: .875em;
-    line-height: 18px;
+    line-height: var(--ms-task-meta-line);
 }
 
 .task-expanded .task-header {
@@ -54,7 +55,7 @@
  */
 .task-check {
     align-self: stretch;
-    max-height: 42px;
+    max-height: calc(var(--ms-task-title-line) + var(--ms-task-meta-line));
     display: flex;
     align-items: center;
 }

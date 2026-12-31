@@ -79,7 +79,7 @@ const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, p
                     <FontAwesomeIcon icon={faChevronLeft}/>
                 </button>}
             <input
-                className="form-control"
+                className="form-control task-input"
                 type="text"
                 placeholder={placeholder}
                 onKeyDown={submitTask}

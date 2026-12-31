@@ -76,7 +76,7 @@ const AddTaskInput: FC<{ onAddTask: (name: string) => void, onDone: () => void }
     }
     return (
         <input
-            className="form-control mb-2"
+            className="form-control task-input mb-2"
             type="text"
             placeholder={t('new.task')}
             onKeyDown={handleKeyDown}

@@ -7,11 +7,6 @@
     cursor: default;
 }
 
-/* The check mark button is 38px tall and sets the height of a one line card */
-.task-list-skeleton .task-check {
-    min-height: 38px;
-}
-
 /* Same place and size as the circle of the check mark button */
 .skeleton-circle {
     display: block;
@@ -22,11 +17,11 @@
     border: 2px solid var(--ms-skeleton);
 }
 
-/* The lines are centered in the text lines they stand for: 24px title, 18px due date */
+/* Each line is centered in the text line it stands for: a 12px line for the title, a 10px line for the due date */
 .skeleton-body {
     flex: 1;
-    gap: 10px;
-    padding: 6px 0 4px;
+    padding: calc((var(--ms-task-title-line) - 12px) / 2) 0 calc((var(--ms-task-meta-line) - 10px) / 2);
+    gap: calc((var(--ms-task-title-line) - 12px) / 2 + (var(--ms-task-meta-line) - 10px) / 2);
 }
 
 .skeleton-line {

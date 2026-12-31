@@ -8,12 +8,9 @@
     user-select: none;
 }
 
-/*
- * An empty day is as tall as a day with one single-line task (a 54px card and its 6px bottom padding),
- * so moving a task between days does not change their heights.
- */
+/* An empty day is as tall as a day with one task, so moving a task between days does not change their heights */
 .task-list-container.empty > div {
-    min-height: 60px;
+    min-height: calc(var(--ms-task-height) + var(--ms-task-gap));
 }
 
 .task-list-container.dragging-over {

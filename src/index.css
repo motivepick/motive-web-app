@@ -30,6 +30,15 @@
 
     --ms-content-width: 720px;
 
+    /*
+     * Task card sizes. Every card without a long title is as tall as a one line card, the title and the due date
+     * (or note) line fit into it. The skeleton, an empty day in the schedule and the new task input follow them.
+     */
+    --ms-task-height: 54px;
+    --ms-task-gap: 6px;
+    --ms-task-title-line: 24px;
+    --ms-task-meta-line: 18px;
+
     --bs-body-font-family: var(--ms-font);
     --bs-body-bg: var(--ms-page-bg);
     --bs-body-color: var(--ms-text);
@@ -98,6 +107,11 @@ body {
     border-radius: var(--ms-radius);
     box-shadow: var(--ms-shadow-card);
     padding: var(--ms-space-3) var(--ms-space-4);
+}
+
+/* The new task input is as tall as the cards below it */
+.form-control.task-input {
+    min-height: var(--ms-task-height);
 }
 
 .form-control:focus {
