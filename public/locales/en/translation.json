@@ -41,5 +41,7 @@
   "notFound.title": "Page not found",
   "notFound.error": "Something went wrong",
   "notFound.back": "Back to tasks",
-  "feedbackSubtitle": "What works, what doesn't, what's missing. Any thoughts are welcome."
+  "feedbackSubtitle": "What works, what doesn't, what's missing. Any thoughts are welcome.",
+  "scheduledFor": "Scheduled for {{date}}",
+  "dayStrip.hint": "Drop on a day to schedule"
 }

@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useEffect } from 'react'
+import React, { FC, useCallback, useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchTaskLists, setTaskListId, toggleTaskListId } from '../../redux/reducers/tasksSlice'
 import { AppDispatch } from '../../redux/store'
@@ -24,6 +24,8 @@ import { DEFAULT_LIMIT } from '../../config'
 import NoTasksImage from '../common/NoTasksImage'
 import { useTranslation } from 'react-i18next'
 import { useUndoToast } from '../common/UndoToast'
+import { DateTime } from 'luxon'
+import { DayStrip, OverDayProvider, useDayStripHover } from './DayStrip'
 
 const InboxView: FC = () => {
     const { t } = useTranslation()
@@ -63,9 +65,30 @@ const InboxView: FC = () => {
         updateTaskMutation({ id, request })
     }, [updateTaskMutation])
 
+    const taskListTasks = useSelector(selectTaskListTasks)
+    const [dragging, setDragging] = useState(false)
+    const dayStripHover = useDayStripHover(dragging)
+    const hoveredDay = useRef<string | null>(null)
+    hoveredDay.current = dayStripHover.day
+
+    const scheduleTask = useCallback((id: number, day: string) => {
+        const task = taskListTasks.find(it => it.id === id)
+        const previousDueDate = task?.dueDate ?? null
+        const dueDate = DateTime.fromISO(day).endOf('day')
+        if (previousDueDate && DateTime.fromISO(previousDueDate).hasSame(dueDate, 'day')) return
+        updateTaskMutation({ id, request: { dueDate: dueDate.toUTC() } })
+        showUndoToast(t('scheduledFor', { date: t('dueDate', { date: day }) }), () => updateTaskMutation({
+            id,
+            request: previousDueDate ? { dueDate: DateTime.fromISO(previousDueDate) } : { deleteDueDate: true }
+        }))
+    }, [taskListTasks, updateTaskMutation, showUndoToast, t])
+
     const updateTaskPositionIndex: OnDragEndResponder = useCallback((result) => {
         const { draggableId, source, destination } = result
-        if (userReallyChangedOrder(source, destination)) {
+        setDragging(false)
+        if (hoveredDay.current) {
+            scheduleTask(parseInt(draggableId), hoveredDay.current)
+        } else if (userReallyChangedOrder(source, destination)) {
             updateTasksOrderAsyncMutation({
                 sourceListId: source.droppableId,
                 taskId: parseInt(draggableId),
@@ -73,7 +96,7 @@ const InboxView: FC = () => {
                 destinationIndex: destination!.index
             })
         }
-    }, [updateTasksOrderAsyncMutation])
+    }, [updateTasksOrderAsyncMutation, scheduleTask])
 
     const onToggleOpenClosedTasks = useCallback(() => dispatch(toggleTaskListId()), [dispatch, toggleTaskListId])
 
@@ -82,7 +105,6 @@ const InboxView: FC = () => {
     }, [taskListStatus, taskListId])
 
     const taskListTotalElements = useSelector(selectTaskListTotalElements)
-    const taskListTasks = useSelector(selectTaskListTasks)
     const taskListLength = useSelector(selectTaskListLength)
 
     const initialized = ['SUCCEEDED', 'FAILED'].includes(taskListStatus) || taskListLength > 0
@@ -95,7 +117,11 @@ const InboxView: FC = () => {
                 taskListId={taskListId}
                 onToggleOpenClosedTasks={onToggleOpenClosedTasks}
             />
-            {initialized ? <DragDropContext onDragEnd={updateTaskPositionIndex}>
+            {initialized ? <DragDropContext
+                onDragStart={() => setDragging(taskListId === TASK_LIST_ID.INBOX)}
+                onDragEnd={updateTaskPositionIndex}
+                autoScrollerOptions={{ disabled: dayStripHover.nearStrip }}
+            >
                 {taskListStatus === 'SUCCEEDED' && taskListTotalElements === 0 && <NoTasksImage/>}
                 <InfiniteScroll
                     dataLength={taskListTasks.length}
@@ -104,6 +130,7 @@ const InboxView: FC = () => {
                     loader={<h4>Loading...</h4>}
                 >
                     {taskListTasks.length > 0 &&
+                        <OverDayProvider value={dayStripHover.day !== null}>
                         <DroppableTaskListWithHeader
                             droppableId={taskListId}
                             isDraggable
@@ -111,8 +138,10 @@ const InboxView: FC = () => {
                             onSaveTask={updateTask}
                             onTaskClose={closeOrReopenTask}
                             onTaskDelete={deleteTask}
-                        />}
+                        />
+                        </OverDayProvider>}
                 </InfiniteScroll>
+                <DayStrip visible={dragging} activeDay={dayStripHover.day}/>
             </DragDropContext> : <SpinnerView/>}
         </>
     )

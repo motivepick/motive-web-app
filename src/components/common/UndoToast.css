@@ -2,9 +2,17 @@
     position: fixed;
     bottom: var(--ms-space-5);
     left: 50%;
-    transform: translateX(-50%);
+    /* --ms-day-strip-height is set while the day strip is shown, the toast then sits right above it */
+    transform: translate(-50%, calc(-1 * var(--ms-day-strip-height, 0px)));
+    transition: transform .25s cubic-bezier(.2, .8, .2, 1);
     z-index: 1090;
     max-width: calc(100% - 2rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .undo-toast-container {
+        transition: none;
+    }
 }
 
 .undo-toast-container .toast {

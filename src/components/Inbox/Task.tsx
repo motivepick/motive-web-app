@@ -2,7 +2,7 @@ import { faTrashCan } from '@fortawesome/free-regular-svg-icons/faTrashCan'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { DateTime } from 'luxon'
 import React, { FC, KeyboardEvent, MouseEvent, PropsWithChildren, useCallback, useEffect, useState } from 'react'
-import { Draggable, DraggableProps } from '@hello-pangea/dnd'
+import { Draggable, DraggableProps, DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd'
 import { useTranslation } from 'react-i18next'
 import { CheckMark } from '../common/task-header/check-mark'
 import { Title } from '../common/task-header/title'
@@ -14,6 +14,7 @@ import { DescriptionInput } from './TaskForm/DescriptionInput'
 import { DueDatePicker } from './TaskForm/DueDatePicker'
 
 import './Task.css'
+import { useDayDropStyle } from './DayStrip'
 import TaskStatusBar from './TaskStatusBar'
 
 const CONTROL_CLASS_NAMES = ['complete-circle', 'incomplete-circle', 'task-form', 'task-name-input']
@@ -117,6 +118,15 @@ const TaskItem: FC<TaskItemProps> = props => {
     )
 }
 
+const DraggableTask: FC<PropsWithChildren<{ provided: DraggableProvided, snapshot: DraggableStateSnapshot }>> = ({ provided, snapshot, children }) => {
+    const style = useDayDropStyle(provided.draggableProps.style, snapshot)
+    return (
+        <div {...provided.draggableProps} {...provided.dragHandleProps} style={style} ref={provided.innerRef}>
+            {children}
+        </div>
+    )
+}
+
 interface DraggableWrapperProps {
     id: number
     index: number
@@ -126,10 +136,8 @@ interface DraggableWrapperProps {
 const DraggableWrapper: FC<PropsWithChildren<DraggableWrapperProps>> = ({ id, index, isDraggable, children }) =>
     isDraggable ? (
         <Draggable draggableId={id.toString()} index={index}>
-            {(provided) => (
-                <div {...provided.draggableProps} {...provided.dragHandleProps} ref={provided.innerRef}>
-                    {children}
-                </div>
+            {(provided, snapshot) => (
+                <DraggableTask provided={provided} snapshot={snapshot}>{children}</DraggableTask>
             )}
         </Draggable>
     ) : <>{children}</>
