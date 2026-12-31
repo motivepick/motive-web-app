@@ -3,7 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <!-- Inline, so the browser paints the page background of the right theme before anything else loads.
+         The colors must match --ms-page-bg in index.css. -->
+    <style>
+        html { background: #f2f2f7; }
+        @media (prefers-color-scheme: dark) { html { background: #000; } }
+    </style>
     <!--
       manifest.json provides metadata used when your web app is added to the
       homescreen on Android. See https://developers.google.com/web/fundamentals/engage-and-retain/web-app-manifest/
@@ -14,7 +22,6 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <title>Milestone</title>
-    <script src="/flash-of-unstyled-content-fix.js"></script>
 </head>
 <body>
 <noscript>
