@@ -15,7 +15,7 @@ interface TaskItemProps {
 const TaskStatusBar: FC<TaskItemProps> = props => {
     const { description, dueDate, closed } = props
     return (
-        <div className="text-secondary" style={{ display: 'flex', gap: '16px', fontSize: '.875em' }}>
+        <div className="task-status-bar text-secondary">
             {dueDate && <DueDate dimmedStyle={closed} value={dueDate}/>}
             {description && <span
                 className={`task-status-description${closed ? ' dimmed' : ''}`}

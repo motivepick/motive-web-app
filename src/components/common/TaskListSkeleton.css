@@ -22,11 +22,11 @@
     border: 2px solid var(--ms-skeleton);
 }
 
-/* The lines take the height of the text they stand for: 24px title, 21px due date */
+/* The lines are centered in the text lines they stand for: 24px title, 18px due date */
 .skeleton-body {
     flex: 1;
-    gap: 9px;
-    padding: 7px 0;
+    gap: 10px;
+    padding: 6px 0 4px;
 }
 
 .skeleton-line {

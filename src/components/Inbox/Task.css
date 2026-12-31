@@ -31,12 +31,19 @@
 .task-header {
     display: flex;
     align-items: center;
-    min-height: 52px;
-    padding: var(--ms-space-2) 0;
+    min-height: 54px;
+    padding: 6px 0;
     cursor: pointer;
 }
 
 /* Clicking an expanded card does nothing, it closes by a click outside, Escape or Done */
+.task-status-bar {
+    display: flex;
+    gap: 16px;
+    font-size: .875em;
+    line-height: 18px;
+}
+
 .task-expanded .task-header {
     cursor: default;
 }
@@ -47,7 +54,7 @@
  */
 .task-check {
     align-self: stretch;
-    max-height: 45px;
+    max-height: 42px;
     display: flex;
     align-items: center;
 }
