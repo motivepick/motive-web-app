@@ -33,7 +33,8 @@
     "test": "vitest run",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "serve": "node server/server.ts build"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",
