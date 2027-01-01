@@ -1,9 +1,9 @@
-import React, { FC, KeyboardEvent } from 'react'
+import React, { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import TaskInputWithSuggestion from './TaskInputWithSuggestion'
 
 interface AddNewTaskProps {
-    onAddNewTask: (event: KeyboardEvent<HTMLInputElement>) => Promise<void>
+    onAddNewTask: (name: string) => Promise<boolean>
 }
 
 const AddNewTask: FC<AddNewTaskProps> = ({ onAddNewTask }) => {

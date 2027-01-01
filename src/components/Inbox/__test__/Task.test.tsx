@@ -1,8 +1,9 @@
 import * as React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import Task from '../Task'
 import { DraggableChildrenFn } from '@hello-pangea/dnd'
 import { DateTime } from 'luxon'
+import { clearUnsavedTexts, reloadUnsavedTexts, taskKey } from '../../../redux/unsaved'
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
@@ -15,7 +16,13 @@ const noop: DraggableChildrenFn = () => null
 // The way the app stores due dates
 const endOfLocalDay = (isoDate: string) => DateTime.fromISO(isoDate).endOf('day').toUTC().toISO()!
 
-const task = (saveTask = vi.fn(), dueDate: string | null = null) => (
+const saving = (...results: boolean[]) => {
+    const saveTask = vi.fn().mockResolvedValue(true)
+    results.forEach(it => saveTask.mockResolvedValueOnce(it))
+    return saveTask
+}
+
+const task = (saveTask = saving(), dueDate: string | null = null) => (
     <Task
         id={382}
         name="Athens and Thessaloniki: check activities on https://www.tripadvisor.com"
@@ -34,6 +41,12 @@ const task = (saveTask = vi.fn(), dueDate: string | null = null) => (
 )
 
 describe('Task', () => {
+    // A closed card sends the unsaved text in a moment, which must not reach the next test
+    afterEach(async () => {
+        await act(() => new Promise(resolve => setTimeout(resolve)))
+        clearUnsavedTexts()
+    })
+
     it('opens task form when the calendar icon is clicked', () => {
         render(task())
         fireEvent.click(screen.getByTestId('description-icon'))
@@ -98,7 +111,7 @@ describe('Task', () => {
     })
 
     it('does not save the name if it was not changed', () => {
-        const saveTask = vi.fn()
+        const saveTask = saving()
         render(task(saveTask))
         fireEvent.click(screen.getByTestId('description-icon'))
         fireEvent.blur(screen.getByTestId('input-text'))
@@ -106,7 +119,7 @@ describe('Task', () => {
     })
 
     it('saves the changed name once when Enter is pressed', () => {
-        const saveTask = vi.fn()
+        const saveTask = saving()
         render(task(saveTask))
         fireEvent.click(screen.getByTestId('description-icon'))
         const input = screen.getByTestId('input-text')
@@ -119,7 +132,7 @@ describe('Task', () => {
     })
 
     it('reverts the changed name when Escape is pressed', () => {
-        const saveTask = vi.fn()
+        const saveTask = saving()
         render(task(saveTask))
         fireEvent.click(screen.getByTestId('description-icon'))
         const input = screen.getByTestId('input-text')
@@ -132,7 +145,7 @@ describe('Task', () => {
     })
 
     it('saves the due date as soon as it is picked', () => {
-        const saveTask = vi.fn()
+        const saveTask = saving()
         render(task(saveTask))
         fireEvent.click(screen.getByTestId('description-icon'))
         fireEvent.change(screen.getByTestId('input-date'), { target: { value: '2027-02-15' } })
@@ -142,9 +155,52 @@ describe('Task', () => {
     })
 
     it('shows the up-to-date due date in the form when the task due date changes', () => {
-        const { rerender } = render(task(vi.fn(), endOfLocalDay('2027-01-02')))
+        const { rerender } = render(task(saving(), endOfLocalDay('2027-01-02')))
         fireEvent.click(screen.getByTestId('description-icon'))
-        rerender(task(vi.fn(), endOfLocalDay('2027-03-10')))
+        rerender(task(saving(), endOfLocalDay('2027-03-10')))
         expect(screen.getByTestId('input-date')).toHaveValue('2027-03-10')
+    })
+
+    it('keeps the description that failed to save and sends it again when the card is closed', async () => {
+        const saveTask = saving(false)
+        render(task(saveTask))
+        fireEvent.click(screen.getByTestId('description-icon'))
+        const description = screen.getByPlaceholderText('task.description')
+        fireEvent.change(description, { target: { value: 'A long and important note' } })
+        fireEvent.blur(description)
+        expect(saveTask).toHaveBeenCalledTimes(1)
+        await act(() => new Promise(resolve => setTimeout(resolve)))
+
+        expect(screen.getByPlaceholderText('task.description')).toHaveValue('A long and important note')
+        fireEvent.keyDown(document, { key: 'Escape' })
+        await waitFor(() => expect(saveTask).toHaveBeenCalledTimes(2))
+        expect(saveTask).toHaveBeenLastCalledWith(382, { description: 'A long and important note' })
+    })
+
+    it('opens the card again with the name that failed to save', async () => {
+        const saveTask = saving(false, false)
+        render(task(saveTask))
+        fireEvent.click(screen.getByTestId('description-icon'))
+        const input = screen.getByTestId('input-text')
+        input.focus()
+        fireEvent.change(input, { target: { value: 'Athens' } })
+        fireEvent.keyDown(input, { key: 'Enter' })
+        fireEvent.blur(input)
+        // Closed before the back end answered
+        fireEvent.keyDown(document, { key: 'Escape' })
+        await act(() => new Promise(resolve => setTimeout(resolve)))
+
+        expect(screen.getByTestId('input-text')).toHaveValue('Athens')
+    })
+
+    it('shows and sends again the text that was not saved before the page was reloaded', async () => {
+        localStorage.setItem('milestone.unsaved.v1', JSON.stringify({ [taskKey(382, 'description')]: 'Typed before the session ended' }))
+        reloadUnsavedTexts()
+        const saveTask = saving()
+        render(task(saveTask))
+
+        expect(screen.getByText('Typed before the session ended')).toBeInTheDocument()
+        expect(saveTask).toHaveBeenCalledWith(382, { description: 'Typed before the session ended' })
+        await waitFor(() => expect(localStorage.getItem('milestone.unsaved.v1')).toBeNull())
     })
 })

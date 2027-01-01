@@ -3,13 +3,16 @@ import { faWandSparkles } from '@fortawesome/free-solid-svg-icons/faWandSparkles
 import Icon from '../Icon'
 import React, { FC, KeyboardEvent, useCallback, useRef } from 'react'
 import { useRephraseTaskMutation } from '../../redux/api'
+import { newTaskKey } from '../../redux/unsaved'
+import { useNewTaskInput } from '../common/useNewTaskInput'
 
 // With a mouse the input is focused at once, on a touch screen that would pop up the keyboard
 const hasMouse = window.matchMedia('(pointer: fine)').matches
 
 interface TaskInputWithSuggestionProps {
     placeholder: string,
-    onSubmit: (event: KeyboardEvent<HTMLInputElement>) => Promise<void>
+    // Whether the task was saved
+    onSubmit: (name: string) => Promise<boolean>
 }
 
 const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, placeholder }) => {
@@ -20,23 +23,16 @@ const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, p
     const [isLoading, setIsLoading] = React.useState(false)
     const [rephraseTask] = useRephraseTaskMutation()
     const gptEnabled = false
+    const { defaultValue, onInput, submit } = useNewTaskInput(newTaskKey('inbox'), onSubmit)
 
-    const submitTask = useCallback(async (e: KeyboardEvent<HTMLInputElement>) => {
-        const input = e.target as HTMLInputElement
-        if (e.key === 'Enter' && input.value.trim() !== '') {
-            input.disabled = true
+    const submitTask = useCallback((e: KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter' && e.currentTarget.value.trim() !== '') {
             setGptAsked(false)
             setGptSuggestions([])
             setGptIndex(-1)
-            try {
-                await onSubmit(e)
-                input.value = ''
-            } finally {
-                input.disabled = false
-                inputRef.current?.focus()
-            }
+            submit(e.currentTarget)
         }
-    }, [inputRef, onSubmit, setGptAsked, setGptIndex, setGptSuggestions])
+    }, [submit, setGptAsked, setGptIndex, setGptSuggestions])
 
     const askGpt = useCallback(async () => {
         const updatedGptSuggestions = [...gptSuggestions]
@@ -82,6 +78,8 @@ const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, p
                 className="form-control task-input"
                 type="text"
                 placeholder={placeholder}
+                defaultValue={defaultValue}
+                onInput={onInput}
                 onKeyDown={submitTask}
                 autoFocus={hasMouse}
                 ref={inputRef}

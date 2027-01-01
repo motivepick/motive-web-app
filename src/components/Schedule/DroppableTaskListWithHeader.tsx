@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { ITask, TASK_LIST_ID, UpdateTaskRequest } from '../../models/appModel'
 import ScheduleHeader from '../common/ScheduleHeader'
 import Task from '.././Inbox/Task'
+import { forgetUnsavedText, newTaskKey, unsavedText } from '../../redux/unsaved'
+import { useNewTaskInput } from '../common/useNewTaskInput'
 
 import './DroppableTaskListWithHeader.css'
 
@@ -14,12 +16,13 @@ interface SectionedDroppableTaskListProps {
     isDropDisabled?: boolean
     showDueDate?: boolean
     tasks: ITask[]
-    onSaveTask: (id: number, request: UpdateTaskRequest) => void
+    onSaveTask: (id: number, request: UpdateTaskRequest) => Promise<boolean>
     onTaskClose: (id: number) => void
     onTaskDelete: (id: number) => void
     onTaskMove?: (id: number) => void
     moveLabel?: string
-    onAddTask?: (name: string) => void
+    // Whether the task was saved
+    onAddTask?: (name: string) => Promise<boolean>
 }
 
 const noop: DraggableChildrenFn = () => null
@@ -69,14 +72,21 @@ const TaskList = ({
         {placeholder}
     </div>
 
-const AddTaskInput: FC<{ onAddTask: (name: string) => void, onDone: () => void }> = ({ onAddTask, onDone }) => {
+interface AddTaskInputProps {
+    inputKey: string
+    onAddTask: (name: string) => Promise<boolean>
+    onDone: () => void
+    onFailedAway: () => void
+}
+
+const AddTaskInput: FC<AddTaskInputProps> = ({ inputKey, onAddTask, onDone, onFailedAway }) => {
     const { t } = useTranslation()
+    const { defaultValue, onInput, submit } = useNewTaskInput(inputKey, onAddTask, onFailedAway)
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-        const input = e.currentTarget
-        if (e.key === 'Enter' && input.value.trim()) {
-            onAddTask(input.value.trim())
-            input.value = ''
+        if (e.key === 'Enter' && e.currentTarget.value.trim()) {
+            submit(e.currentTarget)
         } else if (e.key === 'Escape') {
+            forgetUnsavedText(inputKey)
             onDone()
         }
     }
@@ -85,6 +95,8 @@ const AddTaskInput: FC<{ onAddTask: (name: string) => void, onDone: () => void }
             className="form-control task-input"
             type="text"
             placeholder={t('new.task')}
+            defaultValue={defaultValue}
+            onInput={onInput}
             onKeyDown={handleKeyDown}
             onBlur={e => !e.currentTarget.value.trim() && onDone()}
             autoFocus
@@ -94,7 +106,9 @@ const AddTaskInput: FC<{ onAddTask: (name: string) => void, onDone: () => void }
 
 const DroppableTaskListWithHeader: FC<SectionedDroppableTaskListProps> = (props) => {
     const { droppableId, header, isDropDisabled, tasks, onAddTask } = props
-    const [addingTask, setAddingTask] = useState(false)
+    const inputKey = newTaskKey(droppableId)
+    // Also when a task typed here was not saved, so its text is not lost
+    const [addingTask, setAddingTask] = useState(() => unsavedText(inputKey) !== undefined)
     return (
         <>
             {header && <ScheduleHeader onAddTaskClick={onAddTask && (() => setAddingTask(true))}>{header}</ScheduleHeader>}
@@ -103,7 +117,7 @@ const DroppableTaskListWithHeader: FC<SectionedDroppableTaskListProps> = (props)
                     header
                         // The input is the first card of the day, an empty day holds just the input
                         ? <div className={`task-list-container ${tasks.length === 0 && !addingTask ? 'empty' : ''} ${getBackgroundColorClassName(dropSnapshot)}`}>
-                            {onAddTask && addingTask && <AddTaskInput onAddTask={onAddTask} onDone={() => setAddingTask(false)}/>}
+                            {onAddTask && addingTask && <AddTaskInput inputKey={inputKey} onAddTask={onAddTask} onDone={() => setAddingTask(false)} onFailedAway={() => setAddingTask(true)}/>}
                             <TaskList {...dropProvided} {...props} />
                         </div>
                         : <TaskList {...dropProvided} {...props} />}

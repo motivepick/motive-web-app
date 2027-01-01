@@ -47,6 +47,9 @@ const fetchFresh = async <T>(fetch: () => PromiseLike<QueryReturnValue<unknown, 
     }
 }
 
+// Whether a change reached the back end, for the UI that must not lose what the user typed
+export const saved = (mutation: { unwrap: () => Promise<unknown> }): Promise<boolean> => mutation.unwrap().then(() => true, () => false)
+
 const saveFailedListeners = new Set<() => void>()
 
 // Lets the UI tell the user that a change did not reach the back end and was undone

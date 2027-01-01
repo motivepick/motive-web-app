@@ -3,6 +3,7 @@ import { DragDropContext, DraggableLocation, DropResult } from '@hello-pangea/dn
 import { useTranslation } from 'react-i18next'
 import { DateTime } from 'luxon'
 import {
+    saved,
     useCloseTaskMutation,
     useCreateTaskMutation,
     useDeleteTaskMutation,
@@ -62,13 +63,12 @@ const ScheduleView: FC = () => {
         deleteTaskMutation(id)
     }, [deleteTaskMutation])
 
-    const updateTask = useCallback(async (id: number, request: UpdateTaskRequest) => {
-        updateTaskMutation({ id, request })
-    }, [updateTaskMutation])
+    const updateTask = useCallback((id: number, request: UpdateTaskRequest) =>
+        saved(updateTaskMutation({ id, request })), [updateTaskMutation])
 
     const addTaskTo = useCallback((day: DateTime) => (name: string) => {
         const task = extractDueDate(name)
-        createTaskMutation({ name: task.name, dueDate: (task.dueDate ?? day.endOf('day').toUTC()).toISO() })
+        return saved(createTaskMutation({ name: task.name, dueDate: (task.dueDate ?? day.endOf('day').toUTC()).toISO() }))
     }, [createTaskMutation])
 
     if (isLoading) return <TaskListSkeleton/>

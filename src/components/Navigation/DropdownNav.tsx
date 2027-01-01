@@ -6,6 +6,7 @@ import { API_URL, GITHUB_AUTH_URL, VK_AUTH_URL } from '../../config'
 import Icon from '../Icon'
 import { NavLink } from 'react-router'
 import { clearCache } from '../../redux/cache'
+import { clearUnsavedTexts } from '../../redux/unsaved'
 
 interface Props {
     onSynchronize: () => void
@@ -19,6 +20,7 @@ const DropdownNav: FC<Props> = ({ onSynchronize, isTemporaryUserLoggedIn }) => {
     const handleGitHubLogin = useCallback(() => window.location.href = GITHUB_AUTH_URL, [])
     const handleLogout = useCallback(() => {
         clearCache()
+        clearUnsavedTexts()
         window.location.href = `${API_URL}/logout`
     }, [])
 

@@ -1,6 +1,7 @@
 import React, { FC, useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { useMatch, useNavigate } from 'react-router'
 import {
+    saved,
     useCloseTaskMutation,
     useCreateTaskMutation,
     useDeleteTaskMutation,
@@ -50,11 +51,11 @@ const InboxView: FC = () => {
     const onTaskListChange = useEffectEvent(resetLoadMore)
     useEffect(() => onTaskListChange(), [taskListId])
 
-    const onAddNewTask = useCallback(async (e: React.KeyboardEvent<HTMLInputElement>) => {
-        const { name, dueDate } = extractDueDate((e.target as HTMLInputElement).value.trim())
+    const onAddNewTask = useCallback((text: string) => {
+        const { name, dueDate } = extractDueDate(text)
         // The new task is open, so it shows among the open tasks
         navigate('/')
-        createTaskMutation({ name, dueDate: dueDate?.toISO() ?? null })
+        return saved(createTaskMutation({ name, dueDate: dueDate?.toISO() ?? null }))
     }, [navigate, createTaskMutation])
 
     const closeOrReopenTask = useCallback(async (id: number) => {
@@ -84,9 +85,8 @@ const InboxView: FC = () => {
         }))
     }, [taskListId, taskListTasks, moveTaskMutation, showUndoToast, t])
 
-    const updateTask = useCallback(async (id: number, request: UpdateTaskRequest) => {
-        updateTaskMutation({ id, request })
-    }, [updateTaskMutation])
+    const updateTask = useCallback((id: number, request: UpdateTaskRequest) =>
+        saved(updateTaskMutation({ id, request })), [updateTaskMutation])
 
     const [dragging, setDragging] = useState(false)
     const dayStripHover = useDayStripHover(dragging)

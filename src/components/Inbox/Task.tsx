@@ -1,7 +1,7 @@
 import { faTrashCan } from '@fortawesome/free-regular-svg-icons/faTrashCan'
 import Icon from '../Icon'
 import { DateTime } from 'luxon'
-import React, { FC, MouseEvent, PropsWithChildren, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { FC, MouseEvent, PropsWithChildren, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Draggable, DraggableProps, DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd'
 import { useTranslation } from 'react-i18next'
 import { CheckMark } from '../common/task-header/check-mark'
@@ -9,6 +9,7 @@ import { Title } from '../common/task-header/title'
 import { API_URL, TASK_DESCRIPTION_LIMIT, TASK_NAME_LIMIT } from '../../config'
 import { UpdateTaskRequest } from '../../models/appModel'
 import { extractDueDate } from '../../utils/extractDueDate'
+import { failedText, forgetUnsavedText, keepUnsavedText, sendText as sendUnsavedText, subscribeToUnsavedTexts, taskKey, unsavedText } from '../../redux/unsaved'
 import { TaskNameInput } from './TaskForm/TaskNameInput'
 import { DescriptionInput } from './TaskForm/DescriptionInput'
 import { DueDatePicker } from './TaskForm/DueDatePicker'
@@ -201,12 +202,19 @@ interface Props extends DraggableProps {
     showDueDate?: boolean
     closed: boolean
     isDraggable: boolean
-    saveTask: (id: number, task: UpdateTaskRequest) => void
+    // Whether the change was saved
+    saveTask: (id: number, task: UpdateTaskRequest) => Promise<boolean>
     onTaskClose: (id: number) => void
     onTaskDelete: (id: number) => void
     // Moves the task to another open list, e.g. to the later tasks
     onTaskMove?: (id: number) => void
     moveLabel?: string
+}
+
+// The due date typed in the name goes to the due date
+const nameRequest = (name: string) => {
+    const task = extractDueDate(name.trim())
+    return { name: task.name, ...task.dueDate && { dueDate: task.dueDate.toISO() } }
 }
 
 const Task: FC<Props> = props => {
@@ -227,21 +235,51 @@ const Task: FC<Props> = props => {
         }
     }, [])
 
-    const hideDetails = useCallback(() => setDetailsShown(false), [])
+    const nameKey = taskKey(id, 'name')
+    const descriptionKey = taskKey(id, 'description')
+
+    // The text is kept until the back end confirms it. If it fails (e.g. the session is over), the user still sees it,
+    // and it is sent again when the card is closed or shows up next time, e.g. after logging in.
+    const sendText = useCallback(async (key: string, text: string, request: UpdateTaskRequest) => {
+        const saved = await sendUnsavedText(key, text, () => saveTask(id, request))
+        if (!saved) setDetailsShown(true)
+    }, [id, saveTask])
+
+    const failedName = useSyncExternalStore(subscribeToUnsavedTexts, () => failedText(nameKey))
+    const failedDescription = useSyncExternalStore(subscribeToUnsavedTexts, () => failedText(descriptionKey))
+
+    // Without the failure handling, which reopens the card
+    const resendUnsaved = useCallback(() => {
+        const unsavedName = unsavedText(nameKey)
+        const unsavedDescription = unsavedText(descriptionKey)
+        if (unsavedName !== undefined) sendUnsavedText(nameKey, unsavedName, () => saveTask(id, nameRequest(unsavedName)))
+        if (unsavedDescription !== undefined) sendUnsavedText(descriptionKey, unsavedDescription, () => saveTask(id, { description: unsavedDescription }))
+    }, [id, nameKey, descriptionKey, saveTask])
+
+    const onMount = useEffectEvent(resendUnsaved)
+    useEffect(() => onMount(), [])
+
+    const hideDetails = useCallback(() => {
+        setDetailsShown(false)
+        // After the inputs are gone, as they save what is left on the way out
+        setTimeout(resendUnsaved)
+    }, [resendUnsaved])
 
     const saveName = useCallback((name: string) => {
-        const task = extractDueDate(name.trim())
-        saveTask(id, { name: task.name, ...task.dueDate && { dueDate: task.dueDate.toISO() } })
-        return task.name
-    }, [id, saveTask])
+        const request = nameRequest(name)
+        sendText(nameKey, name, request)
+        return request.name
+    }, [nameKey, sendText])
 
     const saveDescription = useCallback((description: string) => {
-        saveTask(id, { description })
-    }, [id, saveTask])
+        sendText(descriptionKey, description, { description })
+    }, [descriptionKey, sendText])
 
     const forceSaveDescription = useCallback((value: string) => {
+        // Whether the beacon arrives is unknown, so the text is sent again next time
+        keepUnsavedText(descriptionKey, value)
         navigator.sendBeacon(`${API_URL}/tasks/${id}`, new Blob([JSON.stringify({ description: value })], { type: 'application/json' }))
-    }, [id])
+    }, [id, descriptionKey])
 
     const saveDate = useCallback((date: DateTime | null) => {
         const unchanged = date === null ? parsedDueDate === null : parsedDueDate !== null && date.hasSame(parsedDueDate, 'day')
@@ -250,15 +288,19 @@ const Task: FC<Props> = props => {
         }
     }, [id, saveTask, parsedDueDate])
 
-    const deleteTask = useCallback(() => onTaskDelete(id), [id, onTaskDelete])
+    const deleteTask = useCallback(() => {
+        forgetUnsavedText(nameKey)
+        forgetUnsavedText(descriptionKey)
+        onTaskDelete(id)
+    }, [id, nameKey, descriptionKey, onTaskDelete])
 
     const moveTask = useMemo(() => onTaskMove && (() => onTaskMove(id)), [id, onTaskMove])
 
     return (
         <DraggableWrapper id={id} index={index} isDraggable={isDraggable}>
             <TaskItem
-                name={name}
-                description={description}
+                name={failedName ?? name}
+                description={failedDescription ?? description}
                 dueDate={parsedDueDate}
                 showDueDate={showDueDate}
                 closed={closed}
