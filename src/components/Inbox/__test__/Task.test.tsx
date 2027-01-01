@@ -78,10 +78,16 @@ describe('Task', () => {
     })
 
     it('does not close task form when the task header is clicked', () => {
+        const { container } = render(task())
+        fireEvent.click(screen.getByTestId('description-icon'))
+        fireEvent.click(container.querySelector('.task-header')!)
+        expect(screen.queryByTestId('task-form')).toBeInTheDocument()
+    })
+
+    it('does not repeat the description under the title of the open task, since it is edited below', () => {
         render(task())
         fireEvent.click(screen.getByTestId('description-icon'))
-        fireEvent.click(screen.getByTestId('description-icon'))
-        expect(screen.queryByTestId('task-form')).toBeInTheDocument()
+        expect(screen.queryByTestId('description-icon')).not.toBeInTheDocument()
     })
 
     it('closes task form when Escape is pressed anywhere', () => {

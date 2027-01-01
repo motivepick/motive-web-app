@@ -128,10 +128,13 @@ const TaskItem: FC<TaskItemProps> = props => {
                         <CheckMark toggled={closed} onToggle={handleTaskClose}/>
                     </div>
                     <div className="task-body">
+                        {/* The open card edits the date and the note below, so the summary of them is not repeated */}
                         {detailsShown
                             ? <TaskNameInput value={name} onSave={saveName} maxLength={TASK_NAME_LIMIT}/>
-                            : <Title dimmedStyle={closed}>{name}</Title>}
-                        <TaskStatusBar description={description} dueDate={showDueDate ? dueDate : null} closed={closed}/>
+                            : <>
+                                <Title dimmedStyle={closed}>{name}</Title>
+                                <TaskStatusBar description={description} dueDate={showDueDate ? dueDate : null} closed={closed}/>
+                            </>}
                     </div>
                 </div>
 

@@ -116,10 +116,6 @@
 }
 
 /* The description is right below in the form, the date stays as a live preview of the picked value */
-.task-expanded .task-status-description {
-    visibility: hidden;
-}
-
 .task-expanded .task-body {
     flex-grow: 1;
     padding-right: var(--ms-space-2);
