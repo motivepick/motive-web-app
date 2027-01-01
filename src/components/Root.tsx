@@ -18,10 +18,9 @@ const Root: FC = () => {
     const handleSynchronize = useSync()
 
     const { data, isLoading, error } = useFetchUserQuery()
-    // The user from the last visit lets the app show up at once, the request only confirms the session is still alive
-    const user = data ?? (isLoading ? cachedUser : null)
-
     const loggedOut = !!error && 'status' in error && error.status === 401
+    // The user from the last visit lets the app show up at once and work offline, only the back end can log them out
+    const user = data ?? (loggedOut ? null : cachedUser)
     useEffect(() => {
         if (loggedOut) clearCache()
     }, [loggedOut])
