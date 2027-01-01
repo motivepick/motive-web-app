@@ -1,0 +1,54 @@
+.search-field {
+    position: relative;
+}
+
+.search-field > svg {
+    position: absolute;
+    top: 50%;
+    left: var(--ms-space-4);
+    transform: translateY(-50%);
+    color: var(--ms-text-tertiary);
+    pointer-events: none;
+}
+
+.search-field > .form-control {
+    padding-left: calc(var(--ms-space-4) + 1em + var(--ms-space-3));
+    padding-right: calc(var(--ms-space-4) + 1em + var(--ms-space-3));
+}
+
+/* The own clear button instead of the one of the browser, which looks different in each */
+.search-field > .form-control::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.search-clear {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 var(--ms-space-4);
+    color: var(--ms-text-tertiary);
+    background: none;
+    border: 0;
+}
+
+.search-clear:hover {
+    color: var(--ms-text-secondary);
+}
+
+.search-clear:focus-visible {
+    outline: 0;
+    color: var(--ms-text-secondary);
+}
+
+.search-hint {
+    padding: var(--ms-space-5) var(--ms-space-1) 0;
+    text-align: center;
+}
+
+mark.search-match {
+    padding: 0;
+    color: inherit;
+    background-color: var(--ms-search-match-bg);
+    border-radius: 3px;
+}

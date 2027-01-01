@@ -54,5 +54,10 @@
   "task.later": "Later",
   "task.backToTasks": "Back to tasks",
   "movedToLater": "Moved to later",
-  "movedToTasks": "Moved back to tasks"
+  "movedToTasks": "Moved back to tasks",
+  "search.title": "Search",
+  "search.placeholder": "Find a task",
+  "search.hint": "Searches the names and notes of all tasks, including later and closed ones",
+  "search.nothingFound": "Nothing found",
+  "search.clear": "Clear"
 }

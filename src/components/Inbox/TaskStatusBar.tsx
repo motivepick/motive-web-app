@@ -3,6 +3,7 @@ import Icon from '../Icon'
 import React, { FC } from 'react'
 import type { DateTime } from 'luxon'
 import DueDate from '../common/task-header/due-date'
+import { Highlighted } from '../../search/Highlight'
 
 import './Task.css'
 
@@ -21,7 +22,7 @@ const TaskStatusBar: FC<TaskItemProps> = props => {
                 className={`task-status-description${closed ? ' dimmed' : ''}`}
                 style={{ textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: '500px' }}
             >
-                <Icon icon={faNoteSticky} data-testid="description-icon"/> {description}
+                <Icon icon={faNoteSticky} data-testid="description-icon"/> <Highlighted>{description}</Highlighted>
             </span>}
         </div>
     )

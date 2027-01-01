@@ -22,6 +22,7 @@ import LoginView from './components/Authentication/LoginView'
 import { setTheme } from './utils/theme'
 import Fallback from './components/Fallback'
 import FeedbackView from './components/Feedback/FeedbackView'
+import SearchView from './components/Search/SearchView'
 import ErrorView from './components/Error/ErrorView'
 
 const container = document.getElementById('root') as Element
@@ -48,6 +49,10 @@ const router = createBrowserRouter([
             {
                 path: '/schedule',
                 element: <ScheduleView/>
+            },
+            {
+                path: '/search',
+                element: <SearchView/>
             },
             {
                 path: '/feedback',

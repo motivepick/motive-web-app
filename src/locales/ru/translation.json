@@ -55,5 +55,10 @@
   "task.later": "Потом",
   "task.backToTasks": "В задачи",
   "movedToLater": "Отложено на потом",
-  "movedToTasks": "Возвращено в задачи"
+  "movedToTasks": "Возвращено в задачи",
+  "search.title": "Поиск",
+  "search.placeholder": "Найти задачу",
+  "search.hint": "Ищет по названиям и заметкам всех задач, включая отложенные и закрытые",
+  "search.nothingFound": "Ничего не найдено",
+  "search.clear": "Очистить"
 }

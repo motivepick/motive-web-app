@@ -1,7 +1,7 @@
 import { faTrashCan } from '@fortawesome/free-regular-svg-icons/faTrashCan'
 import Icon from '../Icon'
 import { DateTime } from 'luxon'
-import React, { FC, MouseEvent, PropsWithChildren, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import React, { FC, MouseEvent, PropsWithChildren, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Draggable, DraggableProps, DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd'
 import { useTranslation } from 'react-i18next'
 import { CheckMark } from '../common/task-header/check-mark'
@@ -17,6 +17,8 @@ import { DueDatePicker } from './TaskForm/DueDatePicker'
 import './Task.css'
 import { useDayDropStyle } from './DayStrip'
 import TaskStatusBar from './TaskStatusBar'
+import { HighlightContext } from '../../search/Highlight'
+import { descriptionSnippet } from '../../search/search'
 
 const CONTROL_CLASS_NAMES = ['complete-circle', 'incomplete-circle', 'task-form', 'task-name-input']
 
@@ -84,6 +86,9 @@ const TaskItem: FC<TaskItemProps> = props => {
         moveLabel
     } = props
     const { t } = useTranslation()
+    // In the search, the part of the note with the words found, if the name does not have them all
+    const searchWords = useContext(HighlightContext)
+    const summary = searchWords.length > 0 && description ? descriptionSnippet(name, description, searchWords) ?? description : description
 
     const card = useRef<HTMLDivElement>(null)
 
@@ -134,7 +139,7 @@ const TaskItem: FC<TaskItemProps> = props => {
                             ? <TaskNameInput value={name} onSave={saveName} maxLength={TASK_NAME_LIMIT}/>
                             : <>
                                 <Title dimmedStyle={closed}>{name}</Title>
-                                <TaskStatusBar description={description} dueDate={showDueDate ? dueDate : null} closed={closed}/>
+                                <TaskStatusBar description={summary} dueDate={showDueDate ? dueDate : null} closed={closed}/>
                             </>}
                     </div>
                 </div>

@@ -1,6 +1,7 @@
 import React from 'react'
 import DropdownNav from './DropdownNav'
 import ExpandedNav from './ExpandedNav'
+import SearchButton from './SearchButton'
 import './Navigation.css'
 
 interface NavigationProps {
@@ -14,6 +15,7 @@ const Navigation: React.FC<NavigationProps> = ({ isTemporaryUserLoggedIn, onSync
         <ul className="app-nav-links">
             <ExpandedNav/>
         </ul>
+        <SearchButton/>
         <DropdownNav onSynchronize={onSynchronize} onLogout={onLogout} isTemporaryUserLoggedIn={isTemporaryUserLoggedIn}/>
     </nav>
 

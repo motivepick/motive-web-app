@@ -2,6 +2,7 @@ import React, { createContext, FC, PropsWithChildren, useCallback, useContext, u
 import { TaskListType } from '../models/appModel'
 import { LocalTask } from './changes'
 import { schedule, taskList, Tasks } from './tasks'
+import { search, SearchResults } from '../search/search'
 
 const TasksContext = createContext<Tasks | null>(null)
 
@@ -43,4 +44,9 @@ export const useTaskList = (list: TaskListType): LocalTask[] => {
 export const useSchedule = (): LocalTask[] => {
     const all = useAllTasks()
     return useMemo(() => schedule(all), [all])
+}
+
+export const useSearch = (query: string): SearchResults => {
+    const all = useAllTasks()
+    return useMemo(() => search(all, query), [all, query])
 }

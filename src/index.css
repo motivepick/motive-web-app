@@ -41,6 +41,8 @@
     --ms-task-gap: 6px;
     --ms-task-title-line: 24px;
     --ms-task-meta-line: 18px;
+
+    --ms-search-match-bg: rgba(255, 204, 0, .4);
 }
 
 [data-theme=dark] {
@@ -61,6 +63,7 @@
     --ms-menu-bg: #2c2c2e;
     --ms-menu-hover-bg: #3a3a3c;
     --ms-nav-icon-rgb: 255, 255, 255;
+    --ms-search-match-bg: rgba(255, 214, 10, .35);
 }
 
 html {
