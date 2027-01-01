@@ -95,12 +95,6 @@ body {
     padding: 0 var(--ms-space-4) var(--ms-space-6);
 }
 
-/* The list scrolls itself (overflow: auto), so it needs room for the card shadows not to be clipped */
-.infinite-scroll-component {
-    margin: 0 calc(-1 * var(--ms-space-5));
-    padding: 0 var(--ms-space-5) var(--ms-space-6);
-}
-
 .form-control {
     background-color: var(--ms-surface);
     border: none;

@@ -132,9 +132,17 @@ const tasksSlice = createSlice({
                 taskList.status = 'SUCCEEDED'
                 taskList.totalElements = payload.page.totalElements
                 const ids = payload.content.map(it => it.id)
-                // The first page replaces whatever was shown before, e.g. the tasks from the cache
-                taskList.allIds = meta.arg.offset === 0 ? ids : [...taskList.allIds, ...ids]
                 payload.content.forEach(it => state.byId[it.id] = it)
+                if (meta.arg.offset === 0) {
+                    // The first page replaces whatever was shown before, e.g. the tasks from the cache
+                    taskList.allIds = ids
+                } else {
+                    // The list could shift on the server since the previous page (e.g. a task was added elsewhere), so
+                    // a page may repeat some tasks. A page with nothing new means the end, otherwise it would be loaded forever.
+                    const newIds = ids.filter(it => !taskList.allIds.includes(it))
+                    taskList.allIds.push(...newIds)
+                    if (newIds.length === 0) taskList.totalElements = taskList.allIds.length
+                }
             })
             .addCase(fetchTaskLists.rejected, (state, { meta }) => {
                 const taskListId = meta.arg.type

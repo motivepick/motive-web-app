@@ -55,3 +55,30 @@ test('the list is loaded again if a task changes while it loads', async () => {
     expect(get).toHaveBeenCalledTimes(2)
     expect(inbox(store).names).toEqual(['Kept'])
 })
+
+const pageOf = (totalElements: number, ...tasks: ITask[]) => ({ data: { content: tasks, page: { totalElements } } })
+
+test('a next page skips the tasks that are already in the list', async () => {
+    const store = newStore()
+    get.mockResolvedValueOnce(pageOf(4, task(1, 'First'), task(2, 'Second')))
+    await store.dispatch(fetchTaskLists(load))
+
+    // A task was added elsewhere, so the list shifted on the server and the second page starts with a known task
+    get.mockResolvedValueOnce(pageOf(5, task(2, 'Second'), task(3, 'Third')))
+    await store.dispatch(fetchTaskLists({ ...load, offset: 2 }))
+
+    expect(inbox(store).names).toEqual(['First', 'Second', 'Third'])
+    expect(store.getState().tasks.taskLists[TASK_LIST_ID.INBOX].totalElements).toBe(5)
+})
+
+test('a next page with nothing new ends the list, so it is not requested forever', async () => {
+    const store = newStore()
+    get.mockResolvedValueOnce(pageOf(3, task(1, 'First'), task(2, 'Second')))
+    await store.dispatch(fetchTaskLists(load))
+
+    get.mockResolvedValueOnce(pageOf(3, task(2, 'Second')))
+    await store.dispatch(fetchTaskLists({ ...load, offset: 2 }))
+
+    expect(inbox(store).names).toEqual(['First', 'Second'])
+    expect(store.getState().tasks.taskLists[TASK_LIST_ID.INBOX].totalElements).toBe(2)
+})

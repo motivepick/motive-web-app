@@ -15,7 +15,6 @@ import AddNewTask from './AddNewTask'
 import { extractDueDate } from '../../utils/extractDueDate'
 import TaskListSkeleton from '../common/TaskListSkeleton'
 import TasksSubtitle from '../common/TasksSubtitle'
-import InfiniteScroll from 'react-infinite-scroll-component'
 import { DragDropContext, OnDragEndResponder } from '@hello-pangea/dnd'
 import { userReallyChangedOrder } from '../../utils/dragAndDropUtils'
 import { TASK_LIST_ID, UpdateTaskRequest } from '../../models/appModel'
@@ -26,6 +25,7 @@ import { useTranslation } from 'react-i18next'
 import { useUndoToast } from '../common/UndoToast'
 import { DateTime } from 'luxon'
 import { DayStrip, OverDayProvider, useDayStripHover } from './DayStrip'
+import { useLoadMore } from '../common/useLoadMore'
 
 const InboxView: FC = () => {
     const { t } = useTranslation()
@@ -108,6 +108,13 @@ const InboxView: FC = () => {
     const taskListLength = useSelector(selectTaskListLength)
 
     const initialized = ['SUCCEEDED', 'FAILED', 'STALE'].includes(taskListStatus) || taskListLength > 0
+    const hasMore = taskListTasks.length < taskListTotalElements
+    const loadingMore = taskListStatus === 'PENDING'
+    const loadMore = useCallback(
+        () => dispatch(fetchTaskLists({ type: taskListId, offset: taskListLength, limit: DEFAULT_LIMIT })),
+        [dispatch, taskListId, taskListLength]
+    )
+    const listEnd = useLoadMore({ hasMore, loading: loadingMore, failed: taskListStatus === 'FAILED', loadMore })
     return (
         <>
             <AddNewTask onAddNewTask={onAddNewTask}/>
@@ -123,24 +130,23 @@ const InboxView: FC = () => {
                 autoScrollerOptions={{ disabled: dayStripHover.nearStrip }}
             >
                 {taskListStatus === 'SUCCEEDED' && taskListTotalElements === 0 && <NoTasksImage/>}
-                <InfiniteScroll
-                    dataLength={taskListTasks.length}
-                    next={() => dispatch(fetchTaskLists({ type: taskListId, offset: taskListLength, limit: DEFAULT_LIMIT }))}
-                    hasMore={taskListTasks.length < taskListTotalElements}
-                    loader={<TaskListSkeleton count={2}/>}
-                >
-                    {taskListTasks.length > 0 &&
-                        <OverDayProvider value={dayStripHover.day !== null}>
-                        <DroppableTaskListWithHeader
-                            droppableId={taskListId}
-                            isDraggable
-                            tasks={taskListTasks}
-                            onSaveTask={updateTask}
-                            onTaskClose={closeOrReopenTask}
-                            onTaskDelete={deleteTask}
-                        />
-                        </OverDayProvider>}
-                </InfiniteScroll>
+                {taskListTasks.length > 0 &&
+                    <OverDayProvider value={dayStripHover.day !== null}>
+                    <DroppableTaskListWithHeader
+                        droppableId={taskListId}
+                        isDraggable
+                        tasks={taskListTasks}
+                        onSaveTask={updateTask}
+                        onTaskClose={closeOrReopenTask}
+                        onTaskDelete={deleteTask}
+                    />
+                    </OverDayProvider>}
+                {hasMore && <div ref={listEnd}>
+                    {loadingMore
+                        ? <TaskListSkeleton count={2}/>
+                        // Shown only if the next page did not load by itself, e.g. after a network error
+                        : <button type="button" className="btn btn-outline-secondary w-100" onClick={loadMore}>{t('showMore')}</button>}
+                </div>}
                 <DayStrip visible={dragging} activeDay={dayStripHover.day}/>
             </DragDropContext> : <TaskListSkeleton/>}
         </>
