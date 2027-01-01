@@ -26,6 +26,7 @@
     "start": "vite",
     "build": "tsc --noEmit -p . && vite build",
     "test": "vitest run",
+    "lint": "oxlint --report-unused-disable-directives --deny-warnings",
     "preview": "vite preview",
     "serve": "PORT=3000 API_ORIGIN=http://localhost:8080 node server/server.ts build"
   },
@@ -41,6 +42,7 @@
     "@vitejs/plugin-react": "6.4.0",
     "@vitest/browser-playwright": "5.1.2",
     "jsdom": "31.3.0",
+    "oxlint": "1.100.0",
     "playwright": "1.66.1",
     "typescript": "7.1.2",
     "vite": "8.4.6",

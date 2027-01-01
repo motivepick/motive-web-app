@@ -69,7 +69,6 @@ if (!['/login', '/privacy'].includes(pathname)) {
     // The tasks of the current page, and the cached ones, otherwise they would stay as they were at the last visit
     if (pathname === '/' || cache?.inbox) store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.INBOX, { forceRefetch: true }))
     if (pathname === '/closed') store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.CLOSED))
-    // eslint-disable-next-line no-undefined
     if (pathname === '/schedule' || cache?.schedule) store.dispatch(api.endpoints.fetchSchedule.initiate(undefined, { forceRefetch: true }))
 }
 persistCache(store)

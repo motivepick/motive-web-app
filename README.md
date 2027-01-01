@@ -12,6 +12,8 @@ passes these requests to http://localhost:8080 (set `API_ORIGIN` to use another 
 
 To run tests run `npm test` (`npx vitest` for a watch mode). Layout tests (`*.browser.test.tsx`) run in a headless Chromium, install it once with `npx playwright install chromium`.
 
+To check the code run `npm run lint` ([oxlint](https://oxc.rs/docs/guide/usage/linter), the config is in `.oxlintrc.json`).
+
 To check the production build locally run `npm run build && npm run serve` and open http://localhost:3000.
 
 Every push to `master` deploys the app to the `milestone-web-app` Azure App Service, where `server/server.ts` serves

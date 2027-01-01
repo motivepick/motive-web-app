@@ -1,0 +1,30 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["eslint", "typescript", "react", "import", "vitest", "oxc", "unicorn"],
+    "categories": {
+        "correctness": "error"
+    },
+    "env": {
+        "browser": true,
+        "node": true
+    },
+    "rules": {
+        "eqeqeq": ["error", "smart"],
+        "no-console": "error",
+        "no-debugger": "error",
+        "no-eval": "error",
+        "guard-for-in": "error",
+        "import/no-duplicates": "error",
+        "react/jsx-key": "error",
+        "vitest/require-mock-type-parameters": "off"
+    },
+    "overrides": [
+        {
+            "files": ["server/**"],
+            "rules": {
+                "no-console": "off"
+            }
+        }
+    ],
+    "ignorePatterns": ["build/**", "node_modules/**"]
+}

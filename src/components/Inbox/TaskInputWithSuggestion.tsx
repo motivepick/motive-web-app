@@ -56,7 +56,7 @@ const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, p
         updatedGptSuggestions.push(newSuggestion)
         setGptSuggestions(updatedGptSuggestions)
         setGptIndex(gptIndex + updatedGptIndex)
-    }, [inputRef, gptSuggestions, gptIndex, setGptSuggestions, setGptAsked, setGptIndex, setIsLoading, rephraseTask])
+    }, [inputRef, gptAsked, gptSuggestions, gptIndex, setGptSuggestions, setGptAsked, setGptIndex, setIsLoading, rephraseTask])
 
     const onGoBack = useCallback(() => {
         const prevPageIndex = gptIndex - 1 < 0 ? 0 : gptIndex - 1

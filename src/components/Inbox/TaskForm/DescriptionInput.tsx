@@ -32,7 +32,7 @@ export const DescriptionInput: FC<Props> = ({ value, placeholder, maxLength, onS
 
     useEffect(() => () => {
         save.flush()
-    }, [])
+    }, [save])
 
     useEffect(() => {
         const handleVisibilityChange = () => {
@@ -44,7 +44,7 @@ export const DescriptionInput: FC<Props> = ({ value, placeholder, maxLength, onS
         }
         window.addEventListener('visibilitychange', handleVisibilityChange)
         return () => window.removeEventListener('visibilitychange', handleVisibilityChange)
-    }, [draft, onForceSave])
+    }, [draft, onForceSave, save])
 
     return (
         <Textarea

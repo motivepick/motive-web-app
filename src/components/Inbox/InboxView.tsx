@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useEffect, useRef, useState } from 'react'
+import React, { FC, useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { useMatch, useNavigate } from 'react-router'
 import {
     useCloseTaskMutation,
@@ -45,9 +45,8 @@ const InboxView: FC = () => {
     const [deleteTaskMutation] = useDeleteTaskMutation()
     const [loadMoreTasks, { isLoading: loadingMore, isError: loadMoreFailed, reset: resetLoadMore }] = useLoadMoreTasksMutation()
     // Only on another list: reset is a new function after every load, and resetting a loading page would load it again
-    const resetLoadMoreRef = useRef(resetLoadMore)
-    resetLoadMoreRef.current = resetLoadMore
-    useEffect(() => resetLoadMoreRef.current(), [taskListId])
+    const onTaskListChange = useEffectEvent(resetLoadMore)
+    useEffect(() => onTaskListChange(), [taskListId])
 
     const onAddNewTask = useCallback(async (e: React.KeyboardEvent<HTMLInputElement>) => {
         const { name, dueDate } = extractDueDate((e.target as HTMLInputElement).value.trim())
@@ -76,7 +75,9 @@ const InboxView: FC = () => {
     const [dragging, setDragging] = useState(false)
     const dayStripHover = useDayStripHover(dragging)
     const hoveredDay = useRef<string | null>(null)
-    hoveredDay.current = dayStripHover.day
+    useLayoutEffect(() => {
+        hoveredDay.current = dayStripHover.day
+    })
 
     const scheduleTask = useCallback((id: number, day: string) => {
         const task = taskListTasks.find(it => it.id === id)

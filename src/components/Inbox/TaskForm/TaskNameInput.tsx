@@ -8,6 +8,7 @@ interface Props {
 
 export const TaskNameInput: FC<Props> = ({ value, maxLength, onSave }) => {
     const [draft, setDraft] = useState(value)
+    const [previousValue, setPreviousValue] = useState(value)
     const committed = useRef(value)
     const cancelled = useRef(false)
     const textarea = useRef<HTMLTextAreaElement>(null)
@@ -20,9 +21,14 @@ export const TaskNameInput: FC<Props> = ({ value, maxLength, onSave }) => {
         element.style.height = `${element.scrollHeight}px`
     }, [draft])
 
+    // The saved name can also change from the outside, for example when the due date is cut off from it
+    if (value !== previousValue) {
+        setPreviousValue(value)
+        setDraft(value)
+    }
+
     useEffect(() => {
         committed.current = value
-        setDraft(value)
     }, [value])
 
     const handleBlur = () => {

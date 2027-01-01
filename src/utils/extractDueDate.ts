@@ -62,7 +62,7 @@ const getValidRelativeString = (taskName: string): string | null => {
 export const extractDueDate = (name: string): DueDateExtractionResult => {
     const dateStr = getValidRelativeString(name)
 
-    if (name.toLowerCase() == dateStr) return { name, dueDate: null }
+    if (name.toLowerCase() === dateStr) return { name, dueDate: null }
 
     const dueDate: DateTime | null = dateStr ? getDateFromRelativeString(dateStr!).toUTC() : null
     return { name: dateStr ? nameWithoutLastWord(name, dateStr) : name, dueDate }

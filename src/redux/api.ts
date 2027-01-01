@@ -21,7 +21,6 @@ export const MAX_FETCH_ATTEMPTS = 3
 
 export const TASKS_TAG = 'Tasks'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Dispatch = ThunkDispatch<any, any, UnknownAction>
 type Undo = () => void
 type ListUpdates = { [key in TaskListType]?: (list: TaskList) => void } & { schedule?: (tasks: ITask[]) => void }
@@ -78,7 +77,6 @@ const trackChange = async <T>(queryFulfilled: Promise<{ data: T }>, undo?: Undo)
 const updateEverywhere = (dispatch: Dispatch, updates: ListUpdates): Undo => {
     const patches = [
         ...TASK_LISTS.filter(type => updates[type]).map(type => dispatch(api.util.updateQueryData('fetchTaskList', type, updates[type]!))),
-        // eslint-disable-next-line no-undefined
         ...updates.schedule ? [dispatch(api.util.updateQueryData('fetchSchedule', undefined, updates.schedule))] : []
     ]
     return () => patches.forEach(it => it.undo())
@@ -94,7 +92,6 @@ const findTask = (getState: () => unknown, id: number): ITask | undefined => {
     const state = getState() as Parameters<ReturnType<typeof api.endpoints.fetchSchedule.select>>[0]
     const lists: (ITask[] | undefined)[] = [
         ...TASK_LISTS.map(type => api.endpoints.fetchTaskList.select(type)(state).data?.tasks),
-        // eslint-disable-next-line no-undefined
         api.endpoints.fetchSchedule.select(undefined)(state).data
     ]
     return lists.flatMap(it => it ?? []).find(it => it.id === id)

@@ -35,7 +35,6 @@ const deferred = <T>() => {
 const load = async (store: ReturnType<typeof createStore>) => {
     await store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.INBOX))
     await store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.CLOSED))
-    // eslint-disable-next-line no-undefined
     await store.dispatch(api.endpoints.fetchSchedule.initiate(undefined))
 }
 
@@ -49,7 +48,6 @@ const lists = (store: { getState: ReturnType<typeof createStore>['getState'] }) 
         inboxTotal: inbox?.totalElements,
         closed: ids(closed?.tasks),
         closedTotal: closed?.totalElements,
-        // eslint-disable-next-line no-undefined
         schedule: ids(api.endpoints.fetchSchedule.select(undefined)(state).data)
     }
 }
@@ -132,7 +130,6 @@ test('a rescheduled task moves at once and gets the due date of its new day', as
 
     const rescheduling = store.dispatch(api.endpoints.rescheduleTask.initiate({ id: 1, taskIds: [2, 1], dueDate: tomorrow }))
     const state = store.getState()
-    // eslint-disable-next-line no-undefined
     expect(api.endpoints.fetchSchedule.select(undefined)(state).data).toEqual([task(2, TODAY), task(1, tomorrow)])
     expect(api.endpoints.fetchTaskList.select(TASK_LIST_ID.INBOX)(state).data?.tasks[0].dueDate).toEqual(tomorrow)
     await rescheduling

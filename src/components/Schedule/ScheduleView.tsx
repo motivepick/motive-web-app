@@ -27,7 +27,6 @@ const ScheduleView: FC = () => {
     const showUndoToast = useUndoToast()
 
     // The schedule from the last visit or from the cache shows at once, and a fresh one replaces it when it arrives
-    // eslint-disable-next-line no-undefined
     const { data: tasks = NO_TASKS, isLoading } = useFetchScheduleQuery(undefined, { refetchOnMountOrArgChange: true })
     const today = useToday()
     const groups = useMemo(() => groupSchedule(tasks, today), [tasks, today])

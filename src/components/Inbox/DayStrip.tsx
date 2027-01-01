@@ -1,7 +1,8 @@
-import React, { createContext, FC, useContext, useEffect, useRef, useState } from 'react'
+import React, { createContext, FC, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { DateTime } from 'luxon'
 import { useTranslation } from 'react-i18next'
 import { DraggableStateSnapshot, DraggingStyle, NotDraggingStyle } from '@hello-pangea/dnd'
+import { useToday } from '../../utils/useToday'
 
 import './DayStrip.css'
 
@@ -17,9 +18,9 @@ interface DayStripHover {
 
 const NO_HOVER: DayStripHover = { day: null, nearStrip: false }
 
-const nextDays = (): DateTime[] => {
-    const today = DateTime.local().startOf('day')
-    return Array.from({ length: NUMBER_OF_DAYS }, (_, i) => today.plus({ days: i }))
+const nextDays = (today: string): DateTime[] => {
+    const start = DateTime.fromISO(today)
+    return Array.from({ length: NUMBER_OF_DAYS }, (_, i) => start.plus({ days: i }))
 }
 
 const findHover = (x: number, y: number): DayStripHover => {
@@ -50,10 +51,7 @@ export const useDayStripHover = (dragging: boolean): DayStripHover => {
     const [hover, setHover] = useState<DayStripHover>(NO_HOVER)
 
     useEffect(() => {
-        if (!dragging) {
-            setHover(NO_HOVER)
-            return
-        }
+        if (!dragging) return
         const update = (x: number, y: number) => {
             const next = findHover(x, y)
             setHover(current => current.day === next.day && current.nearStrip === next.nearStrip ? current : next)
@@ -65,10 +63,11 @@ export const useDayStripHover = (dragging: boolean): DayStripHover => {
         return () => {
             window.removeEventListener('mousemove', onMouseMove, { capture: true })
             window.removeEventListener('touchmove', onTouchMove, { capture: true })
+            setHover(NO_HOVER)
         }
     }, [dragging])
 
-    return hover
+    return dragging ? hover : NO_HOVER
 }
 
 const OverDayContext = createContext(false)
@@ -95,13 +94,10 @@ interface Props {
 
 export const DayStrip: FC<Props> = ({ visible, activeDay }) => {
     const { t, i18n } = useTranslation()
-    const days = useRef(nextDays())
+    const today = useToday()
+    const days = useMemo(() => nextDays(today), [today])
 
     const strip = useRef<HTMLDivElement>(null)
-
-    useEffect(() => {
-        if (visible) days.current = nextDays()
-    }, [visible])
 
     // Lets other bottom overlays (the undo toast) move up instead of being covered by the strip
     useEffect(() => {
@@ -118,7 +114,7 @@ export const DayStrip: FC<Props> = ({ visible, activeDay }) => {
             <div className="day-strip" ref={strip}>
                 <div className="day-strip-hint">{t('dayStrip.hint')}</div>
                 <div className="day-strip-days">
-                    {days.current.map((day, i) => {
+                    {days.map((day, i) => {
                         const iso = day.toISODate() as string
                         return (
                             <div

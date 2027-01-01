@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useState } from 'react'
 
 // The next page starts loading about a screen before the end of the list, so usually it is there before it is needed
 const PRELOAD_SCREENS = 1
@@ -21,8 +21,7 @@ export const useLoadMore = ({ hasMore, loading, failed, loadMore }: {
 }) => {
     const [end, setEnd] = useState<Element | null>(null)
     const [endInView, setEndInView] = useState(false)
-    const loadMoreRef = useRef(loadMore)
-    loadMoreRef.current = loadMore
+    const onEndReached = useEffectEvent(loadMore)
 
     useEffect(() => {
         if (!end) return
@@ -37,7 +36,7 @@ export const useLoadMore = ({ hasMore, loading, failed, loadMore }: {
     // Before the paint, so the "show more" button does not blink between two pages
     useLayoutEffect(() => {
         // The observer may not have reported yet that a freshly loaded page pushed the end away, so the position is checked
-        if (end && endInView && hasMore && !loading && !failed && isNearViewport(end)) loadMoreRef.current()
+        if (end && endInView && hasMore && !loading && !failed && isNearViewport(end)) onEndReached()
     }, [end, endInView, hasMore, loading, failed])
 
     return useCallback((element: Element | null) => setEnd(element), [])

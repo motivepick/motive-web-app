@@ -1,7 +1,7 @@
 import { faTrashCan } from '@fortawesome/free-regular-svg-icons/faTrashCan'
 import Icon from '../Icon'
 import { DateTime } from 'luxon'
-import React, { FC, MouseEvent, PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react'
+import React, { FC, MouseEvent, PropsWithChildren, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Draggable, DraggableProps, DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd'
 import { useTranslation } from 'react-i18next'
 import { CheckMark } from '../common/task-header/check-mark'
@@ -202,7 +202,7 @@ const Task: FC<Props> = props => {
     const { id, name, description, dueDate, showDueDate = true, isDraggable, index, saveTask, onTaskClose, onTaskDelete } = props
     const [detailsShown, setDetailsShown] = useState(false)
     const [closed, setClosed] = useState(props.closed)
-    const parsedDueDate = dueDate ? DateTime.fromISO(dueDate) : null
+    const parsedDueDate = useMemo(() => dueDate ? DateTime.fromISO(dueDate) : null, [dueDate])
 
     const handleTaskClose = useCallback(async () => {
         setClosed(closed => !closed)
@@ -237,7 +237,7 @@ const Task: FC<Props> = props => {
         if (!unchanged) {
             saveTask(id, { dueDate: date ? date.endOf('day').toUTC().toISO() : null, deleteDueDate: !date })
         }
-    }, [id, saveTask, dueDate])
+    }, [id, saveTask, parsedDueDate])
 
     const deleteTask = useCallback(() => onTaskDelete(id), [id, onTaskDelete])
 

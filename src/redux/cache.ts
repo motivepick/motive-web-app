@@ -41,7 +41,6 @@ const toCache = (state: RootState): Cache | null => {
     const user = api.endpoints.fetchUser.select()(state).data
     if (!user) return null
     const inbox = api.endpoints.fetchTaskList.select(TASK_LIST_ID.INBOX)(state).data
-    // eslint-disable-next-line no-undefined
     const schedule = api.endpoints.fetchSchedule.select(undefined)(state).data
     return {
         user,
@@ -56,7 +55,6 @@ const toCache = (state: RootState): Cache | null => {
  */
 export const showCachedTasks = (store: AppStore, cache: Cache | null) => store.dispatch(api.util.upsertQueryEntries([
     ...cache?.inbox ? [{ endpointName: 'fetchTaskList' as const, arg: TASK_LIST_ID.INBOX as const, value: cache.inbox }] : [],
-    // eslint-disable-next-line no-undefined
     ...cache?.schedule ? [{ endpointName: 'fetchSchedule' as const, arg: undefined, value: cache.schedule }] : []
 ]))
 
