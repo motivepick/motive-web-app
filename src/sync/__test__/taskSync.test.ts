@@ -179,3 +179,50 @@ test('keeps a change made while the changes are being sent', async () => {
     expect(await local.hasPending()).toBe(true)
     expect(local.all()).toMatchObject([{ id: 'new', name: 'Buy oat milk' }])
 })
+
+test('tries again soon when the network is back, however long the device was offline', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const online = backEnd()
+    let network = false
+    const fetch = vi.fn<typeof globalThis.fetch>(async (url, init) => {
+        if (!network) throw new TypeError('Failed to fetch')
+        return online.fetch(url, init)
+    })
+    await start({ fetch })
+    await local.make({ name: 'Buy milk' }, 'new')
+    const failed = (tries: number) => vi.waitFor(() => {
+        expect(fetch).toHaveBeenCalledTimes(tries)
+        expect(vi.getTimerCount()).toBe(1)
+    })
+    taskSync.start()
+    await failed(1)
+    for (const [i, delay] of [5_000, 10_000, 20_000].entries()) {
+        await vi.advanceTimersByTimeAsync(delay)
+        await failed(i + 2)
+    }
+
+    // The first try fails, the network is not up yet
+    window.dispatchEvent(new Event('online'))
+    await failed(5)
+    network = true
+    await vi.advanceTimersByTimeAsync(5_000)
+
+    await vi.waitFor(async () => expect(await local.hasPending()).toBe(false))
+})
+
+test('syncs again when asked to while the sync is ending', async () => {
+    const { fetch } = backEnd()
+    await start({ fetch })
+    const hasPending = local.hasPending.bind(local)
+    let asked: Promise<void> | undefined
+    // E.g. the back end tells of a change just as the device finished pulling
+    vi.spyOn(local, 'hasPending').mockImplementationOnce(() => {
+        asked = taskSync.sync()
+        return hasPending()
+    })
+
+    await taskSync.sync()
+    await asked
+
+    expect(fetch.mock.calls.filter(([, init]) => init?.method !== 'POST')).toHaveLength(2)
+})

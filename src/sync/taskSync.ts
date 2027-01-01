@@ -40,12 +40,13 @@ export class TaskSync {
         }
         this.running = (async () => {
             try {
+                // Nothing is awaited between the last check of again and the end, so a sync asked for is not lost
                 do {
                     this.again = false
                     await this.syncOnceInAllTabs()
+                    this.retryDelay = RETRY_DELAY
+                    if (await this.local.hasPending()) this.retryLater()
                 } while (this.again)
-                this.retryDelay = RETRY_DELAY
-                if (await this.local.hasPending()) this.retryLater()
             } catch (error) {
                 if (error instanceof Unauthorized) this.options.onUnauthorized?.()
                 else this.retryLater()
@@ -59,7 +60,11 @@ export class TaskSync {
     /** Syncs on start, when the user comes back, when the network is back and when the tasks change elsewhere */
     start(): () => void {
         const onReturn = () => document.visibilityState === 'visible' && void this.sync()
-        const onOnline = () => void this.sync()
+        // The network may not work yet when it is back, so the next try comes soon however long the device was offline
+        const onOnline = () => {
+            this.retryDelay = RETRY_DELAY
+            void this.sync()
+        }
         window.addEventListener('focus', onReturn)
         document.addEventListener('visibilitychange', onReturn)
         window.addEventListener('online', onOnline)
