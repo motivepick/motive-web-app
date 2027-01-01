@@ -99,6 +99,10 @@ const createApiProxy = (apiOrigin: string) => {
             if (response.headersSent) response.destroy()
             else response.writeHead(502).end()
         })
+        // A stream like /sync/events never ends by itself, so it is closed when the browser goes away
+        response.on('close', () => {
+            if (!response.writableFinished) upstream.destroy()
+        })
         request.pipe(upstream)
     }
 }

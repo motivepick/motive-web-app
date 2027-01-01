@@ -18,6 +18,7 @@ let baseUrl: string
 let backEnd: Server
 let backEndHost: string
 let backEndRequests: BackEndRequest[]
+let eventsClosed: Promise<void>
 
 beforeAll(async () => {
     root = mkdtempSync(join(tmpdir(), 'milestone-server-'))
@@ -30,7 +31,10 @@ beforeAll(async () => {
         request.on('data', chunk => chunks.push(chunk))
         request.on('end', () => {
             backEndRequests.push({ method: request.method, url: request.url, headers: request.headers, body: Buffer.concat(chunks).toString() })
-            if (request.url === '/temporary/login') {
+            if (request.url === '/sync/events') {
+                eventsClosed = new Promise(resolve => response.on('close', resolve))
+                response.writeHead(200, { 'Content-Type': 'text/event-stream' }).write('data: {"seq":1}\n\n')
+            } else if (request.url === '/temporary/login') {
                 response.writeHead(302, { 'Location': 'https://milestone.yaskovdev.com', 'Set-Cookie': 'Authorization=token; Domain=milestone.yaskovdev.com' }).end()
             } else {
                 response.writeHead(request.url === '/missing' ? 404 : 200, { 'Content-Type': 'application/json' }).end('{"name":"User"}')
@@ -164,6 +168,15 @@ describe('server', () => {
         const response = await get('/apis')
         expect(await response.text()).toBe(INDEX)
         expect(backEndRequests).toEqual([])
+    })
+
+    it('should stream the events of the back end and stop them when the browser goes away', async () => {
+        const browser = new AbortController()
+        const response = await fetch(baseUrl + '/api/sync/events', { signal: browser.signal })
+        const { value } = await response.body!.getReader().read()
+        expect(new TextDecoder().decode(value)).toBe('data: {"seq":1}\n\n')
+        browser.abort()
+        await eventsClosed
     })
 
     it('should answer 502 when the back end is down', async () => {

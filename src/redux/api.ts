@@ -335,6 +335,43 @@ export const refreshTasksOnReturn = (dispatch: Dispatch, getState: () => unknown
     }
 }
 
+const RECONNECT_DELAY = 5_000
+const MAX_RECONNECT_DELAY = 60_000
+
+/**
+ * Refreshes the tasks as soon as they change elsewhere, e.g. an agent groomed them or they were changed on another
+ * device. The back end sends the number of the user's last change on connect and after each change. The own changes
+ * of this tab come too: the tasks are few, loading them again is simpler than telling the own changes apart.
+ */
+export const refreshTasksOnChange = (dispatch: Dispatch, getState: () => unknown): Undo => {
+    let lastSeq: number | undefined
+    let source: EventSource | undefined
+    let reconnect: ReturnType<typeof setTimeout> | undefined
+    let delay = RECONNECT_DELAY
+    const connect = () => {
+        source = new EventSource(`${API_URL}/sync/events`)
+        source.onopen = () => delay = RECONNECT_DELAY
+        source.onmessage = event => {
+            const { seq } = JSON.parse(event.data) as { seq: number }
+            // A hidden tab refreshes when the user comes back, see refreshTasksOnReturn
+            if (lastSeq !== undefined && seq > lastSeq && document.visibilityState === 'visible') refreshTasks(dispatch, getState)
+            lastSeq = Math.max(lastSeq ?? seq, seq)
+        }
+        // The browser connects again by itself after a lost connection, but not after an error response, e.g. while the
+        // back end is being deployed
+        source.onerror = () => {
+            if (source?.readyState !== EventSource.CLOSED) return
+            reconnect = setTimeout(connect, delay)
+            delay = Math.min(delay * 2, MAX_RECONNECT_DELAY)
+        }
+    }
+    connect()
+    return () => {
+        clearTimeout(reconnect)
+        source?.close()
+    }
+}
+
 export const {
     useRephraseTaskMutation,
     useFetchUserQuery,

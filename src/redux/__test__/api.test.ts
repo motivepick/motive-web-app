@@ -1,7 +1,7 @@
 import { configureStore, Middleware } from '@reduxjs/toolkit'
 import { DateTime } from 'luxon'
 import { ITask, TASK_LIST_ID } from '../../models/appModel'
-import { api, onSaveFailed, refreshTasksOnReturn } from '../api'
+import { api, onSaveFailed, refreshTasksOnChange, refreshTasksOnReturn } from '../api'
 import { DEFAULT_LIMIT } from '../../config'
 import { createStore } from '../store'
 
@@ -261,6 +261,76 @@ test('the tasks changed elsewhere show up when the user comes back to the app', 
     await vi.waitFor(() => expect(lists(store).inbox).toEqual([3, 1]))
 
     stopRefreshing()
+})
+
+// Stands for the connections to /sync/events the code under test opens
+class FakeEventSource {
+    static readonly CLOSED = 2
+    static opened: FakeEventSource[] = []
+    readyState = 0
+    onopen: (() => void) | null = null
+    onmessage: ((event: { data: string }) => void) | null = null
+    onerror: (() => void) | null = null
+
+    constructor(readonly url: string) {
+        FakeEventSource.opened.push(this)
+    }
+
+    send(seq: number) {
+        this.onmessage?.({ data: JSON.stringify({ seq }) })
+    }
+
+    close() {
+        this.readyState = FakeEventSource.CLOSED
+    }
+}
+
+const connect = (store: ReturnType<typeof createStore>) => {
+    FakeEventSource.opened = []
+    vi.stubGlobal('EventSource', FakeEventSource)
+    return refreshTasksOnChange(store.dispatch, store.getState)
+}
+
+test('the tasks changed elsewhere show up at once when the back end says they changed', async () => {
+    let inbox = [task(1)]
+    const fetch = serve({
+        'GET /task-lists/INBOX': () => page(...inbox),
+        'GET /task-lists/CLOSED': () => page(),
+        'GET /schedule': () => []
+    })
+    const store = createStore()
+    await load(store)
+    const stopRefreshing = connect(store)
+    const events = FakeEventSource.opened[0]
+    expect(events.url).toBe('http://api.test/sync/events')
+
+    events.send(5)
+    inbox = [task(3), task(1)]
+    events.send(5)
+    expect(fetch).toHaveBeenCalledTimes(3)
+
+    events.send(6)
+    await vi.waitFor(() => expect(lists(store).inbox).toEqual([3, 1]))
+
+    stopRefreshing()
+})
+
+test('the tab connects again when the back end answers with an error, e.g. while it is deployed', () => {
+    vi.useFakeTimers()
+    try {
+        const stopRefreshing = connect(createStore())
+        const failed = FakeEventSource.opened[0]
+
+        failed.close()
+        failed.onerror?.()
+        vi.advanceTimersByTime(5_000)
+        expect(FakeEventSource.opened).toHaveLength(2)
+
+        stopRefreshing()
+        expect(FakeEventSource.opened[1].readyState).toBe(FakeEventSource.CLOSED)
+    } finally {
+        vi.useRealTimers()
+    }
 })
 
 test('a refreshed list keeps all its loaded pages, so it does not shrink under the user', async () => {
