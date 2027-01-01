@@ -32,7 +32,7 @@
     box-shadow: var(--ms-shadow-raised);
 }
 
-[data-bs-theme=dark] .day-strip {
+[data-theme=dark] .day-strip {
     background-color: #2c2c2e;
 }
 

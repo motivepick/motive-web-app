@@ -41,11 +41,9 @@ export const UndoToastProvider: FC<PropsWithChildren> = ({ children }) => {
             {children}
             <div className="undo-toast-container" aria-live="polite">
                 {toast &&
-                    <div key={toast.id} className="toast show text-bg-dark border-0" role="status">
-                        <div className="d-flex align-items-center">
-                            <div className="toast-body">{toast.message}</div>
-                            <button type="button" className="btn btn-link undo-toast-button ms-auto me-2" onClick={undo}>{t('undo')}</button>
-                        </div>
+                    <div key={toast.id} className="undo-toast" role="status">
+                        <div className="undo-toast-message">{toast.message}</div>
+                        <button type="button" className="btn btn-link undo-toast-button" onClick={undo}>{t('undo')}</button>
                     </div>}
             </div>
         </UndoToastContext.Provider>

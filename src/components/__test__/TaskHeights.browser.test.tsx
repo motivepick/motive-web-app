@@ -1,4 +1,4 @@
-import 'bootstrap/dist/css/bootstrap.min.css'
+import '../../base.css'
 import '../../index.css'
 import * as React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -51,7 +51,7 @@ const heights = (selector: string) =>
 describe('Task card heights', () => {
     beforeEach(() => {
         // The app always sets a theme, the drop zone border (and so the layout of a day) depends on it
-        document.documentElement.dataset.bsTheme = 'light'
+        document.documentElement.dataset.theme = 'light'
         document.body.style.width = '720px'
     })
 

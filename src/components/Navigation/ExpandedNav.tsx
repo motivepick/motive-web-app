@@ -9,10 +9,10 @@ interface ExpandedNavProps {
 const ExpandedNav: React.FC<ExpandedNavProps> = ({ onAllTasksClick }) => {
   const { t } = useTranslation()
   return <Fragment>
-      <li className="nav-item">
+      <li>
           <NavLink to="/" className="nav-link" onClick={onAllTasksClick}>{t('allTasks')}</NavLink>
       </li>
-      <li className="nav-item">
+      <li>
           <NavLink to="/schedule" className="nav-link">{t('schedule')}</NavLink>
       </li>
   </Fragment>

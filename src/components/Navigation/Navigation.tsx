@@ -10,15 +10,11 @@ interface NavigationProps {
 }
 
 const Navigation: React.FC<NavigationProps> = ({ isTemporaryUserLoggedIn, onAllTasksClick, onSynchronize }) =>
-    <nav className="navbar navbar-expand app-nav">
-        <div className="collapse navbar-collapse">
-            <ul className="navbar-nav me-auto app-nav-links">
-                <ExpandedNav onAllTasksClick={onAllTasksClick}/>
-            </ul>
-            <ul className="navbar-nav ml-auto">
-                <DropdownNav onSynchronize={onSynchronize} isTemporaryUserLoggedIn={isTemporaryUserLoggedIn}/>
-            </ul>
-        </div>
+    <nav className="app-nav">
+        <ul className="app-nav-links">
+            <ExpandedNav onAllTasksClick={onAllTasksClick}/>
+        </ul>
+        <DropdownNav onSynchronize={onSynchronize} isTemporaryUserLoggedIn={isTemporaryUserLoggedIn}/>
     </nav>
 
 export default Navigation

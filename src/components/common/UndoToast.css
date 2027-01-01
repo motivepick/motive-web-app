@@ -15,18 +15,29 @@
     }
 }
 
-.undo-toast-container .toast {
-    --bs-toast-border-radius: var(--ms-radius-lg);
-    --bs-toast-box-shadow: var(--ms-shadow-raised);
-    background-color: #1d1d1f !important;
-    color: #f5f5f7 !important;
+.undo-toast {
+    display: flex;
+    align-items: center;
+    width: 350px;
+    max-width: 100%;
+    font-size: .875rem;
+    color: #f5f5f7;
+    background-color: #1d1d1f;
+    border-radius: var(--ms-radius-lg);
+    box-shadow: var(--ms-shadow-raised);
 }
 
-[data-bs-theme=dark] .undo-toast-container .toast {
-    background-color: #2c2c2e !important;
+[data-theme=dark] .undo-toast {
+    background-color: #2c2c2e;
+}
+
+.undo-toast-message {
+    padding: .75rem;
+    overflow-wrap: break-word;
 }
 
 .undo-toast-button {
+    margin: 0 var(--ms-space-2) 0 auto;
     color: #409cff;
     text-decoration: none;
     font-weight: 600;

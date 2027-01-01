@@ -73,7 +73,7 @@ const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, p
     }, [inputRef, gptSuggestions, gptIndex, setGptIndex])
 
     return (
-        <div className="input-group mb3">
+        <div className="input-group">
             {gptEnabled && gptIndex > 0 &&
                 <button className="btn btn-outline-secondary" type="button" onClick={onGoBack}>
                     <Icon icon={faChevronLeft}/>

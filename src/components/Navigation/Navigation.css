@@ -1,44 +1,56 @@
 .app-nav {
-    --bs-navbar-nav-link-padding-x: 0;
+    display: flex;
+    align-items: center;
     padding: var(--ms-space-4) 0 var(--ms-space-2);
 }
 
 .app-nav-links {
+    display: flex;
     gap: var(--ms-space-5);
+    margin: 0 auto 0 0;
+    padding: 0;
+    list-style: none;
     font-size: 17px;
 }
 
-.app-nav-links .nav-link {
+.app-nav .nav-link {
+    display: block;
     padding: 0;
     color: var(--ms-text-secondary);
+    text-decoration: none;
+    transition: color .15s ease-in-out;
 }
 
-.app-nav-links .nav-link:hover {
+.app-nav .nav-link:hover {
     color: var(--ms-text);
 }
 
-.app-nav-links .nav-link.active {
+.app-nav .nav-link.active {
     color: var(--ms-text);
     font-weight: 600;
 }
 
-.app-nav .dropdown-menu {
-    --bs-dropdown-bg: var(--ms-surface);
-    --bs-dropdown-border-width: 0;
-    --bs-dropdown-border-radius: var(--ms-radius-lg);
-    --bs-dropdown-box-shadow: var(--ms-shadow-raised);
-    --bs-dropdown-padding-x: var(--ms-space-1);
-    --bs-dropdown-padding-y: var(--ms-space-1);
-    --bs-dropdown-item-padding-x: var(--ms-space-3);
-    --bs-dropdown-item-padding-y: var(--ms-space-2);
-    --bs-dropdown-item-border-radius: var(--ms-radius-sm);
-    --bs-dropdown-link-color: var(--ms-text);
-    --bs-dropdown-link-hover-bg: var(--ms-page-bg);
-    --bs-dropdown-link-active-bg: var(--ms-accent);
-    --bs-dropdown-divider-bg: var(--ms-line);
-    --bs-dropdown-divider-margin-y: var(--ms-space-1);
-    box-shadow: var(--bs-dropdown-box-shadow);
-    min-width: 240px;
+.app-nav-menu-toggle {
+    display: block;
+    padding: var(--ms-space-2) 0;
+    color: rgba(var(--ms-nav-icon-rgb), .65);
+    background: none;
+    border: 0;
+    transition: color .15s ease-in-out;
+}
+
+.app-nav-menu-toggle:hover {
+    color: rgba(var(--ms-nav-icon-rgb), .8);
+}
+
+.app-nav-menu-toggle[aria-expanded=true] {
+    color: rgb(var(--ms-nav-icon-rgb));
+}
+
+.app-nav .nav-link:focus-visible,
+.app-nav-menu-toggle:focus-visible {
+    outline: 0;
+    box-shadow: var(--ms-focus-ring);
 }
 
 .app-nav .dropdown-item svg {
@@ -51,7 +63,9 @@
     color: inherit;
 }
 
-[data-bs-theme=dark] .app-nav .dropdown-menu {
-    --bs-dropdown-bg: #2c2c2e;
-    --bs-dropdown-link-hover-bg: #3a3a3c;
+@media (prefers-reduced-motion: reduce) {
+    .app-nav .nav-link,
+    .app-nav-menu-toggle {
+        transition: none;
+    }
 }

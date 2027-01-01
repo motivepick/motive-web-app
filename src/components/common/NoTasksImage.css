@@ -10,6 +10,6 @@
 }
 
 /* The drawing has black lines on a transparent background */
-[data-bs-theme=dark] .no-tasks img {
+[data-theme=dark] .no-tasks img {
     filter: invert(1) hue-rotate(180deg);
 }

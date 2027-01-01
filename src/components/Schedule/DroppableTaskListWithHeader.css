@@ -18,19 +18,27 @@
 }
 
 .task-list-container.dragging-over {
-    background-color: var(--bs-success-bg-subtle);
-    border-color: var(--bs-success-border-subtle);
+    background-color: var(--ms-drop-zone-over-bg);
+    border-color: var(--ms-drop-zone-over-border);
 }
 
 .task-list-container.dragging-from {
-    background-color: var(--bs-warning-bg-subtle);
-    border-color: var(--bs-warning-border-subtle);
+    background-color: var(--ms-drop-zone-from-bg);
+    border-color: var(--ms-drop-zone-from-border);
 }
 
-[data-bs-theme=light] .task-list-container {
+[data-theme=light] .task-list-container {
     --ms-drop-zone-border: #d1d1d6;
+    --ms-drop-zone-over-bg: #d1e7dd;
+    --ms-drop-zone-over-border: #a3cfbb;
+    --ms-drop-zone-from-bg: #fff3cd;
+    --ms-drop-zone-from-border: #ffe69c;
 }
 
-[data-bs-theme=dark] .task-list-container {
+[data-theme=dark] .task-list-container {
     --ms-drop-zone-border: #3a3a3c;
+    --ms-drop-zone-over-bg: #051b11;
+    --ms-drop-zone-over-border: #0f5132;
+    --ms-drop-zone-from-bg: #332701;
+    --ms-drop-zone-from-border: #997404;
 }
