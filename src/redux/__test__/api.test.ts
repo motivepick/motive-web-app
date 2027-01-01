@@ -1,7 +1,8 @@
 import { configureStore, Middleware } from '@reduxjs/toolkit'
 import { DateTime } from 'luxon'
 import { ITask, TASK_LIST_ID } from '../../models/appModel'
-import { api, onSaveFailed } from '../api'
+import { api, onSaveFailed, refreshTasksOnReturn } from '../api'
+import { DEFAULT_LIMIT } from '../../config'
 import { createStore } from '../store'
 
 const task = (id: number, dueDate: string | null = null, closed = false): ITask => ({ id, name: `Task ${id}`, description: null, dueDate, closed })
@@ -242,4 +243,40 @@ test('the next page is in the list by the time the loading ends, so the same pag
     await store.dispatch(api.endpoints.loadMoreTasks.initiate({ type: TASK_LIST_ID.INBOX, offset: 1 }))
 
     expect(inboxWhenLoaded).toEqual([[1, 2]])
+})
+
+test('the tasks changed elsewhere show up when the user comes back to the app', async () => {
+    let inbox = [task(1)]
+    serve({
+        'GET /task-lists/INBOX': () => page(...inbox),
+        'GET /task-lists/CLOSED': () => page(),
+        'GET /schedule': () => [task(2, TODAY)]
+    })
+    const store = createStore()
+    await load(store)
+    const stopRefreshing = refreshTasksOnReturn(store.dispatch, store.getState)
+
+    inbox = [task(3), task(1)]
+    window.dispatchEvent(new Event('focus'))
+    await vi.waitFor(() => expect(lists(store).inbox).toEqual([3, 1]))
+
+    stopRefreshing()
+})
+
+test('a refreshed list keeps all its loaded pages, so it does not shrink under the user', async () => {
+    const all = Array.from({ length: DEFAULT_LIMIT + 5 }, (_, i) => task(i + 1))
+    serve({
+        'GET /task-lists/INBOX': request => {
+            const params = new URL(request.url).searchParams
+            const offset = Number(params.get('offset'))
+            return { content: all.slice(offset, offset + Number(params.get('limit'))), page: { totalElements: all.length } }
+        }
+    })
+    const store = createStore()
+    await store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.INBOX))
+    await store.dispatch(api.endpoints.loadMoreTasks.initiate({ type: TASK_LIST_ID.INBOX, offset: DEFAULT_LIMIT }))
+
+    await store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.INBOX, { forceRefetch: true }))
+
+    expect(lists(store).inbox).toHaveLength(all.length)
 })

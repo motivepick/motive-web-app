@@ -6,7 +6,7 @@ import './base.css'
 import './index.css'
 import './i18n'
 import { store } from './redux/store'
-import { api } from './redux/api'
+import { api, refreshTasksOnReturn } from './redux/api'
 import { persistCache, readCache, showCachedTasks, TASK_LISTS } from './redux/cache'
 import { TASK_LIST_PATHS } from './models/appModel'
 import Root from './components/Root'
@@ -75,6 +75,7 @@ if (!['/login', '/privacy'].includes(pathname)) {
         .filter(type => pathname === TASK_LIST_PATHS[type] || cache?.lists?.[type])
         .forEach(type => store.dispatch(api.endpoints.fetchTaskList.initiate(type, { forceRefetch: true })))
     if (pathname === '/schedule' || cache?.schedule) store.dispatch(api.endpoints.fetchSchedule.initiate(undefined, { forceRefetch: true }))
+    refreshTasksOnReturn(store.dispatch, store.getState)
 }
 persistCache(store)
 

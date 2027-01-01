@@ -110,6 +110,12 @@ const findTask = (getState: () => unknown, id: number): ITask | undefined => {
     return lists.flatMap(it => it ?? []).find(it => it.id === id)
 }
 
+// A list loaded again keeps as many tasks as it has, otherwise it would shrink to the first page and the scroll would jump
+const loadedCount = (getState: () => unknown, type: TaskListType): number => {
+    const state = getState() as Parameters<ReturnType<typeof api.endpoints.fetchSchedule.select>>[0]
+    return api.endpoints.fetchTaskList.select(type)(state).data?.tasks.length ?? 0
+}
+
 const unschedule = (tasks: ITask[], id: number) => removeTask({ tasks, totalElements: 0 }, id)
 
 const schedule = (tasks: ITask[], task: ITask) => {
@@ -133,8 +139,9 @@ export const api = createApi({
         }),
         // The first page of a list, loadMoreTasks adds the next ones
         fetchTaskList: builder.query<TaskList, TaskListType>({
-            queryFn: async (type, _api, _extraOptions, baseQuery) => {
-                const result = await fetchFresh<ISearchUserTasksResponse>(() => baseQuery(`/task-lists/${type}?offset=0&limit=${DEFAULT_LIMIT}`))
+            queryFn: async (type, { getState }, _extraOptions, baseQuery) => {
+                const limit = Math.max(DEFAULT_LIMIT, loadedCount(getState, type))
+                const result = await fetchFresh<ISearchUserTasksResponse>(() => baseQuery(`/task-lists/${type}?offset=0&limit=${limit}`))
                 return 'error' in result ? result : { data: { tasks: result.data.content, totalElements: result.data.page.totalElements } }
             },
             keepUnusedDataFor: Infinity,
@@ -300,6 +307,33 @@ export const api = createApi({
         })
     })
 })
+
+/**
+ * Loads again the tasks the user has seen, so the changes made elsewhere (another device, an agent) show up. A list that
+ * is being loaded already is not loaded twice.
+ */
+export const refreshTasks = (dispatch: Dispatch, getState: () => unknown) => {
+    const state = getState() as Parameters<ReturnType<typeof api.endpoints.fetchSchedule.select>>[0]
+    TASK_LISTS
+        .filter(type => api.endpoints.fetchTaskList.select(type)(state).data)
+        .forEach(type => dispatch(api.endpoints.fetchTaskList.initiate(type, { forceRefetch: true, subscribe: false })))
+    if (api.endpoints.fetchSchedule.select(undefined)(state).data) {
+        dispatch(api.endpoints.fetchSchedule.initiate(undefined, { forceRefetch: true, subscribe: false }))
+    }
+}
+
+// Refreshes the tasks when the user comes back to the app or the network comes back
+export const refreshTasksOnReturn = (dispatch: Dispatch, getState: () => unknown): Undo => {
+    const refresh = () => document.visibilityState === 'visible' && refreshTasks(dispatch, getState)
+    window.addEventListener('focus', refresh)
+    window.addEventListener('online', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+        window.removeEventListener('focus', refresh)
+        window.removeEventListener('online', refresh)
+        document.removeEventListener('visibilitychange', refresh)
+    }
+}
 
 export const {
     useRephraseTaskMutation,
