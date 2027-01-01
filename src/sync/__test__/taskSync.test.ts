@@ -12,8 +12,10 @@ const backEnd = ({ status = (): Status => 'APPLIED' }: { status?: (command: Sync
     const fetch = vi.fn<typeof globalThis.fetch>(async (_url, init) => {
         if (init?.method === 'POST') {
             const { commands } = JSON.parse(init.body as string) as { commands: SyncCommand[] }
-            received.push(...commands)
-            seq += commands.length
+            // A command sent again, e.g. after a lost response, is applied once
+            const fresh = commands.filter(it => !received.some(one => one.commandId === it.commandId))
+            received.push(...fresh)
+            seq += fresh.length
             return Response.json({ seq, results: commands.map(it => ({ commandId: it.commandId, status: status(it) })) })
         }
         const changes: SyncChanges = {
@@ -137,4 +139,43 @@ test('a change made after the logout does not go to the next user', async () => 
 
     expect(received).toEqual([])
     expect(local.all()).toEqual([])
+})
+
+test('sends a change again when the response is lost, and the task is made once', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const online = backEnd()
+    const fetch = vi.fn<typeof globalThis.fetch>(async (url, init) => {
+        if (fetch.mock.calls.length > 1) return online.fetch(url, init)
+        await online.fetch(url, init)
+        throw new TypeError('Failed to fetch')
+    })
+    await start({ fetch })
+    await local.make({ name: 'Buy milk' }, 'new')
+
+    await taskSync.sync()
+    expect(await local.hasPending()).toBe(true)
+    await vi.advanceTimersByTimeAsync(5_000)
+    await vi.waitFor(() => expect(local.all()).toMatchObject([{ id: 'new', serverId: 1, name: 'Buy milk' }]))
+
+    expect(await local.hasPending()).toBe(false)
+    const sent = fetch.mock.calls.filter(([, init]) => init?.method === 'POST').map(([, init]) => init!.body)
+    expect(sent).toHaveLength(2)
+    expect(sent[1]).toBe(sent[0])
+    expect(online.received).toHaveLength(1)
+})
+
+test('keeps a change made while the changes are being sent', async () => {
+    const online = backEnd()
+    const fetch = vi.fn<typeof globalThis.fetch>(async (url, init) => {
+        if (init?.method === 'POST') await local.make({ name: 'Buy oat milk' }, 'new')
+        return online.fetch(url, init)
+    })
+    await start({ fetch })
+    await local.make({ name: 'Buy milk' }, 'new')
+
+    await taskSync.sync()
+
+    expect(online.received.map(it => it.changes)).toEqual([{ name: 'Buy milk' }])
+    expect(await local.hasPending()).toBe(true)
+    expect(local.all()).toMatchObject([{ id: 'new', name: 'Buy oat milk' }])
 })
