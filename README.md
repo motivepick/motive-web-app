@@ -1,6 +1,6 @@
-# Milestone Web App [![Build Status](https://github.com/motivepick/motive-web-app/actions/workflows/master_milestone-web-app.yml/badge.svg)](https://github.com/motivepick/motive-web-app/actions/workflows/master_milestone-web-app.yml)
+# Milestone Web App [![Build Status](https://github.com/motivepick/milestone-web-app/actions/workflows/master_milestone-web-app.yml/badge.svg)](https://github.com/motivepick/milestone-web-app/actions/workflows/master_milestone-web-app.yml)
 
-A simple, [open-source](https://github.com/motivepick/motive-web-app) TODO list application designed to help you
+A simple, [open-source](https://github.com/motivepick/milestone-web-app) TODO list application designed to help you
 organize tasks efficiently.
 
 Try it out at [https://milestone.yaskovdev.com](https://milestone.yaskovdev.com).
