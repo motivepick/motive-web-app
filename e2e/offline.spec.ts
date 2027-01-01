@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { addTask, anotherDevice, logInAsGuest, logOutGuests, pending, saved, sent, storedTasks, task } from './devices'
+import { addTask, anotherDevice, controlledByServiceWorker, logInAsGuest, logOutGuests, pending, saved, sent, storedTasks, task } from './devices'
 
 test.afterEach(logOutGuests)
 
@@ -9,7 +9,7 @@ const BUILD = 'build'
 test('the app opens and works with no network at all and sends the changes when it is back', async ({ browser }) => {
     const laptop = await logInAsGuest(browser)
     const { context, page } = laptop
-    await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+    await controlledByServiceWorker(page)
     await context.setOffline(true)
 
     await page.reload()
@@ -35,7 +35,7 @@ test('the app opens and works with no network at all and sends the changes when 
 test('a new version is offered once it is deployed', async ({ browser }) => {
     test.skip(!!process.env.E2E_BASE_URL, 'It changes the local build')
     const { page } = await logInAsGuest(browser)
-    await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+    await controlledByServiceWorker(page)
     const sw = `${BUILD}/sw.js`, index = `${BUILD}/index.html`
     const [swSource, indexSource] = [readFileSync(sw, 'utf8'), readFileSync(index, 'utf8')]
     try {

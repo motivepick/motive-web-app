@@ -53,6 +53,24 @@ export const saved = async (page: Page) => expect.poll(() => pending(page)).toBe
 
 export const sent = async (page: Page) => expect.poll(() => pending(page)).toBe(0)
 
+/** The service worker controls the page. A failed install is tried again on a reload, as it is for a user */
+export const controlledByServiceWorker = async (page: Page) => expect(async () => {
+    const state = await page.evaluate(async () => {
+        const { serviceWorker } = navigator
+        await Promise.race([serviceWorker.ready, new Promise(resolve => setTimeout(resolve, 5_000))])
+        if (serviceWorker.controller) return null
+        const registration = await serviceWorker.getRegistration()
+        return JSON.stringify({
+            installing: registration?.installing?.state,
+            waiting: registration?.waiting?.state,
+            active: registration?.active?.state
+        })
+    })
+    if (state === null) return
+    await page.reload()
+    throw new Error(`The page is not controlled by the service worker, the registration: ${state}`)
+}).toPass({ timeout: 60_000 })
+
 export const task = (page: Page, name: string) => page.locator('.task', { hasText: name })
 
 export const addTask = async (page: Page, name: string) => {
