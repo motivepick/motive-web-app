@@ -1,8 +1,7 @@
 import { DateTime } from 'luxon'
-import * as R from 'ramda'
 import { DueDateExtractionResult } from '../models/appModel'
 
-const DAYS_OF_WEEK = {
+const DAYS_OF_WEEK: Record<number, string[]> = {
     0: ['sunday', 'воскресенье'],
     1: ['monday', 'понедельник'],
     2: ['tuesday', 'вторник'],
@@ -12,14 +11,14 @@ const DAYS_OF_WEEK = {
     6: ['saturday', 'субботу']
 }
 
-const CASUAL_DAY = {
+const CASUAL_DAY: Record<number, string[]> = {
     0: ['today', 'сегодня'],
     1: ['tomorrow', 'завтра'],
     2: ['послезавтра']
 }
 
-const ALL_DAYS_OF_WEEK = R.chain(R.identity, R.values(DAYS_OF_WEEK))
-const ALL_CASUAL_DAY = R.chain(R.identity, R.values(CASUAL_DAY))
+const ALL_DAYS_OF_WEEK = Object.values(DAYS_OF_WEEK).flat()
+const ALL_CASUAL_DAY = Object.values(CASUAL_DAY).flat()
 const DATE_FORMAT_LONG = 'dd.MM.yyyy'
 const DATE_FORMAT_SHORT = 'dd.MM.yy'
 
@@ -32,8 +31,8 @@ const isSupportedDateFormat = (dateStr: string) => getDateInFormat(dateStr, DATE
 
 const getDateFromRelativeString = (dateStr: string): DateTime => {
     const lastWord = dateStr.split(' ').pop()!
-    const casualDay = R.toPairs(CASUAL_DAY).find(entry => entry[1].includes(lastWord))?.[0]
-    const dayOfWeek = R.toPairs(DAYS_OF_WEEK).find(entry => entry[1].includes(lastWord))?.[0]
+    const casualDay = Object.entries(CASUAL_DAY).find(entry => entry[1].includes(lastWord))?.[0]
+    const dayOfWeek = Object.entries(DAYS_OF_WEEK).find(entry => entry[1].includes(lastWord))?.[0]
     if (casualDay !== undefined) {
         return DateTime.local().plus({ days: Number(casualDay) }).endOf('day')
     } else if (dayOfWeek !== undefined) {
