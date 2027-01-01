@@ -72,7 +72,7 @@ export default defineConfig({
                 test: {
                     name: 'unit',
                     environment: 'jsdom',
-                    exclude: ['**/node_modules/**', BROWSER_TESTS],
+                    exclude: ['**/node_modules/**', 'e2e/**', BROWSER_TESTS],
                     // Requests need an absolute URL in Node.js, the tests answer them with a stubbed fetch
                     env: { VITE_API_URL: 'http://api.test' }
                 }

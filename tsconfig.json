@@ -15,5 +15,5 @@
     "jsx": "react-jsx",
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "server", "vite.config.ts"]
+  "include": ["src", "server", "e2e", "vite.config.ts", "playwright.config.ts"]
 }

@@ -27,12 +27,14 @@
     "start": "vite",
     "build": "tsc --noEmit -p . && vite build",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "lint": "oxlint --report-unused-disable-directives --deny-warnings",
     "preview": "vite preview",
     "serve": "PORT=3000 API_ORIGIN=http://localhost:8080 node server/server.ts build"
   },
   "devDependencies": {
     "@fortawesome/fontawesome-common-types": "^7.3.1",
+    "@playwright/test": "1.66.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

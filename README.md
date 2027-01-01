@@ -12,6 +12,13 @@ passes these requests to http://localhost:8080 (set `API_ORIGIN` to use another 
 
 To run tests run `npm test` (`npx vitest` for a watch mode). Layout tests (`*.browser.test.tsx`) run in a headless Chromium, install it once with `npx playwright install chromium`.
 
+End-to-end tests (`e2e/`, [Playwright](https://playwright.dev)) use the app as the user does, often on two devices at
+once: offline changes, conflicts, live updates, the service worker. Run them with `npm run test:e2e`. They start the
+[back end](https://github.com/motivepick/milestone-back-end) from its sources in `../milestone-back-end` (set
+`BACKEND_DIR` to use another folder) on port 8090 and the production build on port 3090, and need the database of the back end
+running, see its README. Servers already running on these ports are used as they are, e.g. to run the
+tests again quickly.
+
 To check the code run `npm run lint` ([oxlint](https://oxc.rs/docs/guide/usage/linter), the config is in `.oxlintrc.json`).
 
 To check the production build locally run `npm run build && npm run serve` and open http://localhost:3000.
