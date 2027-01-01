@@ -18,8 +18,8 @@
   "privacyPolicy": "Privacy policy",
   "numberOfTasks_one": "{{count}} task",
   "numberOfTasks_other": "{{count}} tasks",
-  "showOpenTasks": "Show open",
-  "showClosedTasks": "Show closed",
+  "showOpenTasks": "Open",
+  "showClosedTasks": "Closed",
   "allTasks": "Tasks",
   "yesterdayTodayOrTomorrow": "{{ val, relativetime(day) }}",
   "dueDate": "{{ date, DATE_SHORT_RELATIVE }}",
@@ -45,5 +45,11 @@
   "notFound.back": "Back to tasks",
   "feedbackSubtitle": "What works, what doesn't, what's missing. Any thoughts are welcome.",
   "scheduledFor": "Scheduled for {{date}}",
-  "dayStrip.hint": "Drop on a day to schedule"
+  "dayStrip.hint": "Drop on a day to schedule",
+  "showLaterTasks": "Later",
+  "laterTasks": "Later",
+  "task.later": "Later",
+  "task.backToTasks": "Back to tasks",
+  "movedToLater": "Moved to later",
+  "movedToTasks": "Moved back to tasks"
 }

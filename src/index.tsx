@@ -33,6 +33,10 @@ const router = createBrowserRouter([
                 element: <InboxView/>
             },
             {
+                path: '/later',
+                element: <InboxView/>
+            },
+            {
                 path: '/closed',
                 element: <InboxView/>
             },
@@ -68,6 +72,7 @@ if (!['/login', '/privacy'].includes(pathname)) {
     store.dispatch(api.endpoints.fetchUser.initiate())
     // The tasks of the current page, and the cached ones, otherwise they would stay as they were at the last visit
     if (pathname === '/' || cache?.inbox) store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.INBOX, { forceRefetch: true }))
+    if (pathname === '/later') store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.LATER))
     if (pathname === '/closed') store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.CLOSED))
     if (pathname === '/schedule' || cache?.schedule) store.dispatch(api.endpoints.fetchSchedule.initiate(undefined, { forceRefetch: true }))
 }

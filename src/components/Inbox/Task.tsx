@@ -59,6 +59,8 @@ interface TaskItemProps {
     forceSaveDescription: (description: string) => void
     saveDate: (dueDate: DateTime | null) => void
     deleteTask: () => void
+    moveTask?: () => void
+    moveLabel?: string
 }
 
 const TaskItem: FC<TaskItemProps> = props => {
@@ -76,7 +78,9 @@ const TaskItem: FC<TaskItemProps> = props => {
         saveDescription,
         forceSaveDescription,
         saveDate,
-        deleteTask
+        deleteTask,
+        moveTask,
+        moveLabel
     } = props
     const { t } = useTranslation()
 
@@ -143,6 +147,7 @@ const TaskItem: FC<TaskItemProps> = props => {
                         />
                         <div className="task-form-actions">
                             <DeleteButton onDelete={deleteTask}/>
+                            {moveTask && <button type="button" className="btn btn-sm btn-outline-secondary task-move" onClick={moveTask}>{moveLabel}</button>}
                             <button type="button" className="btn btn-sm btn-primary" onClick={hideDetails}>{t('task.done')}</button>
                         </div>
                     </div>
@@ -196,10 +201,13 @@ interface Props extends DraggableProps {
     saveTask: (id: number, task: UpdateTaskRequest) => void
     onTaskClose: (id: number) => void
     onTaskDelete: (id: number) => void
+    // Moves the task to another open list, e.g. to the later tasks
+    onTaskMove?: (id: number) => void
+    moveLabel?: string
 }
 
 const Task: FC<Props> = props => {
-    const { id, name, description, dueDate, showDueDate = true, isDraggable, index, saveTask, onTaskClose, onTaskDelete } = props
+    const { id, name, description, dueDate, showDueDate = true, isDraggable, index, saveTask, onTaskClose, onTaskDelete, onTaskMove, moveLabel } = props
     const [detailsShown, setDetailsShown] = useState(false)
     const [closed, setClosed] = useState(props.closed)
     const parsedDueDate = useMemo(() => dueDate ? DateTime.fromISO(dueDate) : null, [dueDate])
@@ -241,6 +249,8 @@ const Task: FC<Props> = props => {
 
     const deleteTask = useCallback(() => onTaskDelete(id), [id, onTaskDelete])
 
+    const moveTask = useMemo(() => onTaskMove && (() => onTaskMove(id)), [id, onTaskMove])
+
     return (
         <DraggableWrapper id={id} index={index} isDraggable={isDraggable}>
             <TaskItem
@@ -258,6 +268,8 @@ const Task: FC<Props> = props => {
                 forceSaveDescription={forceSaveDescription}
                 saveDate={saveDate}
                 deleteTask={deleteTask}
+                moveTask={moveTask}
+                moveLabel={moveLabel}
             />
         </DraggableWrapper>
     )

@@ -17,7 +17,7 @@ import TaskListSkeleton from '../common/TaskListSkeleton'
 import TasksSubtitle from '../common/TasksSubtitle'
 import { DragDropContext, OnDragEndResponder } from '@hello-pangea/dnd'
 import { userReallyChangedOrder } from '../../utils/dragAndDropUtils'
-import { ITask, TASK_LIST_ID, UpdateTaskRequest } from '../../models/appModel'
+import { ITask, TASK_LIST_ID, TaskListType, UpdateTaskRequest } from '../../models/appModel'
 import NoTasksImage from '../common/NoTasksImage'
 import { useTranslation } from 'react-i18next'
 import { useUndoToast } from '../common/UndoToast'
@@ -31,7 +31,9 @@ const InboxView: FC = () => {
     const { t } = useTranslation()
     const showUndoToast = useUndoToast()
     const navigate = useNavigate()
-    const taskListId = useMatch('/closed') ? TASK_LIST_ID.CLOSED : TASK_LIST_ID.INBOX
+    const closed = useMatch('/closed')
+    const later = useMatch('/later')
+    const taskListId = closed ? TASK_LIST_ID.CLOSED : later ? TASK_LIST_ID.LATER : TASK_LIST_ID.INBOX
     // Not data, which for a moment would be the previous list, e.g. the open tasks shown as closed
     const { currentData: taskList, isError } = useFetchTaskListQuery(taskListId)
     const taskListTasks = taskList?.tasks ?? NO_TASKS
@@ -56,7 +58,7 @@ const InboxView: FC = () => {
     }, [navigate, createTaskMutation])
 
     const closeOrReopenTask = useCallback(async (id: number) => {
-        if (taskListId === TASK_LIST_ID.INBOX) {
+        if (taskListId !== TASK_LIST_ID.CLOSED) {
             closeTaskMutation(id)
             showUndoToast(t('taskCompleted'), () => reopenTaskMutation(id))
         } else {
@@ -67,6 +69,20 @@ const InboxView: FC = () => {
     const deleteTask = useCallback((id: number) => {
         deleteTaskMutation(id)
     }, [deleteTaskMutation])
+
+    // Between the inbox and the later tasks, the task goes on top of the other list and comes back to its place on undo
+    const moveToOtherList = useCallback((id: number) => {
+        const from = taskListId
+        const to = from === TASK_LIST_ID.INBOX ? TASK_LIST_ID.LATER : TASK_LIST_ID.INBOX
+        const index = taskListTasks.findIndex(it => it.id === id)
+        moveTaskMutation({ sourceListId: from, taskId: id, destinationListId: to, destinationIndex: 0 })
+        showUndoToast(t(to === TASK_LIST_ID.LATER ? 'movedToLater' : 'movedToTasks'), () => moveTaskMutation({
+            sourceListId: to,
+            taskId: id,
+            destinationListId: from,
+            destinationIndex: Math.max(index, 0)
+        }))
+    }, [taskListId, taskListTasks, moveTaskMutation, showUndoToast, t])
 
     const updateTask = useCallback(async (id: number, request: UpdateTaskRequest) => {
         updateTaskMutation({ id, request })
@@ -106,9 +122,9 @@ const InboxView: FC = () => {
         }
     }, [moveTaskMutation, scheduleTask])
 
-    const onToggleOpenClosedTasks = useCallback(
-        () => navigate(taskListId === TASK_LIST_ID.CLOSED ? '/' : '/closed'),
-        [navigate, taskListId]
+    const showList = useCallback(
+        (list: TaskListType) => navigate(list === TASK_LIST_ID.CLOSED ? '/closed' : list === TASK_LIST_ID.LATER ? '/later' : '/'),
+        [navigate]
     )
 
     const initialized = !!taskList || isError
@@ -125,7 +141,7 @@ const InboxView: FC = () => {
                 showNumberOfTasks={initialized}
                 numberOfTasks={taskListTotalElements}
                 taskListId={taskListId}
-                onToggleOpenClosedTasks={onToggleOpenClosedTasks}
+                onShowList={showList}
             />
             {initialized ? <DragDropContext
                 onDragStart={() => setDragging(taskListId === TASK_LIST_ID.INBOX)}
@@ -142,6 +158,8 @@ const InboxView: FC = () => {
                         onSaveTask={updateTask}
                         onTaskClose={closeOrReopenTask}
                         onTaskDelete={deleteTask}
+                        onTaskMove={taskListId === TASK_LIST_ID.CLOSED ? undefined : moveToOtherList}
+                        moveLabel={t(taskListId === TASK_LIST_ID.LATER ? 'task.backToTasks' : 'task.later')}
                     />
                     </OverDayProvider>}
                 {hasMore && <div ref={listEnd}>

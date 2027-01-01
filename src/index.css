@@ -160,6 +160,11 @@ body {
     font-weight: 600;
 }
 
+.section-title-actions {
+    display: flex;
+    gap: var(--ms-space-4);
+}
+
 .section-title-action {
     padding: 0;
     border: none;

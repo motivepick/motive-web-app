@@ -82,6 +82,54 @@ test('a closed task leaves the inbox and the schedule at once, and comes back if
     stopListening()
 })
 
+const laterIds = (store: ReturnType<typeof createStore>) => {
+    const later = api.endpoints.fetchTaskList.select(TASK_LIST_ID.LATER)(store.getState()).data
+    return { later: later?.tasks.map(it => it.id), laterTotal: later?.totalElements }
+}
+
+test('a task moved to later leaves the inbox and the schedule at once, and comes back if the back end fails', async () => {
+    const response = deferred<void>()
+    serve({
+        'GET /task-lists/INBOX': () => page(task(1, TODAY), task(2)),
+        'GET /task-lists/LATER': () => page(task(3)),
+        'GET /task-lists/CLOSED': () => page(),
+        'GET /schedule': () => [task(1, TODAY)],
+        'POST /orders': async () => {
+            await response.promise
+            throw new Error('Failed')
+        }
+    })
+    const store = createStore()
+    await load(store)
+    await store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.LATER))
+
+    const moving = store.dispatch(api.endpoints.moveTask.initiate({ sourceListId: TASK_LIST_ID.INBOX, taskId: 1, destinationListId: TASK_LIST_ID.LATER, destinationIndex: 0 }))
+    expect(lists(store)).toMatchObject({ inbox: [2], inboxTotal: 1, schedule: [] })
+    expect(laterIds(store)).toEqual({ later: [1, 3], laterTotal: 2 })
+
+    response.resolve()
+    await moving
+    expect(lists(store)).toMatchObject({ inbox: [1, 2], inboxTotal: 2, schedule: [1] })
+    expect(laterIds(store)).toEqual({ later: [3], laterTotal: 1 })
+})
+
+test('a task closed from later leaves later, not the inbox', async () => {
+    serve({
+        'GET /task-lists/INBOX': () => page(task(1)),
+        'GET /task-lists/LATER': () => page(task(3)),
+        'GET /task-lists/CLOSED': () => page(),
+        'GET /schedule': () => [],
+        'PUT /tasks/3/closing': () => task(3, null, true)
+    })
+    const store = createStore()
+    await load(store)
+    await store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.LATER))
+
+    await store.dispatch(api.endpoints.closeTask.initiate(3))
+    expect(lists(store)).toMatchObject({ inbox: [1], inboxTotal: 1, closed: [3], closedTotal: 1 })
+    expect(laterIds(store)).toEqual({ later: [], laterTotal: 0 })
+})
+
 test('a task reopened right after it was closed comes back to the inbox and the schedule', async () => {
     serve({
         'GET /task-lists/INBOX': () => page(task(1, TODAY), task(2)),

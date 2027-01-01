@@ -17,6 +17,8 @@ interface SectionedDroppableTaskListProps {
     onSaveTask: (id: number, request: UpdateTaskRequest) => void
     onTaskClose: (id: number) => void
     onTaskDelete: (id: number) => void
+    onTaskMove?: (id: number) => void
+    moveLabel?: string
     onAddTask?: (name: string) => void
 }
 
@@ -38,6 +40,8 @@ const TaskList = ({
                       tasks,
                       onTaskClose,
                       onTaskDelete,
+                      onTaskMove,
+                      moveLabel,
                       onSaveTask
 }: SectionedDroppableTaskListProps & DroppableProvided) =>
     <div {...droppableProps} ref={innerRef}>
@@ -55,6 +59,8 @@ const TaskList = ({
                 closed={droppableId === TASK_LIST_ID.CLOSED}
                 onTaskClose={onTaskClose}
                 onTaskDelete={onTaskDelete}
+                onTaskMove={onTaskMove}
+                moveLabel={moveLabel}
                 saveTask={onSaveTask}
             >
                 {noop}

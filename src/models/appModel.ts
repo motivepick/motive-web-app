@@ -53,10 +53,12 @@ export type TaskPositionChange = {
 
 export enum TASK_LIST_ID {
     INBOX = 'INBOX',
+    // The open tasks that are not needed any time soon
+    LATER = 'LATER',
     CLOSED = 'CLOSED'
 }
 
-export type TaskListType = TASK_LIST_ID.INBOX | TASK_LIST_ID.CLOSED
+export type TaskListType = TASK_LIST_ID.INBOX | TASK_LIST_ID.LATER | TASK_LIST_ID.CLOSED
 
 // The loaded part of a task list, its first tasks
 export type TaskList = {

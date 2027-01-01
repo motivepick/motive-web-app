@@ -64,9 +64,11 @@ export const removeTask = (list: TaskList, id: number, inList = false) => {
     if (index >= 0 || inList) list.totalElements -= 1
 }
 
-export const prependTask = (list: TaskList, task: ITask) => {
+export const prependTask = (list: TaskList, task: ITask) => insertTask(list, task, 0)
+
+export const insertTask = (list: TaskList, task: ITask, index: number) => {
     if (list.tasks.some(it => it.id === task.id)) return
-    list.tasks.unshift(task)
+    list.tasks.splice(index, 0, task)
     list.totalElements += 1
 }
 

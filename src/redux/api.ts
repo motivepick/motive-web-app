@@ -15,7 +15,7 @@ import {
     UpdateTaskRequest
 } from '../models/appModel'
 import { API_URL, DEFAULT_LIMIT } from '../config'
-import { appendPage, applyUpdate, moveTask, prependTask, removeTask, replaceTask } from './taskLists'
+import { appendPage, applyUpdate, insertTask, moveTask, prependTask, removeTask, replaceTask } from './taskLists'
 
 export const MAX_FETCH_ATTEMPTS = 3
 
@@ -25,7 +25,9 @@ type Dispatch = ThunkDispatch<any, any, UnknownAction>
 type Undo = () => void
 type ListUpdates = { [key in TaskListType]?: (list: TaskList) => void } & { schedule?: (tasks: ITask[]) => void }
 
-const TASK_LISTS = [TASK_LIST_ID.INBOX, TASK_LIST_ID.CLOSED] as const
+const TASK_LISTS = [TASK_LIST_ID.INBOX, TASK_LIST_ID.LATER, TASK_LIST_ID.CLOSED] as const
+
+const OPEN_TASK_LISTS = [TASK_LIST_ID.INBOX, TASK_LIST_ID.LATER] as const
 
 // Changes of the tasks that started or ended, and the ones still waiting for the back end
 let changes = 0
@@ -84,9 +86,17 @@ const updateEverywhere = (dispatch: Dispatch, updates: ListUpdates): Undo => {
 
 const replaceEverywhere = (dispatch: Dispatch, task: ITask) => updateEverywhere(dispatch, {
     [TASK_LIST_ID.INBOX]: list => replaceTask(list.tasks, task),
+    [TASK_LIST_ID.LATER]: list => replaceTask(list.tasks, task),
     [TASK_LIST_ID.CLOSED]: list => replaceTask(list.tasks, task),
     schedule: tasks => replaceTask(tasks, task)
 })
+
+// The open list the task is in, the inbox if the task is not loaded
+const findOpenList = (getState: () => unknown, id: number): TaskListType => {
+    const state = getState() as Parameters<ReturnType<typeof api.endpoints.fetchSchedule.select>>[0]
+    const inList = (type: TaskListType) => api.endpoints.fetchTaskList.select(type)(state).data?.tasks.some(it => it.id === id)
+    return OPEN_TASK_LISTS.find(inList) ?? TASK_LIST_ID.INBOX
+}
 
 const findTask = (getState: () => unknown, id: number): ITask | undefined => {
     const state = getState() as Parameters<ReturnType<typeof api.endpoints.fetchSchedule.select>>[0]
@@ -163,8 +173,9 @@ export const api = createApi({
             }),
             onQueryStarted: async (id, { dispatch, getState, queryFulfilled }) => {
                 const task = findTask(getState, id)
+                const openList = findOpenList(getState, id)
                 const undo = updateEverywhere(dispatch, {
-                    [TASK_LIST_ID.INBOX]: list => removeTask(list, id, true),
+                    [openList]: (list: TaskList) => removeTask(list, id, true),
                     [TASK_LIST_ID.CLOSED]: list => {
                         if (task) prependTask(list, { ...task, closed: true })
                     },
@@ -203,8 +214,10 @@ export const api = createApi({
             }),
             onQueryStarted: async (id, { dispatch, getState, queryFulfilled }) => {
                 const task = findTask(getState, id)
+                const openList = findOpenList(getState, id)
                 const undo = updateEverywhere(dispatch, {
-                    [TASK_LIST_ID.INBOX]: list => removeTask(list, id, task && !task.closed),
+                    [TASK_LIST_ID.INBOX]: list => removeTask(list, id, task && !task.closed && openList === TASK_LIST_ID.INBOX),
+                    [TASK_LIST_ID.LATER]: list => removeTask(list, id, task && !task.closed && openList === TASK_LIST_ID.LATER),
                     [TASK_LIST_ID.CLOSED]: list => removeTask(list, id, task?.closed),
                     schedule: tasks => unschedule(tasks, id)
                 })
@@ -225,30 +238,38 @@ export const api = createApi({
                 }
                 const undo = updateEverywhere(dispatch, {
                     [TASK_LIST_ID.INBOX]: list => update(list.tasks),
+                    [TASK_LIST_ID.LATER]: list => update(list.tasks),
                     [TASK_LIST_ID.CLOSED]: list => update(list.tasks),
                     // Like on the back end: a task that gets a due date comes first in the schedule, and a task that
                     // gets another one keeps its place
                     schedule: tasks => {
                         update(tasks)
                         if (request.deleteDueDate) unschedule(tasks, id)
-                        else if (task) schedule(tasks, applyUpdate(task, request))
+                        else if (task && findOpenList(getState, id) === TASK_LIST_ID.INBOX) schedule(tasks, applyUpdate(task, request))
                     }
                 })
                 const updated = await trackChange(queryFulfilled, undo)
                 if (updated) replaceEverywhere(dispatch, updated)
             }
         }),
-        // Moves a task within the inbox or the closed tasks
+        // Moves a task within a list, or between the inbox and the later tasks. Only the inbox tasks are in the schedule.
         moveTask: builder.mutation<ITask, TaskPositionChange>({
             query: (change) => ({
                 url: '/orders',
                 method: 'POST',
                 body: change
             }),
-            onQueryStarted: async ({ sourceListId, taskId, destinationIndex }, { dispatch, queryFulfilled }) => {
-                const undo = updateEverywhere(dispatch, {
-                    [sourceListId]: (list: TaskList) => moveTask(list.tasks, taskId, destinationIndex)
-                })
+            onQueryStarted: async ({ sourceListId, taskId, destinationListId, destinationIndex }, { dispatch, getState, queryFulfilled }) => {
+                const task = findTask(getState, taskId)
+                const undo = updateEverywhere(dispatch, sourceListId === destinationListId
+                    ? { [sourceListId]: (list: TaskList) => moveTask(list.tasks, taskId, destinationIndex) }
+                    : {
+                        [sourceListId]: (list: TaskList) => removeTask(list, taskId, true),
+                        [destinationListId]: (list: TaskList) => {
+                            if (task) insertTask(list, task, destinationIndex)
+                        },
+                        schedule: tasks => destinationListId === TASK_LIST_ID.INBOX ? task && schedule(tasks, task) : unschedule(tasks, taskId)
+                    })
                 await trackChange(queryFulfilled, undo)
             }
         }),
