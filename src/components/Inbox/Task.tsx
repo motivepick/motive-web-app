@@ -1,5 +1,5 @@
 import { faTrashCan } from '@fortawesome/free-regular-svg-icons/faTrashCan'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import Icon from '../Icon'
 import { DateTime } from 'luxon'
 import React, { FC, MouseEvent, PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react'
 import { Draggable, DraggableProps, DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd'
@@ -39,7 +39,7 @@ const DeleteButton: FC<{ onDelete: () => void }> = ({ onDelete }) => {
             className={`btn btn-sm ${confirming ? 'btn-danger' : 'btn-outline-danger'}`}
             onClick={() => confirming ? onDelete() : setConfirming(true)}
         >
-            <FontAwesomeIcon icon={faTrashCan}/> {t(confirming ? 'task.confirmDelete' : 'task.delete')}
+            <Icon icon={faTrashCan}/> {t(confirming ? 'task.confirmDelete' : 'task.delete')}
         </button>
     )
 }

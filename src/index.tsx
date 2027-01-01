@@ -17,10 +17,7 @@ import InboxView from './components/Inbox/InboxView'
 import PrivacyView from './components/Privacy/PrivacyView'
 import LoginView from './components/Authentication/LoginView'
 import { setTheme } from './utils/theme'
-import { library } from '@fortawesome/fontawesome-svg-core'
 import Fallback from './components/Fallback'
-import { faBars, faComment, faRightFromBracket, faRotate } from '@fortawesome/free-solid-svg-icons'
-import { faGithub, faVk } from '@fortawesome/free-brands-svg-icons'
 import FeedbackView from './components/Feedback/FeedbackView'
 import ErrorView from './components/Error/ErrorView'
 
@@ -60,8 +57,6 @@ const router = createBrowserRouter([
 const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
 setTheme(mediaQuery.matches ? 'dark' : 'light')
 mediaQuery.addEventListener('change', ({ matches }) => setTheme(matches ? 'dark' : 'light'))
-
-library.add(faBars, faRightFromBracket, faGithub, faVk, faRotate, faComment)
 
 // Show the tasks from the last visit at once, then refresh them. The user and the tasks are requested in parallel.
 const cache = readCache()

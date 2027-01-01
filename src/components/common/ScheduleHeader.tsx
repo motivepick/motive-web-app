@@ -1,5 +1,5 @@
 import { faPlus } from '@fortawesome/free-solid-svg-icons/faPlus'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import Icon from '../Icon'
 import React, { FC, PropsWithChildren } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -14,7 +14,7 @@ const ScheduleHeader: FC<PropsWithChildren<Props>> = ({ children, onAddTaskClick
             <span className="section-title-label schedule-header-label">{children}</span>
             {onAddTaskClick &&
                 <button type="button" className="section-title-action" onClick={onAddTaskClick}>
-                    <FontAwesomeIcon icon={faPlus}/> {t('addTask')}
+                    <Icon icon={faPlus}/> {t('addTask')}
                 </button>}
         </div>
     )

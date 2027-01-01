@@ -1,6 +1,6 @@
 import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { faWandSparkles } from '@fortawesome/free-solid-svg-icons/faWandSparkles'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import Icon from '../Icon'
 import React, { FC, KeyboardEvent, useCallback, useRef } from 'react'
 import { useRephraseTaskMutation } from '../../redux/api'
 
@@ -76,7 +76,7 @@ const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, p
         <div className="input-group mb3">
             {gptEnabled && gptIndex > 0 &&
                 <button className="btn btn-outline-secondary" type="button" onClick={onGoBack}>
-                    <FontAwesomeIcon icon={faChevronLeft}/>
+                    <Icon icon={faChevronLeft}/>
                 </button>}
             <input
                 className="form-control task-input"
@@ -88,7 +88,7 @@ const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, p
             />
             {gptEnabled && gptIndex < gptSuggestions.length - 1 &&
                 <button className="btn btn-outline-secondary" type="button" onClick={onGoForward}>
-                    <FontAwesomeIcon icon={faChevronRight}/>
+                    <Icon icon={faChevronRight}/>
                 </button>}
             {gptEnabled && gptIndex === gptSuggestions.length - 1 &&
                 <button className="btn btn-outline-secondary" type="button" onClick={askGpt}>
@@ -98,7 +98,7 @@ const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, p
                             <span className="visually-hidden">Loading...</span>
                         </span>
                     }
-                    <FontAwesomeIcon icon={faWandSparkles}/>
+                    <Icon icon={faWandSparkles}/>
                 </button>}
         </div>
     )

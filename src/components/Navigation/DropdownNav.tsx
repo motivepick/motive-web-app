@@ -1,3 +1,5 @@
+import { faBars, faComment, faRightFromBracket, faRotate } from '@fortawesome/free-solid-svg-icons'
+import { faGithub, faVk } from '@fortawesome/free-brands-svg-icons'
 import React, { FC, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { API_URL, GITHUB_AUTH_URL, VK_AUTH_URL } from '../../config'
@@ -24,35 +26,35 @@ const DropdownNav: FC<Props> = ({ onSynchronize, isTemporaryUserLoggedIn }) => {
     return (
         <li className="nav-item dropdown">
             <a href="#" className="nav-link" aria-expanded="false" aria-label="Menu" data-bs-toggle="dropdown">
-                <Icon icon="fa-solid fa-bars"/>
+                <Icon icon={faBars}/>
             </a>
             <ul className="dropdown-menu dropdown-menu-end">
                 <li>
                     <button type="button" className="dropdown-item" role="menuitem" onClick={onSynchronize}>
-                        <Icon icon="fa-solid fa-rotate"/> {t('synchronize')}
+                        <Icon icon={faRotate}/> {t('synchronize')}
                     </button>
                 </li>
                 {isTemporaryUserLoggedIn && <>
                     <li>
                         <button type="button" className="dropdown-item" role="menuitem" onClick={handleGitHubLogin}>
-                            <Icon icon="fa-brands fa-github"/> {t('login.github')}
+                            <Icon icon={faGithub}/> {t('login.github')}
                         </button>
                     </li>
                     <li>
                         <button type="button" className="dropdown-item" role="menuitem" onClick={handleVkLogin}>
-                            <Icon icon="fa-brands fa-vk"/> {t('login.vk')}
+                            <Icon icon={faVk}/> {t('login.vk')}
                         </button>
                     </li>
                 </>}
                 <li>
                     <NavLink to="/feedback" className="dropdown-item" role="menuitem">
-                        <Icon icon="fa-solid fa-comment"/> {t('giveFeedback')}
+                        <Icon icon={faComment}/> {t('giveFeedback')}
                     </NavLink>
                 </li>
                 <li><hr className="dropdown-divider"/></li>
                 <li>
                     <button type="button" className="text-danger dropdown-item" role="menuitem" onClick={handleLogout}>
-                        <Icon icon="fa-solid fa-right-from-bracket"/> {isTemporaryUserLoggedIn ? t('deleteTasksAndLogout') : t('logout')}
+                        <Icon icon={faRightFromBracket}/> {isTemporaryUserLoggedIn ? t('deleteTasksAndLogout') : t('logout')}
                     </button>
                 </li>
             </ul>

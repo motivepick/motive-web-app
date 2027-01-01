@@ -1,5 +1,5 @@
 import { faNoteSticky } from '@fortawesome/free-regular-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import Icon from '../Icon'
 import React, { FC } from 'react'
 import type { DateTime } from 'luxon'
 import DueDate from '../common/task-header/due-date'
@@ -21,7 +21,7 @@ const TaskStatusBar: FC<TaskItemProps> = props => {
                 className={`task-status-description${closed ? ' dimmed' : ''}`}
                 style={{ textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: '500px' }}
             >
-                <FontAwesomeIcon icon={faNoteSticky} data-testid="description-icon"/> {description}
+                <Icon icon={faNoteSticky} data-testid="description-icon"/> {description}
             </span>}
         </div>
     )

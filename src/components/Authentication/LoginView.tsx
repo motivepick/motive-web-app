@@ -1,3 +1,4 @@
+import { faGithub, faVk } from '@fortawesome/free-brands-svg-icons'
 import React, { FC, PropsWithChildren, useCallback, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -39,7 +40,7 @@ const LoginView: FC<LoginViewProps> = () => {
                         className={`btn btn-outline-secondary${disabled ? ' disabled' : ''}`}
                         href={GITHUB_AUTH_URL}
                     >
-                        <Icon icon="fa-brands fa-github"/> {t('login.github')}
+                        <Icon icon={faGithub}/> {t('login.github')}
                     </a>
                     <a
                         aria-disabled={disabled}
@@ -48,7 +49,7 @@ const LoginView: FC<LoginViewProps> = () => {
                         className={`btn btn-outline-secondary${disabled ? ' disabled' : ''}`}
                         href={VK_AUTH_URL}
                     >
-                        <Icon icon="fa-brands fa-vk"/> {t('login.vk')}
+                        <Icon icon={faVk}/> {t('login.vk')}
                     </a>
                 </div>
                 <div className="page-actions mt-3">

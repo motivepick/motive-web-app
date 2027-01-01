@@ -1,6 +1,6 @@
 import { faCalendar } from '@fortawesome/free-regular-svg-icons/faCalendar'
 import { faXmark } from '@fortawesome/free-solid-svg-icons/faXmark'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import Icon from '../../Icon'
 import { DateTime } from 'luxon'
 import React, { FC, MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -58,7 +58,7 @@ export const DueDatePicker: FC<Props> = ({ value, onChange }) => {
                 </button>
             )}
             <label className={`btn btn-sm due-date-picker-calendar ${customDateSelected ? 'btn-primary' : 'btn-outline-secondary'}`}>
-                <FontAwesomeIcon icon={faCalendar}/> {customDateSelected ? t('dueDate', { date: value.toISODate() }) : t('dueDatePicker.pickDate')}
+                <Icon icon={faCalendar}/> {customDateSelected ? t('dueDate', { date: value.toISODate() }) : t('dueDatePicker.pickDate')}
                 <input
                     type="date"
                     value={value?.toISODate() ?? ''}
@@ -70,7 +70,7 @@ export const DueDatePicker: FC<Props> = ({ value, onChange }) => {
             </label>
             {value &&
                 <button type="button" className="btn btn-sm btn-link text-secondary text-decoration-none" onClick={() => onChange(null)}>
-                    <FontAwesomeIcon icon={faXmark}/> {t('dueDatePicker.noDate')}
+                    <Icon icon={faXmark}/> {t('dueDatePicker.noDate')}
                 </button>}
         </div>
     )
