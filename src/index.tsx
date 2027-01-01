@@ -13,6 +13,7 @@ import { LocalTasks } from './sync/localTasks'
 import { TaskSync } from './sync/taskSync'
 import { notifySaveFailed, Tasks } from './sync/tasks'
 import { TasksProvider } from './sync/TasksContext'
+import { registerServiceWorker } from './serviceWorker/register'
 import Root from './components/Root'
 import ScheduleView from './components/Schedule/ScheduleView'
 import InboxView from './components/Inbox/InboxView'
@@ -93,6 +94,8 @@ const start = async () => {
         taskSync.start()
     }
     persistCache(store)
+    // In development Vite serves the code, a cached copy would hide the changes
+    if (import.meta.env.PROD) registerServiceWorker()
 
     root.render(
         <StrictMode>

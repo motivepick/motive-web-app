@@ -40,6 +40,8 @@
   "taskCompleted": "Task completed",
   "saveFailed": "Could not save the change",
   "undo": "Undo",
+  "newVersion": "A new version of Milestone is ready",
+  "reload": "Reload",
   "addTask": "Add task",
   "notFound.title": "Page not found",
   "notFound.error": "Something went wrong",

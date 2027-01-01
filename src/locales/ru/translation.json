@@ -41,6 +41,8 @@
   "taskCompleted": "Задача выполнена",
   "saveFailed": "Не удалось сохранить изменение",
   "undo": "Отменить",
+  "newVersion": "Готова новая версия Milestone",
+  "reload": "Обновить",
   "addTask": "Добавить",
   "notFound.title": "Страница не найдена",
   "notFound.error": "Что-то пошло не так",
