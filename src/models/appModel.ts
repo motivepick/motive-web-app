@@ -60,6 +60,12 @@ export enum TASK_LIST_ID {
 
 export type TaskListType = TASK_LIST_ID.INBOX | TASK_LIST_ID.LATER | TASK_LIST_ID.CLOSED
 
+export const TASK_LIST_PATHS: Record<TaskListType, string> = {
+    [TASK_LIST_ID.INBOX]: '/',
+    [TASK_LIST_ID.LATER]: '/later',
+    [TASK_LIST_ID.CLOSED]: '/closed'
+}
+
 // The loaded part of a task list, its first tasks
 export type TaskList = {
     tasks: ITask[]

@@ -18,7 +18,7 @@ import TaskListSkeleton from '../common/TaskListSkeleton'
 import TasksSubtitle from '../common/TasksSubtitle'
 import { DragDropContext, OnDragEndResponder } from '@hello-pangea/dnd'
 import { userReallyChangedOrder } from '../../utils/dragAndDropUtils'
-import { ITask, TASK_LIST_ID, TaskListType, UpdateTaskRequest } from '../../models/appModel'
+import { ITask, TASK_LIST_ID, TASK_LIST_PATHS, TaskListType, UpdateTaskRequest } from '../../models/appModel'
 import NoTasksImage from '../common/NoTasksImage'
 import { useTranslation } from 'react-i18next'
 import { useUndoToast } from '../common/UndoToast'
@@ -123,7 +123,7 @@ const InboxView: FC = () => {
     }, [moveTaskMutation, scheduleTask])
 
     const showList = useCallback(
-        (list: TaskListType) => navigate(list === TASK_LIST_ID.CLOSED ? '/closed' : list === TASK_LIST_ID.LATER ? '/later' : '/'),
+        (list: TaskListType) => navigate(TASK_LIST_PATHS[list]),
         [navigate]
     )
 

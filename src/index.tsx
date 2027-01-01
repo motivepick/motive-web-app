@@ -7,8 +7,8 @@ import './index.css'
 import './i18n'
 import { store } from './redux/store'
 import { api } from './redux/api'
-import { persistCache, readCache, showCachedTasks } from './redux/cache'
-import { TASK_LIST_ID } from './models/appModel'
+import { persistCache, readCache, showCachedTasks, TASK_LISTS } from './redux/cache'
+import { TASK_LIST_PATHS } from './models/appModel'
 import Root from './components/Root'
 import ScheduleView from './components/Schedule/ScheduleView'
 import InboxView from './components/Inbox/InboxView'
@@ -71,9 +71,9 @@ const { pathname } = window.location
 if (!['/login', '/privacy'].includes(pathname)) {
     store.dispatch(api.endpoints.fetchUser.initiate())
     // The tasks of the current page, and the cached ones, otherwise they would stay as they were at the last visit
-    if (pathname === '/' || cache?.inbox) store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.INBOX, { forceRefetch: true }))
-    if (pathname === '/later') store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.LATER))
-    if (pathname === '/closed') store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.CLOSED))
+    TASK_LISTS
+        .filter(type => pathname === TASK_LIST_PATHS[type] || cache?.lists?.[type])
+        .forEach(type => store.dispatch(api.endpoints.fetchTaskList.initiate(type, { forceRefetch: true })))
     if (pathname === '/schedule' || cache?.schedule) store.dispatch(api.endpoints.fetchSchedule.initiate(undefined, { forceRefetch: true }))
 }
 persistCache(store)
