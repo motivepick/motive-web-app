@@ -1,6 +1,8 @@
-// Serves the built app on Azure App Service. It runs on the same App Service plan as the back end, so the site and
-// the API share an IP address, and Safari does not cap the lifetime of the authentication cookie to 7 days.
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+// Serves the built app on Azure App Service and passes /api/* to the back end. With the site and the API on one origin
+// the browser needs no CORS preflight requests and no second connection, and Safari does not cap the lifetime of the
+// authentication cookie to 7 days, which it does when the API has an IP address different from the site's.
+import { Agent as HttpAgent, createServer, type IncomingHttpHeaders, type IncomingMessage, request as httpRequest, type ServerResponse } from 'node:http'
+import { Agent as HttpsAgent, request as httpsRequest } from 'node:https'
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, relative, sep } from 'node:path'
@@ -60,10 +62,64 @@ const pathOf = (url = '/'): string | null => {
     }
 }
 
-export const createHandler = (root: string) => {
+const API_PREFIX = '/api'
+
+// The headers of one connection that must not go to the next one
+const HOP_BY_HOP = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'proxy-connection', 'te', 'trailer', 'transfer-encoding', 'upgrade'])
+
+// The back end builds the OAuth redirect URIs from the host of a request, so it gets the requests as if they came to
+// it directly: with its own host and without the forwarded headers Azure adds to the requests to the site
+const isNotForBackEnd = (name: string) => HOP_BY_HOP.has(name) || name === 'host' || name.startsWith('x-forwarded-')
+    || name.startsWith('x-arr-') || name.startsWith('x-original-') || name.startsWith('x-client-') || name.startsWith('x-ms-')
+
+const withoutHopByHop = (headers: IncomingHttpHeaders) =>
+    Object.fromEntries(Object.entries(headers).filter(([name]) => !HOP_BY_HOP.has(name)))
+
+const createApiProxy = (apiOrigin: string) => {
+    const target = new URL(apiOrigin)
+    const https = target.protocol === 'https:'
+    // Keeps the connections to the back end open, so a request does not wait for a new TLS handshake
+    const agent = https ? new HttpsAgent({ keepAlive: true }) : new HttpAgent({ keepAlive: true })
+    const send = https ? httpsRequest : httpRequest
+    return (request: IncomingMessage, response: ServerResponse, path: string) => {
+        const headers = Object.fromEntries(Object.entries(request.headers).filter(([name]) => !isNotForBackEnd(name)))
+        const upstream = send({
+            protocol: target.protocol,
+            hostname: target.hostname,
+            port: target.port,
+            method: request.method,
+            path,
+            headers: { ...headers, host: target.host },
+            agent
+        }, upstreamResponse => {
+            response.writeHead(upstreamResponse.statusCode ?? 502, withoutHopByHop(upstreamResponse.headers))
+            upstreamResponse.pipe(response)
+        })
+        upstream.on('error', () => {
+            if (response.headersSent) response.destroy()
+            else response.writeHead(502).end()
+        })
+        request.pipe(upstream)
+    }
+}
+
+// The path of a request to the back end without the prefix, or null if the request is not for the back end
+const apiPathOf = (url = '/'): string | null => {
+    if (url !== API_PREFIX && !url.startsWith(API_PREFIX + '/') && !url.startsWith(API_PREFIX + '?')) return null
+    const path = url.slice(API_PREFIX.length)
+    return path.startsWith('/') ? path : '/' + path
+}
+
+export const createHandler = (root: string, apiOrigin: string) => {
     const files = new Map(listFiles(root).map(path => loadFile(root, path)))
     const index = files.get('/index.html')
+    const proxy = createApiProxy(apiOrigin)
     return (request: IncomingMessage, response: ServerResponse) => {
+        const apiPath = apiPathOf(request.url)
+        if (apiPath !== null) {
+            proxy(request, response, apiPath)
+            return
+        }
         if (request.method !== 'GET' && request.method !== 'HEAD') {
             response.writeHead(405, { Allow: 'GET, HEAD' }).end()
             return
@@ -98,5 +154,6 @@ export const createHandler = (root: string) => {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const root = process.argv[2] ?? join(import.meta.dirname, 'public')
     const port = Number(process.env.PORT ?? 8080)
-    createServer(createHandler(root)).listen(port, () => console.log(`Serving ${root} on port ${port}`))
+    const apiOrigin = process.env.API_ORIGIN ?? 'https://api.milestone.yaskovdev.com'
+    createServer(createHandler(root, apiOrigin)).listen(port, () => console.log(`Serving ${root} on port ${port}`))
 }

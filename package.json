@@ -27,7 +27,7 @@
     "build": "tsc --noEmit -p . && vite build",
     "test": "vitest run",
     "preview": "vite preview",
-    "serve": "node server/server.ts build"
+    "serve": "PORT=3000 API_ORIGIN=http://localhost:8080 node server/server.ts build"
   },
   "devDependencies": {
     "@fortawesome/fontawesome-common-types": "^7.3.1",

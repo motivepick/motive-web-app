@@ -5,10 +5,20 @@ import { defineConfig } from 'vitest/config'
 // Layout tests (*.browser.test.tsx) need a real browser, jsdom does not lay out the page
 const BROWSER_TESTS = '**/*.browser.test.tsx'
 
+// Like server/server.ts in production, passes /api/* to the back end, so the site and the API share one origin.
+// The back end gets its own host, as it builds the OAuth redirect URIs from it.
+const API_PROXY = {
+    '/api': {
+        target: process.env.API_ORIGIN ?? 'http://localhost:8080',
+        changeOrigin: true,
+        rewrite: (path: string) => path.replace(/^\/api/, '') || '/'
+    }
+}
+
 export default defineConfig({
     plugins: [react()],
-    server: { port: 3000 },
-    preview: { port: 3000 },
+    server: { port: 3000, proxy: API_PROXY },
+    preview: { port: 3000, proxy: API_PROXY },
     build: { outDir: 'build' },
     test: {
         globals: true,

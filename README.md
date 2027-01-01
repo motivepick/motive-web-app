@@ -7,12 +7,14 @@ Try it out at [https://milestone.yaskovdev.com](https://milestone.yaskovdev.com)
 
 Requires Node.js 22.22 or newer. The app is built with [Vite](https://vite.dev) and tested with [Vitest](https://vitest.dev).
 
-To run locally run `npm start` and open http://localhost:3000. The back end URL is in `.env.development`.
+To run locally run `npm start` and open http://localhost:3000. The app calls the back end at `/api`, and the dev server
+passes these requests to http://localhost:8080 (set `API_ORIGIN` to use another back end).
 
 To run tests run `npm test` (`npx vitest` for a watch mode). Layout tests (`*.browser.test.tsx`) run in a headless Chromium, install it once with `npx playwright install chromium`.
 
-To check the production build locally run `npm run build && npm run serve` and open http://localhost:8080.
+To check the production build locally run `npm run build && npm run serve` and open http://localhost:3000.
 
 Every push to `master` deploys the app to the `milestone-web-app` Azure App Service, where `server/server.ts` serves
-it. The app runs on the same App Service plan as the back end, so both have the same IP address. Otherwise Safari caps
-the lifetime of the authentication cookie to 7 days.
+it and passes `/api/*` to the back end at https://api.milestone.yaskovdev.com. With the site and the API on one origin
+the browser sends no CORS preflight requests and opens no second connection, and Safari does not cap the lifetime of
+the authentication cookie to 7 days.
