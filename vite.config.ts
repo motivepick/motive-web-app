@@ -6,7 +6,6 @@ import { defineConfig } from 'vitest/config'
 const BROWSER_TESTS = '**/*.browser.test.tsx'
 
 // Like server/server.ts in production, passes /api/* to the back end, so the site and the API share one origin.
-// The back end gets its own host, as it builds the OAuth redirect URIs from it.
 const API_PROXY = {
     '/api': {
         target: process.env.API_ORIGIN ?? 'http://localhost:8080',

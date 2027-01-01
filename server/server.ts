@@ -154,6 +154,6 @@ export const createHandler = (root: string, apiOrigin: string) => {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const root = process.argv[2] ?? join(import.meta.dirname, 'public')
     const port = Number(process.env.PORT ?? 8080)
-    const apiOrigin = process.env.API_ORIGIN ?? 'https://api.milestone.yaskovdev.com'
+    const apiOrigin = process.env.API_ORIGIN ?? 'https://milestone-back-end.azurewebsites.net'
     createServer(createHandler(root, apiOrigin)).listen(port, () => console.log(`Serving ${root} on port ${port}`))
 }
