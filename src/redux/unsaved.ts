@@ -8,6 +8,8 @@ type Texts = Record<string, string>
 
 const SENDING = '#'
 
+const OLD_TASK_KEY = /^task\.\d+\./
+
 // A new task that was being sent when the page went away comes back to its input, in front of what was typed there
 const load = (): Texts => {
     let stored: Texts
@@ -18,7 +20,8 @@ const load = (): Texts => {
     }
     const drafts: Texts = {}
     const sending: Texts = {}
-    for (const key of Object.keys(stored).sort()) {
+    // The tasks had numeric IDs before they were kept on the device, a text of one cannot be saved any more
+    for (const key of Object.keys(stored).filter(it => !OLD_TASK_KEY.test(it)).sort()) {
         const [input, id] = key.split(SENDING)
         if (id === undefined) drafts[input] = stored[key]
         else sending[input] = sending[input] ? `${sending[input]} ${stored[key]}` : stored[key]
@@ -60,7 +63,7 @@ const store = (next: Texts) => {
 
 export const newTaskKey = (list: string) => `newTask.${list}`
 
-export const taskKey = (id: number, field: 'name' | 'description') => `task.${id}.${field}`
+export const taskKey = (id: string, field: 'name' | 'description') => `task.${id}.${field}`
 
 export const unsavedText = (key: string): string | undefined => texts[key]
 

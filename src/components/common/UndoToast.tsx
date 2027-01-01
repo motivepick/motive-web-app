@@ -1,6 +1,6 @@
 import React, { createContext, FC, PropsWithChildren, useCallback, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { onSaveFailed } from '../../redux/api'
+import { onSaveFailed } from '../../sync/tasks'
 
 import './UndoToast.css'
 
@@ -32,7 +32,7 @@ export const UndoToastProvider: FC<PropsWithChildren> = ({ children }) => {
 
     const show = useCallback<ShowUndoToast>((message, onUndo) => setToast({ id: Date.now(), message, onUndo }), [])
 
-    // A change that failed is already undone, so there is nothing to offer
+    // A change that was not saved or the back end did not take, there is nothing to undo
     useEffect(() => onSaveFailed(() => setToast({ id: Date.now(), message: t('saveFailed') })), [t])
 
     const undo = () => {

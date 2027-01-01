@@ -1,16 +1,5 @@
-import React, { FC, useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import React, { FC, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useMatch, useNavigate } from 'react-router'
-import {
-    saved,
-    useCloseTaskMutation,
-    useCreateTaskMutation,
-    useDeleteTaskMutation,
-    useFetchTaskListQuery,
-    useLoadMoreTasksMutation,
-    useMoveTaskMutation,
-    useReopenTaskMutation,
-    useUpdateTaskMutation
-} from '../../redux/api'
 import DroppableTaskListWithHeader from '../Schedule/DroppableTaskListWithHeader'
 import AddNewTask from './AddNewTask'
 import { extractDueDate } from '../../utils/extractDueDate'
@@ -18,15 +7,15 @@ import TaskListSkeleton from '../common/TaskListSkeleton'
 import TasksSubtitle from '../common/TasksSubtitle'
 import { DragDropContext, OnDragEndResponder } from '@hello-pangea/dnd'
 import { userReallyChangedOrder } from '../../utils/dragAndDropUtils'
-import { ITask, TASK_LIST_ID, TASK_LIST_PATHS, TaskListType, UpdateTaskRequest } from '../../models/appModel'
+import { TASK_LIST_ID, TASK_LIST_PATHS, TaskListType, UpdateTaskRequest } from '../../models/appModel'
 import NoTasksImage from '../common/NoTasksImage'
 import { useTranslation } from 'react-i18next'
 import { useUndoToast } from '../common/UndoToast'
 import { DateTime } from 'luxon'
 import { DayStrip, OverDayProvider, useDayStripHover } from './DayStrip'
 import { useLoadMore } from '../common/useLoadMore'
-
-const NO_TASKS: ITask[] = []
+import { DEFAULT_LIMIT } from '../../config'
+import { useTaskList, useTasks, useTasksPulled } from '../../sync/TasksContext'
 
 const InboxView: FC = () => {
     const { t } = useTranslation()
@@ -35,58 +24,45 @@ const InboxView: FC = () => {
     const closed = useMatch('/closed')
     const later = useMatch('/later')
     const taskListId = closed ? TASK_LIST_ID.CLOSED : later ? TASK_LIST_ID.LATER : TASK_LIST_ID.INBOX
-    // Not data, which for a moment would be the previous list, e.g. the open tasks shown as closed
-    const { currentData: taskList, isError } = useFetchTaskListQuery(taskListId)
-    const taskListTasks = taskList?.tasks ?? NO_TASKS
-    const taskListTotalElements = taskList?.totalElements ?? 0
+    const tasks = useTasks()
+    const pulled = useTasksPulled()
+    const allTasks = useTaskList(taskListId)
 
-    const [createTaskMutation] = useCreateTaskMutation()
-    const [closeTaskMutation] = useCloseTaskMutation()
-    const [reopenTaskMutation] = useReopenTaskMutation()
-    const [updateTaskMutation] = useUpdateTaskMutation()
-    const [moveTaskMutation] = useMoveTaskMutation()
-    const [deleteTaskMutation] = useDeleteTaskMutation()
-    const [loadMoreTasks, { isLoading: loadingMore, isError: loadMoreFailed, reset: resetLoadMore }] = useLoadMoreTasksMutation()
-    // Only on another list: reset is a new function after every load, and resetting a loading page would load it again
-    const onTaskListChange = useEffectEvent(resetLoadMore)
-    useEffect(() => onTaskListChange(), [taskListId])
+    // All the tasks are on the device, but a long list (e.g. the closed tasks) is rendered a part at a time
+    const [shown, setShown] = useState({ list: taskListId, count: DEFAULT_LIMIT })
+    const visibleCount = shown.list === taskListId ? shown.count : DEFAULT_LIMIT
+    const taskListTasks = allTasks.length > visibleCount ? allTasks.slice(0, visibleCount) : allTasks
 
     const onAddNewTask = useCallback((text: string) => {
         const { name, dueDate } = extractDueDate(text)
         // The new task is open, so it shows among the open tasks
         navigate('/')
-        return saved(createTaskMutation({ name, dueDate: dueDate?.toISO() ?? null }))
-    }, [navigate, createTaskMutation])
+        return tasks.create(name, dueDate?.toISO() ?? null)
+    }, [navigate, tasks])
 
-    const closeOrReopenTask = useCallback(async (id: number) => {
+    const closeOrReopenTask = useCallback((id: string) => {
         if (taskListId !== TASK_LIST_ID.CLOSED) {
-            closeTaskMutation(id)
-            showUndoToast(t('taskCompleted'), () => reopenTaskMutation(id))
+            tasks.close(id)
+            showUndoToast(t('taskCompleted'), () => tasks.reopen(id))
         } else {
-            reopenTaskMutation(id)
+            tasks.reopen(id)
         }
-    }, [taskListId, closeTaskMutation, reopenTaskMutation, showUndoToast, t])
+    }, [taskListId, tasks, showUndoToast, t])
 
-    const deleteTask = useCallback((id: number) => {
-        deleteTaskMutation(id)
-    }, [deleteTaskMutation])
+    const deleteTask = useCallback((id: string) => {
+        tasks.delete(id)
+    }, [tasks])
 
     // Between the inbox and the later tasks, the task goes on top of the other list and comes back to its place on undo
-    const moveToOtherList = useCallback((id: number) => {
+    const moveToOtherList = useCallback((id: string) => {
         const from = taskListId
         const to = from === TASK_LIST_ID.INBOX ? TASK_LIST_ID.LATER : TASK_LIST_ID.INBOX
-        const index = taskListTasks.findIndex(it => it.id === id)
-        moveTaskMutation({ sourceListId: from, taskId: id, destinationListId: to, destinationIndex: 0 })
-        showUndoToast(t(to === TASK_LIST_ID.LATER ? 'movedToLater' : 'movedToTasks'), () => moveTaskMutation({
-            sourceListId: to,
-            taskId: id,
-            destinationListId: from,
-            destinationIndex: Math.max(index, 0)
-        }))
-    }, [taskListId, taskListTasks, moveTaskMutation, showUndoToast, t])
+        const index = allTasks.findIndex(it => it.id === id)
+        tasks.moveTo(id, to)
+        showUndoToast(t(to === TASK_LIST_ID.LATER ? 'movedToLater' : 'movedToTasks'), () => tasks.moveTo(id, from, Math.max(index, 0)))
+    }, [taskListId, allTasks, tasks, showUndoToast, t])
 
-    const updateTask = useCallback((id: number, request: UpdateTaskRequest) =>
-        saved(updateTaskMutation({ id, request })), [updateTaskMutation])
+    const updateTask = useCallback((id: string, request: UpdateTaskRequest) => tasks.update(id, request), [tasks])
 
     const [dragging, setDragging] = useState(false)
     const dayStripHover = useDayStripHover(dragging)
@@ -95,60 +71,51 @@ const InboxView: FC = () => {
         hoveredDay.current = dayStripHover.day
     })
 
-    const scheduleTask = useCallback((id: number, day: string) => {
-        const task = taskListTasks.find(it => it.id === id)
+    const scheduleTask = useCallback((id: string, day: string) => {
+        const task = allTasks.find(it => it.id === id)
         const previousDueDate = task?.dueDate ?? null
         const dueDate = DateTime.fromISO(day).endOf('day')
         if (previousDueDate && DateTime.fromISO(previousDueDate).hasSame(dueDate, 'day')) return
-        updateTaskMutation({ id, request: { dueDate: dueDate.toUTC().toISO() } })
-        showUndoToast(t('scheduledFor', { date: t('dueDate', { date: day }) }), () => updateTaskMutation({
+        tasks.update(id, { dueDate: dueDate.toUTC().toISO() })
+        showUndoToast(t('scheduledFor', { date: t('dueDate', { date: day }) }), () => tasks.update(
             id,
-            request: previousDueDate ? { dueDate: previousDueDate } : { deleteDueDate: true }
-        }))
-    }, [taskListTasks, updateTaskMutation, showUndoToast, t])
+            previousDueDate ? { dueDate: previousDueDate } : { deleteDueDate: true }
+        ))
+    }, [allTasks, tasks, showUndoToast, t])
 
     const updateTaskPositionIndex: OnDragEndResponder = useCallback((result) => {
         const { draggableId, source, destination } = result
         setDragging(false)
         if (hoveredDay.current) {
-            scheduleTask(parseInt(draggableId), hoveredDay.current)
+            scheduleTask(draggableId, hoveredDay.current)
         } else if (userReallyChangedOrder(source, destination)) {
-            moveTaskMutation({
-                sourceListId: source.droppableId,
-                taskId: parseInt(draggableId),
-                destinationListId: source.droppableId,
-                destinationIndex: destination!.index
-            })
+            tasks.moveTo(draggableId, taskListId, destination!.index)
         }
-    }, [moveTaskMutation, scheduleTask])
+    }, [tasks, taskListId, scheduleTask])
 
     const showList = useCallback(
         (list: TaskListType) => navigate(TASK_LIST_PATHS[list]),
         [navigate]
     )
 
-    const initialized = !!taskList || isError
-    const hasMore = taskListTasks.length < taskListTotalElements
-    const loadMore = useCallback(
-        () => loadMoreTasks({ type: taskListId, offset: taskListTasks.length }),
-        [loadMoreTasks, taskListId, taskListTasks.length]
-    )
-    const listEnd = useLoadMore({ hasMore, loading: loadingMore, failed: loadMoreFailed, loadMore })
+    const hasMore = taskListTasks.length < allTasks.length
+    const showMore = useCallback(() => setShown({ list: taskListId, count: visibleCount + DEFAULT_LIMIT }), [taskListId, visibleCount])
+    const listEnd = useLoadMore({ hasMore, shown: taskListTasks.length, showMore })
     return (
         <>
             <AddNewTask onAddNewTask={onAddNewTask}/>
             <TasksSubtitle
-                showNumberOfTasks={initialized}
-                numberOfTasks={taskListTotalElements}
+                showNumberOfTasks={pulled}
+                numberOfTasks={allTasks.length}
                 taskListId={taskListId}
                 onShowList={showList}
             />
-            {initialized ? <DragDropContext
+            {pulled || allTasks.length > 0 ? <DragDropContext
                 onDragStart={() => setDragging(taskListId === TASK_LIST_ID.INBOX)}
                 onDragEnd={updateTaskPositionIndex}
                 autoScrollerOptions={{ disabled: dayStripHover.nearStrip }}
             >
-                {taskList && taskListTotalElements === 0 && <NoTasksImage/>}
+                {allTasks.length === 0 && <NoTasksImage/>}
                 {taskListTasks.length > 0 &&
                     <OverDayProvider value={dayStripHover.day !== null}>
                     <DroppableTaskListWithHeader
@@ -163,10 +130,7 @@ const InboxView: FC = () => {
                     />
                     </OverDayProvider>}
                 {hasMore && <div ref={listEnd}>
-                    {loadingMore
-                        ? <TaskListSkeleton count={2}/>
-                        // Shown only if the next page did not load by itself, e.g. after a network error
-                        : <button type="button" className="btn btn-outline-secondary w-100" onClick={loadMore}>{t('showMore')}</button>}
+                    <button type="button" className="btn btn-outline-secondary w-100" onClick={showMore}>{t('showMore')}</button>
                 </div>}
                 <DayStrip visible={dragging} activeDay={dayStripHover.day}/>
             </DragDropContext> : <TaskListSkeleton/>}

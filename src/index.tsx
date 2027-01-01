@@ -6,9 +6,13 @@ import './base.css'
 import './index.css'
 import './i18n'
 import { store } from './redux/store'
-import { api, refreshTasksOnChange, refreshTasksOnReturn } from './redux/api'
-import { persistCache, readCache, showCachedTasks, TASK_LISTS } from './redux/cache'
-import { TASK_LIST_PATHS } from './models/appModel'
+import { api } from './redux/api'
+import { persistCache } from './redux/cache'
+import { API_URL } from './config'
+import { LocalTasks } from './sync/localTasks'
+import { TaskSync } from './sync/taskSync'
+import { notifySaveFailed, Tasks } from './sync/tasks'
+import { TasksProvider } from './sync/TasksContext'
 import Root from './components/Root'
 import ScheduleView from './components/Schedule/ScheduleView'
 import InboxView from './components/Inbox/InboxView'
@@ -64,28 +68,43 @@ const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
 setTheme(mediaQuery.matches ? 'dark' : 'light')
 mediaQuery.addEventListener('change', ({ matches }) => setTheme(matches ? 'dark' : 'light'))
 
-// Show the tasks from the last visit at once, then refresh them. The user and the tasks are requested in parallel.
-const cache = readCache()
-showCachedTasks(store, cache)
-const { pathname } = window.location
-if (!['/login', '/privacy'].includes(pathname)) {
-    store.dispatch(api.endpoints.fetchUser.initiate())
-    // The tasks of the current page, and the cached ones, otherwise they would stay as they were at the last visit
-    TASK_LISTS
-        .filter(type => pathname === TASK_LIST_PATHS[type] || cache?.lists?.[type])
-        .forEach(type => store.dispatch(api.endpoints.fetchTaskList.initiate(type, { forceRefetch: true })))
-    if (pathname === '/schedule' || cache?.schedule) store.dispatch(api.endpoints.fetchSchedule.initiate(undefined, { forceRefetch: true }))
-    refreshTasksOnReturn(store.dispatch, store.getState)
-    refreshTasksOnChange(store.dispatch, store.getState)
+// The account the tasks on the device belong to, null if the user is logged out
+const accountId = async (): Promise<string | null> => {
+    const { data, error } = await store.dispatch(api.endpoints.fetchUser.initiate(undefined, { subscribe: false }))
+    if (data) return data.accountId
+    if (error && 'status' in error && error.status === 401) return null
+    throw new Error('The user is unknown')
 }
-persistCache(store)
 
-root.render(
-    <StrictMode>
-        <Provider store={store}>
-            <Suspense fallback={<Fallback/>}>
-                <RouterProvider router={router}/>
-            </Suspense>
-        </Provider>
-    </StrictMode>
-)
+const start = async () => {
+    // The tasks from the device show at once, the sync brings the changes made elsewhere
+    const local = await LocalTasks.open()
+    const taskSync = new TaskSync(local, {
+        apiUrl: API_URL ?? '',
+        accountId,
+        onRejected: notifySaveFailed,
+        // The app goes to the login page
+        onUnauthorized: () => store.dispatch(api.endpoints.fetchUser.initiate(undefined, { forceRefetch: true, subscribe: false }))
+    })
+    const sync = () => void taskSync.sync()
+    const tasks = new Tasks(local, sync)
+    if (!['/login', '/privacy'].includes(window.location.pathname)) {
+        store.dispatch(api.endpoints.fetchUser.initiate())
+        taskSync.start()
+    }
+    persistCache(store)
+
+    root.render(
+        <StrictMode>
+            <Provider store={store}>
+                <TasksProvider tasks={tasks} sync={sync}>
+                    <Suspense fallback={<Fallback/>}>
+                        <RouterProvider router={router}/>
+                    </Suspense>
+                </TasksProvider>
+            </Provider>
+        </StrictMode>
+    )
+}
+
+void start()

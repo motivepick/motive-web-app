@@ -6,10 +6,10 @@ import { Draggable, DraggableProps, DraggableProvided, DraggableStateSnapshot } 
 import { useTranslation } from 'react-i18next'
 import { CheckMark } from '../common/task-header/check-mark'
 import { Title } from '../common/task-header/title'
-import { API_URL, TASK_DESCRIPTION_LIMIT, TASK_NAME_LIMIT } from '../../config'
+import { TASK_DESCRIPTION_LIMIT, TASK_NAME_LIMIT } from '../../config'
 import { UpdateTaskRequest } from '../../models/appModel'
 import { extractDueDate } from '../../utils/extractDueDate'
-import { failedText, forgetUnsavedText, keepUnsavedText, sendText as sendUnsavedText, subscribeToUnsavedTexts, taskKey, unsavedText } from '../../redux/unsaved'
+import { failedText, forgetUnsavedText, sendText as sendUnsavedText, subscribeToUnsavedTexts, taskKey, unsavedText } from '../../redux/unsaved'
 import { TaskNameInput } from './TaskForm/TaskNameInput'
 import { DescriptionInput } from './TaskForm/DescriptionInput'
 import { DueDatePicker } from './TaskForm/DueDatePicker'
@@ -171,14 +171,14 @@ const DraggableTask: FC<PropsWithChildren<{ provided: DraggableProvided, snapsho
 }
 
 interface DraggableWrapperProps {
-    id: number
+    id: string
     index: number
     isDraggable: boolean
 }
 
 const DraggableWrapper: FC<PropsWithChildren<DraggableWrapperProps>> = ({ id, index, isDraggable, children }) =>
     isDraggable ? (
-        <Draggable draggableId={id.toString()} index={index}>
+        <Draggable draggableId={id} index={index}>
             {(provided, snapshot) => (
                 <DraggableTask provided={provided} snapshot={snapshot}>{children}</DraggableTask>
             )}
@@ -195,7 +195,7 @@ const isTaskToggle = (target: any): boolean =>
     target === null || !isAnchor(target) && (none(CONTROL_CLASS_NAMES, it => className(target).includes(it)) && isTaskToggle(target.parentNode))
 
 interface Props extends DraggableProps {
-    id: number
+    id: string
     name: string
     description?: string | null
     dueDate?: string | null
@@ -203,11 +203,11 @@ interface Props extends DraggableProps {
     closed: boolean
     isDraggable: boolean
     // Whether the change was saved
-    saveTask: (id: number, task: UpdateTaskRequest) => Promise<boolean>
-    onTaskClose: (id: number) => void
-    onTaskDelete: (id: number) => void
+    saveTask: (id: string, task: UpdateTaskRequest) => Promise<boolean>
+    onTaskClose: (id: string) => void
+    onTaskDelete: (id: string) => void
     // Moves the task to another open list, e.g. to the later tasks
-    onTaskMove?: (id: number) => void
+    onTaskMove?: (id: string) => void
     moveLabel?: string
 }
 
@@ -238,8 +238,8 @@ const Task: FC<Props> = props => {
     const nameKey = taskKey(id, 'name')
     const descriptionKey = taskKey(id, 'description')
 
-    // The text is kept until the back end confirms it. If it fails (e.g. the session is over), the user still sees it,
-    // and it is sent again when the card is closed or shows up next time, e.g. after logging in.
+    // The text is kept until it is saved on the device. If that fails, the user still sees it, and it is saved again when
+    // the card is closed or shows up next time.
     const sendText = useCallback(async (key: string, text: string, request: UpdateTaskRequest) => {
         const saved = await sendUnsavedText(key, text, () => saveTask(id, request))
         if (!saved) setDetailsShown(true)
@@ -275,11 +275,11 @@ const Task: FC<Props> = props => {
         sendText(descriptionKey, description, { description })
     }, [descriptionKey, sendText])
 
+    // The page is going away: the text stays in the local storage until it is saved, if the page is gone before that, it
+    // is saved next time
     const forceSaveDescription = useCallback((value: string) => {
-        // Whether the beacon arrives is unknown, so the text is sent again next time
-        keepUnsavedText(descriptionKey, value)
-        navigator.sendBeacon(`${API_URL}/tasks/${id}`, new Blob([JSON.stringify({ description: value })], { type: 'application/json' }))
-    }, [id, descriptionKey])
+        sendUnsavedText(descriptionKey, value, () => saveTask(id, { description: value }))
+    }, [id, descriptionKey, saveTask])
 
     const saveDate = useCallback((date: DateTime | null) => {
         const unchanged = date === null ? parsedDueDate === null : parsedDueDate !== null && date.hasSame(parsedDueDate, 'day')

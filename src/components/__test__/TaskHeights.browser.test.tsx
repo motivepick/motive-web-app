@@ -18,13 +18,13 @@ vi.mock('react-i18next', () => ({
 const ONE_LINE_CARD_HEIGHT = 54
 
 const task = (id: number, overrides: Partial<ITask> = {}): ITask =>
-    ({ id, name: 'Buy milk', description: null, dueDate: null, closed: false, ...overrides })
+    ({ id: `${id}`, name: 'Buy milk', description: null, dueDate: null, closed: false, ...overrides })
 
 const Card = ({ task }: { task: ITask }) =>
     <Task
         {...task}
         isDraggable={false}
-        draggableId={task.id.toString()}
+        draggableId={task.id}
         index={0}
         saveTask={vi.fn()}
         onTaskClose={vi.fn()}

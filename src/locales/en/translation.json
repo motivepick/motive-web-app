@@ -9,6 +9,7 @@
   "feedbackBody": "Tell us about your experience with Milestone!",
   "feedbackEmail": "Contact email (optional)",
   "feedbackSubmit": "Submit feedback",
+  "logoutWithUnsyncedChanges": "Some changes have not reached the server yet and will be lost. Log out anyway?",
   "deleteTasksAndLogout": "Delete tasks and log out",
   "synchronize": "Synchronize",
   "loading": "Loading...",

@@ -9,6 +9,7 @@
   "feedbackBody": "Расскажите нам о своём опыте с Milestone!",
   "feedbackEmail": "Email для связи (по желанию)",
   "feedbackSubmit": "Отправить отзыв",
+  "logoutWithUnsyncedChanges": "Часть изменений ещё не дошла до сервера и пропадёт. Всё равно выйти?",
   "deleteTasksAndLogout": "Удалить задачи и выйти",
   "synchronize": "Синхронизировать",
   "loading": "Загрузка...",

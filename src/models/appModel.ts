@@ -1,35 +1,12 @@
 import { DateTime } from 'luxon'
 
-export type IPage = {
-    size: number
-    number: number
-    totalElements: number
-    totalPages: number
-}
-
-export type ISearchUserTasksResponse = {
-    content: ITask[]
-    page: IPage
-}
-
-export type RescheduleTaskRequest = {
-    dueDate: string | null
-    taskIds: number[]
-}
-
+// The ID is made on the device, see LocalTask
 export type ITask = {
-    id: number
+    id: string
     name: string
     description: string | null
     dueDate: string | null
     closed: boolean
-}
-
-// Dates are ISO strings, so the requests can be kept in the Redux state
-export type CreateTaskRequest = {
-    name?: string
-    description?: string | null
-    dueDate?: string | null
 }
 
 export type UpdateTaskRequest = {
@@ -46,7 +23,7 @@ export type DueDateExtractionResult = {
 
 export type TaskPositionChange = {
     sourceListId: string
-    taskId: number
+    taskId: string
     destinationListId: string
     destinationIndex: number
 }
@@ -64,17 +41,6 @@ export const TASK_LIST_PATHS: Record<TaskListType, string> = {
     [TASK_LIST_ID.INBOX]: '/',
     [TASK_LIST_ID.LATER]: '/later',
     [TASK_LIST_ID.CLOSED]: '/closed'
-}
-
-// The loaded part of a task list, its first tasks
-export type TaskList = {
-    tasks: ITask[]
-    totalElements: number
-}
-
-export type TaskListPageRequest = {
-    type: TaskListType
-    offset: number
 }
 
 export type IRephrasedTask = {

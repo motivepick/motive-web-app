@@ -11,7 +11,7 @@ vi.mock('react-i18next', () => ({
 
 const renderMenu = (onSynchronize = vi.fn()) => render(
     <MemoryRouter>
-        <DropdownNav onSynchronize={onSynchronize}/>
+        <DropdownNav onSynchronize={onSynchronize} onLogout={vi.fn()}/>
         <button type="button">Outside</button>
     </MemoryRouter>
 )

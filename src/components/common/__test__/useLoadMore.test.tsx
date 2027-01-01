@@ -2,10 +2,10 @@ import * as React from 'react'
 import { act, render } from '@testing-library/react'
 import { useLoadMore } from '../useLoadMore'
 
-type Props = { hasMore?: boolean, loading?: boolean, failed?: boolean, loadMore: () => void }
+type Props = { hasMore?: boolean, shown?: number, showMore: () => void }
 
-const List = ({ hasMore = true, loading = false, failed = false, loadMore }: Props) => {
-    const end = useLoadMore({ hasMore, loading, failed, loadMore })
+const List = ({ hasMore = true, shown = 40, showMore }: Props) => {
+    const end = useLoadMore({ hasMore, shown, showMore })
     return <div ref={end} data-testid="end"/>
 }
 
@@ -29,45 +29,42 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
-test('loads the next page when the end of the list comes into view', () => {
-    const loadMore = vi.fn()
-    render(<List loadMore={loadMore}/>)
-    expect(loadMore).not.toHaveBeenCalled()
+test('shows more when the end of the list comes into view', () => {
+    const showMore = vi.fn()
+    render(<List showMore={showMore}/>)
+    expect(showMore).not.toHaveBeenCalled()
 
     reportEndInView(true)
 
-    expect(loadMore).toHaveBeenCalledTimes(1)
+    expect(showMore).toHaveBeenCalledTimes(1)
 })
 
-test('loads the next page right after the previous one if the end of the list is still in view', () => {
-    const loadMore = vi.fn()
-    const { rerender } = render(<List loadMore={loadMore}/>)
+test('shows more right after the previous part if the end of the list is still in view', () => {
+    const showMore = vi.fn()
+    const { rerender } = render(<List showMore={showMore}/>)
     reportEndInView(true)
-    rerender(<List loading loadMore={loadMore}/>)
 
-    // The user stays at the very end, so the observer reports nothing new when the page arrives
-    rerender(<List loadMore={loadMore}/>)
+    // The user stays at the very end, so the observer reports nothing new when the part is shown
+    rerender(<List shown={80} showMore={showMore}/>)
 
-    expect(loadMore).toHaveBeenCalledTimes(2)
+    expect(showMore).toHaveBeenCalledTimes(2)
 })
 
-test('does not load the next page if the loaded one pushed the end of the list away', () => {
-    const loadMore = vi.fn()
-    const { rerender } = render(<List loadMore={loadMore}/>)
+test('does not show more if the part shown pushed the end of the list away', () => {
+    const showMore = vi.fn()
+    const { rerender } = render(<List showMore={showMore}/>)
     reportEndInView(true)
-    rerender(<List loading loadMore={loadMore}/>)
 
     endTop = 10 * window.innerHeight
-    rerender(<List loadMore={loadMore}/>)
+    rerender(<List shown={80} showMore={showMore}/>)
 
-    expect(loadMore).toHaveBeenCalledTimes(1)
+    expect(showMore).toHaveBeenCalledTimes(1)
 })
 
-test('does not retry by itself after a failure, nor load past the end', () => {
-    const loadMore = vi.fn()
-    const { rerender } = render(<List failed loadMore={loadMore}/>)
+test('does not show past the end', () => {
+    const showMore = vi.fn()
+    render(<List hasMore={false} showMore={showMore}/>)
     reportEndInView(true)
-    rerender(<List hasMore={false} loadMore={loadMore}/>)
 
-    expect(loadMore).not.toHaveBeenCalled()
+    expect(showMore).not.toHaveBeenCalled()
 })

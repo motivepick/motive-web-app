@@ -24,13 +24,13 @@ const saving = (...results: boolean[]) => {
 
 const task = (saveTask = saving(), dueDate: string | null = null) => (
     <Task
-        id={382}
+        id="0b4a7c1e-5f2d-4e6a-9c3b-382000000382"
         name="Athens and Thessaloniki: check activities on https://www.tripadvisor.com"
         description="If it wasn't split yet, remind the creator to do it."
         dueDate={dueDate}
         closed={false}
         isDraggable={false}
-        draggableId="382"
+        draggableId="0b4a7c1e-5f2d-4e6a-9c3b-382000000382"
         index={0}
         saveTask={saveTask}
         onTaskClose={vi.fn()}
@@ -128,7 +128,7 @@ describe('Task', () => {
         fireEvent.keyDown(input, { key: 'Enter' })
         fireEvent.blur(input)
         expect(saveTask).toHaveBeenCalledTimes(1)
-        expect(saveTask).toHaveBeenCalledWith(382, { name: 'Athens' })
+        expect(saveTask).toHaveBeenCalledWith('0b4a7c1e-5f2d-4e6a-9c3b-382000000382', { name: 'Athens' })
     })
 
     it('reverts the changed name when Escape is pressed', () => {
@@ -174,7 +174,7 @@ describe('Task', () => {
         expect(screen.getByPlaceholderText('task.description')).toHaveValue('A long and important note')
         fireEvent.keyDown(document, { key: 'Escape' })
         await waitFor(() => expect(saveTask).toHaveBeenCalledTimes(2))
-        expect(saveTask).toHaveBeenLastCalledWith(382, { description: 'A long and important note' })
+        expect(saveTask).toHaveBeenLastCalledWith('0b4a7c1e-5f2d-4e6a-9c3b-382000000382', { description: 'A long and important note' })
     })
 
     it('opens the card again with the name that failed to save', async () => {
@@ -194,13 +194,13 @@ describe('Task', () => {
     })
 
     it('shows and sends again the text that was not saved before the page was reloaded', async () => {
-        localStorage.setItem('milestone.unsaved.v1', JSON.stringify({ [taskKey(382, 'description')]: 'Typed before the session ended' }))
+        localStorage.setItem('milestone.unsaved.v1', JSON.stringify({ [taskKey('0b4a7c1e-5f2d-4e6a-9c3b-382000000382', 'description')]: 'Typed before the session ended' }))
         reloadUnsavedTexts()
         const saveTask = saving()
         render(task(saveTask))
 
         expect(screen.getByText('Typed before the session ended')).toBeInTheDocument()
-        expect(saveTask).toHaveBeenCalledWith(382, { description: 'Typed before the session ended' })
+        expect(saveTask).toHaveBeenCalledWith('0b4a7c1e-5f2d-4e6a-9c3b-382000000382', { description: 'Typed before the session ended' })
         await waitFor(() => expect(localStorage.getItem('milestone.unsaved.v1')).toBeNull())
     })
 })

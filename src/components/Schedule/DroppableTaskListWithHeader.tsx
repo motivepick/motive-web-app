@@ -16,10 +16,10 @@ interface SectionedDroppableTaskListProps {
     isDropDisabled?: boolean
     showDueDate?: boolean
     tasks: ITask[]
-    onSaveTask: (id: number, request: UpdateTaskRequest) => Promise<boolean>
-    onTaskClose: (id: number) => void
-    onTaskDelete: (id: number) => void
-    onTaskMove?: (id: number) => void
+    onSaveTask: (id: string, request: UpdateTaskRequest) => Promise<boolean>
+    onTaskClose: (id: string) => void
+    onTaskDelete: (id: string) => void
+    onTaskMove?: (id: string) => void
     moveLabel?: string
     // Whether the task was saved
     onAddTask?: (name: string) => Promise<boolean>
@@ -50,12 +50,12 @@ const TaskList = ({
     <div {...droppableProps} ref={innerRef}>
         {tasks.map((task, index) =>
             <Task
-                draggableId={task.id.toString()}
+                draggableId={task.id}
                 isDraggable={isDraggable || false}
                 key={task.id}
                 index={index}
-                id={task.id!}
-                name={task.name!}
+                id={task.id}
+                name={task.name}
                 description={task.description}
                 dueDate={task.dueDate}
                 showDueDate={showDueDate}

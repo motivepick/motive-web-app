@@ -2,27 +2,21 @@ import { faBars, faComment, faRightFromBracket, faRotate } from '@fortawesome/fr
 import { faGithub, faVk } from '@fortawesome/free-brands-svg-icons'
 import React, { FC, KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { API_URL, GITHUB_AUTH_URL, VK_AUTH_URL } from '../../config'
+import { GITHUB_AUTH_URL, VK_AUTH_URL } from '../../config'
 import Icon from '../Icon'
 import { NavLink } from 'react-router'
-import { clearCache } from '../../redux/cache'
-import { clearUnsavedTexts } from '../../redux/unsaved'
 
 interface Props {
     onSynchronize: () => void
+    onLogout: () => void
     isTemporaryUserLoggedIn?: boolean
 }
 
-const DropdownNav: FC<Props> = ({ onSynchronize, isTemporaryUserLoggedIn }) => {
+const DropdownNav: FC<Props> = ({ onSynchronize, onLogout, isTemporaryUserLoggedIn }) => {
     const { t } = useTranslation()
 
     const handleVkLogin = useCallback(() => window.location.href = VK_AUTH_URL, [])
     const handleGitHubLogin = useCallback(() => window.location.href = GITHUB_AUTH_URL, [])
-    const handleLogout = useCallback(() => {
-        clearCache()
-        clearUnsavedTexts()
-        window.location.href = `${API_URL}/logout`
-    }, [])
 
     const [open, setOpen] = useState(false)
     const containerRef = useRef<HTMLDivElement>(null)
@@ -106,7 +100,7 @@ const DropdownNav: FC<Props> = ({ onSynchronize, isTemporaryUserLoggedIn }) => {
                 </li>
                 <li><hr className="dropdown-divider"/></li>
                 <li>
-                    <button type="button" className="text-danger dropdown-item" role="menuitem" onClick={handleLogout}>
+                    <button type="button" className="text-danger dropdown-item" role="menuitem" onClick={onLogout}>
                         <Icon icon={faRightFromBracket}/> {isTemporaryUserLoggedIn ? t('deleteTasksAndLogout') : t('logout')}
                     </button>
                 </li>
