@@ -1,14 +1,115 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
-import { CreateTaskRequest, IRephrasedTask, ITask, IUser, TaskPositionChange, UpdateTaskRequest } from '../models/appModel'
-import { API_URL } from '../config'
-import { SCHEDULE_TAG } from './tags'
+import { createApi, fetchBaseQuery, FetchBaseQueryError, QueryReturnValue } from '@reduxjs/toolkit/query/react'
+import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit'
+import {
+    CreateTaskRequest,
+    IRephrasedTask,
+    ISearchUserTasksResponse,
+    ITask,
+    IUser,
+    RescheduleTaskRequest,
+    TASK_LIST_ID,
+    TaskList,
+    TaskListPageRequest,
+    TaskListType,
+    TaskPositionChange,
+    UpdateTaskRequest
+} from '../models/appModel'
+import { API_URL, DEFAULT_LIMIT } from '../config'
+import { appendPage, applyUpdate, moveTask, prependTask, removeTask, replaceTask } from './taskLists'
 
 export const MAX_FETCH_ATTEMPTS = 3
+
+export const TASKS_TAG = 'Tasks'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Dispatch = ThunkDispatch<any, any, UnknownAction>
+type Undo = () => void
+type ListUpdates = { [key in TaskListType]?: (list: TaskList) => void } & { schedule?: (tasks: ITask[]) => void }
+
+const TASK_LISTS = [TASK_LIST_ID.INBOX, TASK_LIST_ID.CLOSED] as const
+
+// Changes of the tasks that started or ended, and the ones still waiting for the back end
+let changes = 0
+let changesInProgress = 0
+
+/**
+ * Loads tasks that are fresh: if a task changed while they were loading, the response may not have the change yet,
+ * but it would replace the tasks that already show the change, so they are loaded again.
+ */
+const fetchFresh = async <T>(fetch: () => PromiseLike<QueryReturnValue<unknown, FetchBaseQueryError, unknown>> | QueryReturnValue<unknown, FetchBaseQueryError, unknown>): Promise<{ data: T } | { error: FetchBaseQueryError }> => {
+    for (let attempt = 1; ; attempt++) {
+        const before = changes
+        const settled = changesInProgress === 0
+        const result = await fetch()
+        if (result.error) return { error: result.error }
+        if (settled && changes === before || attempt === MAX_FETCH_ATTEMPTS) return { data: result.data as T }
+    }
+}
+
+const saveFailedListeners = new Set<() => void>()
+
+// Lets the UI tell the user that a change did not reach the back end and was undone
+export const onSaveFailed = (listener: () => void): Undo => {
+    saveFailedListeners.add(listener)
+    return () => saveFailedListeners.delete(listener)
+}
+
+/**
+ * Keeps track of a change of the tasks (see fetchFresh) and undoes what it changed in advance if it fails.
+ */
+const trackChange = async <T>(queryFulfilled: Promise<{ data: T }>, undo?: Undo): Promise<T | null> => {
+    changes++
+    changesInProgress++
+    try {
+        return (await queryFulfilled).data
+    } catch {
+        undo?.()
+        saveFailedListeners.forEach(it => it())
+        return null
+    } finally {
+        changes++
+        changesInProgress--
+    }
+}
+
+/**
+ * Changes the tasks in all the lists the user may see, so a change shows at once everywhere. Returns what undoes it.
+ */
+const updateEverywhere = (dispatch: Dispatch, updates: ListUpdates): Undo => {
+    const patches = [
+        ...TASK_LISTS.filter(type => updates[type]).map(type => dispatch(api.util.updateQueryData('fetchTaskList', type, updates[type]!))),
+        // eslint-disable-next-line no-undefined
+        ...updates.schedule ? [dispatch(api.util.updateQueryData('fetchSchedule', undefined, updates.schedule))] : []
+    ]
+    return () => patches.forEach(it => it.undo())
+}
+
+const replaceEverywhere = (dispatch: Dispatch, task: ITask) => updateEverywhere(dispatch, {
+    [TASK_LIST_ID.INBOX]: list => replaceTask(list.tasks, task),
+    [TASK_LIST_ID.CLOSED]: list => replaceTask(list.tasks, task),
+    schedule: tasks => replaceTask(tasks, task)
+})
+
+const findTask = (getState: () => unknown, id: number): ITask | undefined => {
+    const state = getState() as Parameters<ReturnType<typeof api.endpoints.fetchSchedule.select>>[0]
+    const lists: (ITask[] | undefined)[] = [
+        ...TASK_LISTS.map(type => api.endpoints.fetchTaskList.select(type)(state).data?.tasks),
+        // eslint-disable-next-line no-undefined
+        api.endpoints.fetchSchedule.select(undefined)(state).data
+    ]
+    return lists.flatMap(it => it ?? []).find(it => it.id === id)
+}
+
+const unschedule = (tasks: ITask[], id: number) => removeTask({ tasks, totalElements: 0 }, id)
+
+const schedule = (tasks: ITask[], task: ITask) => {
+    if (task.dueDate && !task.closed && !tasks.some(it => it.id === task.id)) tasks.unshift(task)
+}
 
 export const api = createApi({
     reducerPath: 'api',
     baseQuery: fetchBaseQuery({ baseUrl: API_URL, credentials: 'include' }),
-    tagTypes: [SCHEDULE_TAG],
+    tagTypes: [TASKS_TAG],
     endpoints: (builder) => ({
         rephraseTask: builder.mutation<IRephrasedTask, string>({
             query: (originalTask) => ({
@@ -20,57 +121,161 @@ export const api = createApi({
         fetchUser: builder.query<IUser, void>({
             query: () => '/user'
         }),
-        fetchSchedule: builder.query<ITask[], void>({
-            queryFn: async (_arg, { getState }, _extraOptions, baseQuery) => {
-                const version = () => (getState() as { tasks: { version: number } }).tasks.version
-                for (let attempt = 1; ; attempt++) {
-                    const before = version()
-                    const result = await baseQuery('/schedule')
-                    if (result.error) return { error: result.error }
-                    // A task changed while the schedule was loading, so the response may not have the change yet
-                    if (version() === before || attempt === MAX_FETCH_ATTEMPTS) return { data: result.data as ITask[] }
-                }
+        // The first page of a list, loadMoreTasks adds the next ones
+        fetchTaskList: builder.query<TaskList, TaskListType>({
+            queryFn: async (type, _api, _extraOptions, baseQuery) => {
+                const result = await fetchFresh<ISearchUserTasksResponse>(() => baseQuery(`/task-lists/${type}?offset=0&limit=${DEFAULT_LIMIT}`))
+                return 'error' in result ? result : { data: { tasks: result.data.content, totalElements: result.data.page.totalElements } }
             },
-            providesTags: [SCHEDULE_TAG]
+            keepUnusedDataFor: Infinity,
+            providesTags: [TASKS_TAG]
         }),
-        updateTasksOrderAsync: builder.mutation<ITask, TaskPositionChange>({
-            query: (taskPositionIndex) => ({
-                url: '/orders',
-                method: 'POST',
-                body: taskPositionIndex
-            })
+        loadMoreTasks: builder.mutation<ISearchUserTasksResponse, TaskListPageRequest>({
+            // The page is added before the mutation ends, otherwise the UI would see it ended with the list still short and load the same page again
+            queryFn: async ({ type, offset }, { dispatch }, _extraOptions, baseQuery) => {
+                const result = await fetchFresh<ISearchUserTasksResponse>(() => baseQuery(`/task-lists/${type}?offset=${offset}&limit=${DEFAULT_LIMIT}`))
+                if ('data' in result) updateEverywhere(dispatch, { [type]: (list: TaskList) => appendPage(list, result.data) })
+                return result
+            }
+        }),
+        // The scheduled open tasks in the user's order, the UI splits them into days
+        fetchSchedule: builder.query<ITask[], void>({
+            queryFn: (_arg, _api, _extraOptions, baseQuery) => fetchFresh<ITask[]>(() => baseQuery('/schedule')),
+            keepUnusedDataFor: Infinity,
+            providesTags: [TASKS_TAG]
         }),
         createTask: builder.mutation<ITask, CreateTaskRequest>({
             query: (task) => ({
                 url: '/tasks',
                 method: 'POST',
                 body: task
-            })
+            }),
+            // Not in advance, the task gets its ID from the back end
+            onQueryStarted: async (_request, { dispatch, queryFulfilled }) => {
+                const task = await trackChange(queryFulfilled)
+                if (task) updateEverywhere(dispatch, {
+                    [TASK_LIST_ID.INBOX]: list => prependTask(list, task),
+                    schedule: tasks => schedule(tasks, task)
+                })
+            }
         }),
         closeTask: builder.mutation<ITask, number>({
             query: (id) => ({
                 url: `/tasks/${id}/closing`,
                 method: 'PUT'
-            })
+            }),
+            onQueryStarted: async (id, { dispatch, getState, queryFulfilled }) => {
+                const task = findTask(getState, id)
+                const undo = updateEverywhere(dispatch, {
+                    [TASK_LIST_ID.INBOX]: list => removeTask(list, id, true),
+                    [TASK_LIST_ID.CLOSED]: list => {
+                        if (task) prependTask(list, { ...task, closed: true })
+                    },
+                    schedule: tasks => unschedule(tasks, id)
+                })
+                const closed = await trackChange(queryFulfilled, undo)
+                if (!closed) return
+                updateEverywhere(dispatch, { [TASK_LIST_ID.CLOSED]: list => prependTask(list, closed) })
+                replaceEverywhere(dispatch, closed)
+            }
         }),
         reopenTask: builder.mutation<ITask, number>({
             query: (id) => ({
                 url: `/tasks/${id}/reopen`,
                 method: 'PUT'
-            })
+            }),
+            onQueryStarted: async (id, { dispatch, getState, queryFulfilled }) => {
+                const task = findTask(getState, id)
+                const reopen = (task: ITask) => updateEverywhere(dispatch, {
+                    [TASK_LIST_ID.CLOSED]: list => removeTask(list, id, true),
+                    [TASK_LIST_ID.INBOX]: list => prependTask(list, task),
+                    schedule: tasks => schedule(tasks, task)
+                })
+                const undo = task ? reopen({ ...task, closed: false }) : () => null
+                const reopened = await trackChange(queryFulfilled, undo)
+                if (!reopened) return
+                // Only now the task may be known, e.g. when it is reopened right after it was closed
+                if (!task) reopen(reopened)
+                replaceEverywhere(dispatch, reopened)
+            }
         }),
         deleteTask: builder.mutation<ITask, number>({
             query: (id) => ({
                 url: `/tasks/${id}`,
                 method: 'DELETE'
-            })
+            }),
+            onQueryStarted: async (id, { dispatch, getState, queryFulfilled }) => {
+                const task = findTask(getState, id)
+                const undo = updateEverywhere(dispatch, {
+                    [TASK_LIST_ID.INBOX]: list => removeTask(list, id, task && !task.closed),
+                    [TASK_LIST_ID.CLOSED]: list => removeTask(list, id, task?.closed),
+                    schedule: tasks => unschedule(tasks, id)
+                })
+                await trackChange(queryFulfilled, undo)
+            }
         }),
         updateTask: builder.mutation<ITask, { id: number, request: UpdateTaskRequest }>({
             query: ({ id, request }) => ({
                 url: `/tasks/${id}`,
                 method: 'PUT',
                 body: request
-            })
+            }),
+            onQueryStarted: async ({ id, request }, { dispatch, getState, queryFulfilled }) => {
+                const task = findTask(getState, id)
+                const update = (tasks: ITask[]) => {
+                    const index = tasks.findIndex(it => it.id === id)
+                    if (index >= 0) tasks[index] = applyUpdate(tasks[index], request)
+                }
+                const undo = updateEverywhere(dispatch, {
+                    [TASK_LIST_ID.INBOX]: list => update(list.tasks),
+                    [TASK_LIST_ID.CLOSED]: list => update(list.tasks),
+                    // Like on the back end: a task that gets a due date comes first in the schedule, and a task that
+                    // gets another one keeps its place
+                    schedule: tasks => {
+                        update(tasks)
+                        if (request.deleteDueDate) unschedule(tasks, id)
+                        else if (task) schedule(tasks, applyUpdate(task, request))
+                    }
+                })
+                const updated = await trackChange(queryFulfilled, undo)
+                if (updated) replaceEverywhere(dispatch, updated)
+            }
+        }),
+        // Moves a task within the inbox or the closed tasks
+        moveTask: builder.mutation<ITask, TaskPositionChange>({
+            query: (change) => ({
+                url: '/orders',
+                method: 'POST',
+                body: change
+            }),
+            onQueryStarted: async ({ sourceListId, taskId, destinationIndex }, { dispatch, queryFulfilled }) => {
+                const undo = updateEverywhere(dispatch, {
+                    [sourceListId]: (list: TaskList) => moveTask(list.tasks, taskId, destinationIndex)
+                })
+                await trackChange(queryFulfilled, undo)
+            }
+        }),
+        // Moves a task within the schedule: sets the new order of all the scheduled tasks and, if given, the due date
+        rescheduleTask: builder.mutation<ITask, RescheduleTaskRequest & { id: number }>({
+            query: ({ id, ...request }) => ({
+                url: `/tasks/${id}/reschedule`,
+                method: 'POST',
+                body: request
+            }),
+            onQueryStarted: async ({ id, taskIds, dueDate }, { dispatch, queryFulfilled }) => {
+                const reschedule = (task: ITask) => task.id === id && dueDate ? { ...task, dueDate } : task
+                const undo = updateEverywhere(dispatch, {
+                    [TASK_LIST_ID.INBOX]: list => {
+                        list.tasks = list.tasks.map(reschedule)
+                    },
+                    schedule: tasks => {
+                        const byId = new Map(tasks.map(it => [it.id, reschedule(it)]))
+                        tasks.splice(0, tasks.length, ...taskIds.flatMap(it => byId.get(it) ?? []))
+                    }
+                })
+                const rescheduled = await trackChange(queryFulfilled, undo)
+                if (rescheduled) replaceEverywhere(dispatch, rescheduled)
+            }
         })
     })
 })
@@ -78,11 +283,14 @@ export const api = createApi({
 export const {
     useRephraseTaskMutation,
     useFetchUserQuery,
-    useUpdateTasksOrderAsyncMutation,
+    useFetchTaskListQuery,
+    useLoadMoreTasksMutation,
+    useFetchScheduleQuery,
     useCreateTaskMutation,
     useCloseTaskMutation,
     useReopenTaskMutation,
     useUpdateTaskMutation,
     useDeleteTaskMutation,
-    useFetchScheduleQuery
+    useMoveTaskMutation,
+    useRescheduleTaskMutation
 } = api

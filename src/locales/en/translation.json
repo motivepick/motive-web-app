@@ -37,6 +37,7 @@
   "dueDatePicker.pickDate": "Pick a date",
   "dueDatePicker.noDate": "No date",
   "taskCompleted": "Task completed",
+  "saveFailed": "Could not save the change",
   "undo": "Undo",
   "addTask": "Add task",
   "notFound.title": "Page not found",

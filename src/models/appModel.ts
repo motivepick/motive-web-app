@@ -13,7 +13,7 @@ export type ISearchUserTasksResponse = {
 }
 
 export type RescheduleTaskRequest = {
-    dueDate: DateTime | null
+    dueDate: string | null
     taskIds: number[]
 }
 
@@ -25,19 +25,18 @@ export type ITask = {
     closed: boolean
 }
 
+// Dates are ISO strings, so the requests can be kept in the Redux state
 export type CreateTaskRequest = {
     name?: string
     description?: string | null
-    dueDate?: DateTime | null
+    dueDate?: string | null
 }
 
 export type UpdateTaskRequest = {
-    id?: number
     name?: string
     description?: string | null
-    dueDate?: DateTime | null
+    dueDate?: string | null
     deleteDueDate?: boolean
-    closed?: boolean
 }
 
 export type DueDateExtractionResult = {
@@ -54,29 +53,21 @@ export type TaskPositionChange = {
 
 export enum TASK_LIST_ID {
     INBOX = 'INBOX',
-    CLOSED = 'CLOSED',
-    SCHEDULE_0 = 'SCHEDULE_0',
-    SCHEDULE_1 = 'SCHEDULE_1',
-    SCHEDULE_2 = 'SCHEDULE_2',
-    SCHEDULE_3 = 'SCHEDULE_3',
-    SCHEDULE_4 = 'SCHEDULE_4',
-    SCHEDULE_5 = 'SCHEDULE_5',
-    SCHEDULE_6 = 'SCHEDULE_6',
-    SCHEDULE_OVERDUE = 'SCHEDULE_OVERDUE',
-    SCHEDULE_FUTURE = 'SCHEDULE_FUTURE'
+    CLOSED = 'CLOSED'
 }
 
-export const SCHEDULE_WEEK_TASK_LIST_IDS = [
-    TASK_LIST_ID.SCHEDULE_0,
-    TASK_LIST_ID.SCHEDULE_1,
-    TASK_LIST_ID.SCHEDULE_2,
-    TASK_LIST_ID.SCHEDULE_3,
-    TASK_LIST_ID.SCHEDULE_4,
-    TASK_LIST_ID.SCHEDULE_5,
-    TASK_LIST_ID.SCHEDULE_6
-]
+export type TaskListType = TASK_LIST_ID.INBOX | TASK_LIST_ID.CLOSED
 
-export const SCHEDULE_TASK_LIST_IDS = [TASK_LIST_ID.SCHEDULE_OVERDUE, ...SCHEDULE_WEEK_TASK_LIST_IDS, TASK_LIST_ID.SCHEDULE_FUTURE]
+// The loaded part of a task list, its first tasks
+export type TaskList = {
+    tasks: ITask[]
+    totalElements: number
+}
+
+export type TaskListPageRequest = {
+    type: TaskListType
+    offset: number
+}
 
 export type IRephrasedTask = {
     original: string
@@ -88,31 +79,4 @@ export type IUser = {
     accountId: string
     name: string
     temporary: boolean
-}
-
-export type ScheduleTaskListMeta = {
-    fromIncl: DateTime,
-    untilExcl: DateTime
-}
-
-export type TaskListState = {
-    // STALE means the tasks are shown from the local cache and are being refreshed
-    status: 'IDLE' | 'STALE' | 'PENDING' | 'SUCCEEDED' | 'FAILED'
-    totalElements: number
-    allIds: number[],
-    meta: ScheduleTaskListMeta
-}
-
-export type TaskListsState = {
-    taskListId: string
-    taskLists: { [key: string]: TaskListState }
-    byId: { [key: number]: ITask }
-    // Grows on every change of the tasks, so a list that was loading meanwhile knows its response may be outdated
-    version: number
-}
-
-export type FetchTaskListQueryParams = {
-    type: string,
-    offset: number,
-    limit: number
 }

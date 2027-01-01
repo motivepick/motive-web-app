@@ -1,0 +1,200 @@
+import { configureStore, Middleware } from '@reduxjs/toolkit'
+import { DateTime } from 'luxon'
+import { ITask, TASK_LIST_ID } from '../../models/appModel'
+import { api, onSaveFailed } from '../api'
+import { createStore } from '../store'
+
+const task = (id: number, dueDate: string | null = null, closed = false): ITask => ({ id, name: `Task ${id}`, description: null, dueDate, closed })
+
+const page = (...tasks: ITask[]) => ({ content: tasks, page: { totalElements: tasks.length } })
+
+type Handler = (request: Request) => unknown | Promise<unknown>
+
+// Answers the requests by "METHOD /path", a handler that throws answers with a server error
+const serve = (handlers: Record<string, Handler>) => {
+    const fetch = vi.fn(async (request: Request) => {
+        const { pathname } = new URL(request.url)
+        const handler = handlers[`${request.method} ${pathname}`]
+        if (!handler) throw new Error(`Unexpected ${request.method} ${pathname}`)
+        try {
+            return Response.json(await handler(request))
+        } catch {
+            return new Response(null, { status: 500 })
+        }
+    })
+    vi.stubGlobal('fetch', fetch)
+    return fetch
+}
+
+const deferred = <T>() => {
+    let resolve: (value: T) => void = () => null
+    const promise = new Promise<T>(it => resolve = it)
+    return { promise, resolve }
+}
+
+const load = async (store: ReturnType<typeof createStore>) => {
+    await store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.INBOX))
+    await store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.CLOSED))
+    // eslint-disable-next-line no-undefined
+    await store.dispatch(api.endpoints.fetchSchedule.initiate(undefined))
+}
+
+const lists = (store: { getState: ReturnType<typeof createStore>['getState'] }) => {
+    const state = store.getState()
+    const ids = (tasks?: ITask[]) => tasks?.map(it => it.id)
+    const inbox = api.endpoints.fetchTaskList.select(TASK_LIST_ID.INBOX)(state).data
+    const closed = api.endpoints.fetchTaskList.select(TASK_LIST_ID.CLOSED)(state).data
+    return {
+        inbox: ids(inbox?.tasks),
+        inboxTotal: inbox?.totalElements,
+        closed: ids(closed?.tasks),
+        closedTotal: closed?.totalElements,
+        // eslint-disable-next-line no-undefined
+        schedule: ids(api.endpoints.fetchSchedule.select(undefined)(state).data)
+    }
+}
+
+const TODAY = DateTime.fromISO('2027-01-01').toUTC().toISO()!
+
+afterEach(() => vi.unstubAllGlobals())
+
+test('a closed task leaves the inbox and the schedule at once, and comes back if the back end fails', async () => {
+    const response = deferred<void>()
+    serve({
+        'GET /task-lists/INBOX': () => page(task(1, TODAY), task(2)),
+        'GET /task-lists/CLOSED': () => page(),
+        'GET /schedule': () => [task(1, TODAY)],
+        'PUT /tasks/1/closing': async () => {
+            await response.promise
+            throw new Error('Failed')
+        }
+    })
+    const store = createStore()
+    await load(store)
+    const saveFailed = vi.fn()
+    const stopListening = onSaveFailed(saveFailed)
+
+    const closing = store.dispatch(api.endpoints.closeTask.initiate(1))
+    expect(lists(store)).toEqual({ inbox: [2], inboxTotal: 1, closed: [1], closedTotal: 1, schedule: [] })
+
+    response.resolve()
+    await closing
+    expect(lists(store)).toEqual({ inbox: [1, 2], inboxTotal: 2, closed: [], closedTotal: 0, schedule: [1] })
+    expect(saveFailed).toHaveBeenCalledOnce()
+    stopListening()
+})
+
+test('a task reopened right after it was closed comes back to the inbox and the schedule', async () => {
+    serve({
+        'GET /task-lists/INBOX': () => page(task(1, TODAY), task(2)),
+        'GET /task-lists/CLOSED': () => page(),
+        'GET /schedule': () => [task(1, TODAY)],
+        'PUT /tasks/1/closing': () => task(1, TODAY, true),
+        'PUT /tasks/1/reopen': () => task(1, TODAY)
+    })
+    const store = createStore()
+    await load(store)
+
+    await store.dispatch(api.endpoints.closeTask.initiate(1))
+    await store.dispatch(api.endpoints.reopenTask.initiate(1))
+
+    expect(lists(store)).toEqual({ inbox: [1, 2], inboxTotal: 2, closed: [], closedTotal: 0, schedule: [1] })
+})
+
+test('a task joins the schedule when it gets a due date and leaves it when the due date is removed', async () => {
+    serve({
+        'GET /task-lists/INBOX': () => page(task(1, TODAY), task(2)),
+        'GET /task-lists/CLOSED': () => page(),
+        'GET /schedule': () => [task(1, TODAY)],
+        'PUT /tasks/2': async request => ({ ...task(2), ...await request.json() })
+    })
+    const store = createStore()
+    await load(store)
+
+    const updating = store.dispatch(api.endpoints.updateTask.initiate({ id: 2, request: { dueDate: TODAY } }))
+    expect(lists(store).schedule).toEqual([2, 1])
+    await updating
+
+    await store.dispatch(api.endpoints.updateTask.initiate({ id: 2, request: { deleteDueDate: true } }))
+    expect(lists(store).schedule).toEqual([1])
+})
+
+test('a rescheduled task moves at once and gets the due date of its new day', async () => {
+    const tomorrow = DateTime.fromISO('2027-01-02').toUTC().toISO()!
+    serve({
+        'GET /task-lists/INBOX': () => page(task(1, TODAY), task(2, TODAY)),
+        'GET /task-lists/CLOSED': () => page(),
+        'GET /schedule': () => [task(1, TODAY), task(2, TODAY)],
+        'POST /tasks/1/reschedule': () => task(1, tomorrow)
+    })
+    const store = createStore()
+    await load(store)
+
+    const rescheduling = store.dispatch(api.endpoints.rescheduleTask.initiate({ id: 1, taskIds: [2, 1], dueDate: tomorrow }))
+    const state = store.getState()
+    // eslint-disable-next-line no-undefined
+    expect(api.endpoints.fetchSchedule.select(undefined)(state).data).toEqual([task(2, TODAY), task(1, tomorrow)])
+    expect(api.endpoints.fetchTaskList.select(TASK_LIST_ID.INBOX)(state).data?.tasks[0].dueDate).toEqual(tomorrow)
+    await rescheduling
+})
+
+test('the list is loaded again if a task changes while it loads, so the change does not disappear', async () => {
+    const firstResponse = deferred<void>()
+    let requests = 0
+    serve({
+        'GET /task-lists/INBOX': async () => {
+            requests++
+            if (requests === 1) {
+                await firstResponse.promise
+                return page(task(1), task(2))
+            }
+            return page(task(2))
+        },
+        'DELETE /tasks/1': () => task(1)
+    })
+    const store = createStore()
+
+    const loading = store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.INBOX))
+    await store.dispatch(api.endpoints.deleteTask.initiate(1))
+    firstResponse.resolve()
+    await loading
+
+    expect(requests).toBe(2)
+    expect(lists(store).inbox).toEqual([2])
+})
+
+test('the next page is added to the list without the tasks the list already has', async () => {
+    serve({
+        'GET /task-lists/INBOX': request => new URL(request.url).searchParams.get('offset') === '0'
+            ? { content: [task(1), task(2)], page: { totalElements: 4 } }
+            : { content: [task(2), task(3)], page: { totalElements: 5 } }
+    })
+    const store = createStore()
+    await store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.INBOX))
+
+    await store.dispatch(api.endpoints.loadMoreTasks.initiate({ type: TASK_LIST_ID.INBOX, offset: 2 }))
+
+    expect(lists(store)).toMatchObject({ inbox: [1, 2, 3], inboxTotal: 5 })
+})
+
+test('the next page is in the list by the time the loading ends, so the same page is not loaded again', async () => {
+    serve({
+        'GET /task-lists/INBOX': request => new URL(request.url).searchParams.get('offset') === '0'
+            ? { content: [task(1)], page: { totalElements: 2 } }
+            : { content: [task(2)], page: { totalElements: 2 } }
+    })
+    const inboxWhenLoaded: (number[] | undefined)[] = []
+    const recordInbox: Middleware = middleware => next => action => {
+        if (api.endpoints.loadMoreTasks.matchFulfilled(action)) inboxWhenLoaded.push(lists(middleware).inbox)
+        return next(action)
+    }
+    const store = configureStore({
+        reducer: { [api.reducerPath]: api.reducer },
+        middleware: getDefaultMiddleware => getDefaultMiddleware().concat(api.middleware, recordInbox)
+    })
+    await store.dispatch(api.endpoints.fetchTaskList.initiate(TASK_LIST_ID.INBOX))
+
+    await store.dispatch(api.endpoints.loadMoreTasks.initiate({ type: TASK_LIST_ID.INBOX, offset: 1 }))
+
+    expect(inboxWhenLoaded).toEqual([[1, 2]])
+})

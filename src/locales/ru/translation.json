@@ -38,6 +38,7 @@
   "dueDatePicker.pickDate": "Выбрать дату",
   "dueDatePicker.noDate": "Без даты",
   "taskCompleted": "Задача выполнена",
+  "saveFailed": "Не удалось сохранить изменение",
   "undo": "Отменить",
   "addTask": "Добавить",
   "notFound.title": "Страница не найдена",

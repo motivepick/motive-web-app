@@ -1,4 +1,4 @@
-import { ITask, IUser, SCHEDULE_TASK_LIST_IDS, TASK_LIST_ID } from '../models/appModel'
+import { ITask, IUser, TASK_LIST_ID, TaskList } from '../models/appModel'
 import { DEFAULT_LIMIT } from '../config'
 import { api } from './api'
 import type { AppStore, RootState } from './store'
@@ -9,10 +9,7 @@ import type { AppStore, RootState } from './store'
  */
 export interface Cache {
     user: IUser
-    inbox?: {
-        totalElements: number
-        tasks: ITask[]
-    }
+    inbox?: TaskList
     schedule?: ITask[]
 }
 
@@ -43,18 +40,25 @@ export const clearCache = () => {
 const toCache = (state: RootState): Cache | null => {
     const user = api.endpoints.fetchUser.select()(state).data
     if (!user) return null
-    const { taskLists, byId } = state.tasks
-    const tasks = (ids: number[]) => ids.map(id => byId[id]).filter(Boolean)
-    const inbox = taskLists[TASK_LIST_ID.INBOX]
-    const scheduleLoaded = taskLists[TASK_LIST_ID.SCHEDULE_0].status === 'SUCCEEDED'
+    const inbox = api.endpoints.fetchTaskList.select(TASK_LIST_ID.INBOX)(state).data
+    // eslint-disable-next-line no-undefined
+    const schedule = api.endpoints.fetchSchedule.select(undefined)(state).data
     return {
         user,
-        inbox: ['SUCCEEDED', 'STALE'].includes(inbox.status)
-            ? { totalElements: inbox.totalElements, tasks: tasks(inbox.allIds.slice(0, DEFAULT_LIMIT)) }
-            : readCache()?.inbox,
-        schedule: scheduleLoaded ? tasks(SCHEDULE_TASK_LIST_IDS.flatMap(id => taskLists[id].allIds)) : readCache()?.schedule
+        inbox: inbox ? { totalElements: inbox.totalElements, tasks: inbox.tasks.slice(0, DEFAULT_LIMIT) } : readCache()?.inbox,
+        schedule: schedule ?? readCache()?.schedule
     }
 }
+
+/**
+ * Shows the tasks from the last visit at once. They are marked as loaded, so they must be refreshed right after.
+ * The entries are added synchronously, otherwise they would be loading for a moment and a refresh would be skipped.
+ */
+export const showCachedTasks = (store: AppStore, cache: Cache | null) => store.dispatch(api.util.upsertQueryEntries([
+    ...cache?.inbox ? [{ endpointName: 'fetchTaskList' as const, arg: TASK_LIST_ID.INBOX as const, value: cache.inbox }] : [],
+    // eslint-disable-next-line no-undefined
+    ...cache?.schedule ? [{ endpointName: 'fetchSchedule' as const, arg: undefined, value: cache.schedule }] : []
+]))
 
 export const persistCache = (store: AppStore) => {
     let timeout: ReturnType<typeof setTimeout> | null = null

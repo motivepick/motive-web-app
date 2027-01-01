@@ -1,21 +1,19 @@
 import React, { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink } from 'react-router'
+import { NavLink, useMatch } from 'react-router'
 
-interface ExpandedNavProps {
-  onAllTasksClick?: () => void
-}
-
-const ExpandedNav: React.FC<ExpandedNavProps> = ({ onAllTasksClick }) => {
-  const { t } = useTranslation()
-  return <Fragment>
-      <li>
-          <NavLink to="/" className="nav-link" onClick={onAllTasksClick}>{t('allTasks')}</NavLink>
-      </li>
-      <li>
-          <NavLink to="/schedule" className="nav-link">{t('schedule')}</NavLink>
-      </li>
-  </Fragment>
+const ExpandedNav: React.FC = () => {
+    const { t } = useTranslation()
+    // The closed tasks are a part of all tasks
+    const closed = useMatch('/closed')
+    return <Fragment>
+        <li>
+            <NavLink to="/" className={({ isActive }) => `nav-link ${isActive || closed ? 'active' : ''}`}>{t('allTasks')}</NavLink>
+        </li>
+        <li>
+            <NavLink to="/schedule" className="nav-link">{t('schedule')}</NavLink>
+        </li>
+    </Fragment>
 }
 
 export default ExpandedNav

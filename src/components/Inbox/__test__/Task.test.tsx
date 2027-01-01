@@ -109,7 +109,7 @@ describe('Task', () => {
         fireEvent.keyDown(input, { key: 'Enter' })
         fireEvent.blur(input)
         expect(saveTask).toHaveBeenCalledTimes(1)
-        expect(saveTask).toHaveBeenCalledWith(382, { name: 'Athens', dueDate: null })
+        expect(saveTask).toHaveBeenCalledWith(382, { name: 'Athens' })
     })
 
     it('reverts the changed name when Escape is pressed', () => {
@@ -132,7 +132,7 @@ describe('Task', () => {
         fireEvent.change(screen.getByTestId('input-date'), { target: { value: '2027-02-15' } })
         expect(saveTask).toHaveBeenCalledTimes(1)
         expect(saveTask.mock.calls[0][1]).toMatchObject({ deleteDueDate: false })
-        expect(saveTask.mock.calls[0][1].dueDate.toLocal().toISODate()).toEqual('2027-02-15')
+        expect(DateTime.fromISO(saveTask.mock.calls[0][1].dueDate).toISODate()).toEqual('2027-02-15')
     })
 
     it('shows the up-to-date due date in the form when the task due date changes', () => {

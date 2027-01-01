@@ -1,5 +1,6 @@
 import React, { createContext, FC, PropsWithChildren, useCallback, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { onSaveFailed } from '../../redux/api'
 
 import './UndoToast.css'
 
@@ -10,7 +11,7 @@ type ShowUndoToast = (message: string, onUndo: () => void) => void
 interface Toast {
     id: number
     message: string
-    onUndo: () => void
+    onUndo?: () => void
 }
 
 const UndoToastContext = createContext<ShowUndoToast>(() => {
@@ -31,8 +32,11 @@ export const UndoToastProvider: FC<PropsWithChildren> = ({ children }) => {
 
     const show = useCallback<ShowUndoToast>((message, onUndo) => setToast({ id: Date.now(), message, onUndo }), [])
 
+    // A change that failed is already undone, so there is nothing to offer
+    useEffect(() => onSaveFailed(() => setToast({ id: Date.now(), message: t('saveFailed') })), [t])
+
     const undo = () => {
-        toast?.onUndo()
+        toast?.onUndo?.()
         setToast(null)
     }
 
@@ -43,7 +47,7 @@ export const UndoToastProvider: FC<PropsWithChildren> = ({ children }) => {
                 {toast &&
                     <div key={toast.id} className="undo-toast" role="status">
                         <div className="undo-toast-message">{toast.message}</div>
-                        <button type="button" className="btn btn-link undo-toast-button" onClick={undo}>{t('undo')}</button>
+                        {toast.onUndo && <button type="button" className="btn btn-link undo-toast-button" onClick={undo}>{t('undo')}</button>}
                     </div>}
             </div>
         </UndoToastContext.Provider>

@@ -5,14 +5,13 @@ import './Navigation.css'
 
 interface NavigationProps {
     isTemporaryUserLoggedIn?: boolean
-    onAllTasksClick?: () => void
     onSynchronize: () => void
 }
 
-const Navigation: React.FC<NavigationProps> = ({ isTemporaryUserLoggedIn, onAllTasksClick, onSynchronize }) =>
+const Navigation: React.FC<NavigationProps> = ({ isTemporaryUserLoggedIn, onSynchronize }) =>
     <nav className="app-nav">
         <ul className="app-nav-links">
-            <ExpandedNav onAllTasksClick={onAllTasksClick}/>
+            <ExpandedNav/>
         </ul>
         <DropdownNav onSynchronize={onSynchronize} isTemporaryUserLoggedIn={isTemporaryUserLoggedIn}/>
     </nav>

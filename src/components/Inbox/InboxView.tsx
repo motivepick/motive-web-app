@@ -1,14 +1,14 @@
 import React, { FC, useCallback, useEffect, useRef, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import { fetchTaskLists, setTaskListId, toggleTaskListId } from '../../redux/reducers/tasksSlice'
-import { AppDispatch } from '../../redux/store'
+import { useMatch, useNavigate } from 'react-router'
 import {
     useCloseTaskMutation,
     useCreateTaskMutation,
     useDeleteTaskMutation,
+    useFetchTaskListQuery,
+    useLoadMoreTasksMutation,
+    useMoveTaskMutation,
     useReopenTaskMutation,
-    useUpdateTaskMutation,
-    useUpdateTasksOrderAsyncMutation
+    useUpdateTaskMutation
 } from '../../redux/api'
 import DroppableTaskListWithHeader from '../Schedule/DroppableTaskListWithHeader'
 import AddNewTask from './AddNewTask'
@@ -17,9 +17,7 @@ import TaskListSkeleton from '../common/TaskListSkeleton'
 import TasksSubtitle from '../common/TasksSubtitle'
 import { DragDropContext, OnDragEndResponder } from '@hello-pangea/dnd'
 import { userReallyChangedOrder } from '../../utils/dragAndDropUtils'
-import { TASK_LIST_ID, UpdateTaskRequest } from '../../models/appModel'
-import { selectTaskListId, selectTaskListLength, selectTaskListStatus, selectTaskListTasks, selectTaskListTotalElements } from '../../redux/selectors/selectors'
-import { DEFAULT_LIMIT } from '../../config'
+import { ITask, TASK_LIST_ID, UpdateTaskRequest } from '../../models/appModel'
 import NoTasksImage from '../common/NoTasksImage'
 import { useTranslation } from 'react-i18next'
 import { useUndoToast } from '../common/UndoToast'
@@ -27,26 +25,36 @@ import { DateTime } from 'luxon'
 import { DayStrip, OverDayProvider, useDayStripHover } from './DayStrip'
 import { useLoadMore } from '../common/useLoadMore'
 
+const NO_TASKS: ITask[] = []
+
 const InboxView: FC = () => {
     const { t } = useTranslation()
     const showUndoToast = useUndoToast()
-    const taskListId = useSelector(selectTaskListId)
-    const taskListStatus = useSelector(selectTaskListStatus)
+    const navigate = useNavigate()
+    const taskListId = useMatch('/closed') ? TASK_LIST_ID.CLOSED : TASK_LIST_ID.INBOX
+    // Not data, which for a moment would be the previous list, e.g. the open tasks shown as closed
+    const { currentData: taskList, isError } = useFetchTaskListQuery(taskListId)
+    const taskListTasks = taskList?.tasks ?? NO_TASKS
+    const taskListTotalElements = taskList?.totalElements ?? 0
 
     const [createTaskMutation] = useCreateTaskMutation()
     const [closeTaskMutation] = useCloseTaskMutation()
     const [reopenTaskMutation] = useReopenTaskMutation()
     const [updateTaskMutation] = useUpdateTaskMutation()
-    const [updateTasksOrderAsyncMutation] = useUpdateTasksOrderAsyncMutation()
+    const [moveTaskMutation] = useMoveTaskMutation()
     const [deleteTaskMutation] = useDeleteTaskMutation()
-
-    const dispatch = useDispatch<AppDispatch>()
+    const [loadMoreTasks, { isLoading: loadingMore, isError: loadMoreFailed, reset: resetLoadMore }] = useLoadMoreTasksMutation()
+    // Only on another list: reset is a new function after every load, and resetting a loading page would load it again
+    const resetLoadMoreRef = useRef(resetLoadMore)
+    resetLoadMoreRef.current = resetLoadMore
+    useEffect(() => resetLoadMoreRef.current(), [taskListId])
 
     const onAddNewTask = useCallback(async (e: React.KeyboardEvent<HTMLInputElement>) => {
-        const task = extractDueDate((e.target as HTMLInputElement).value.trim())
-        dispatch(setTaskListId(TASK_LIST_ID.INBOX))
-        createTaskMutation(task)
-    }, [dispatch, setTaskListId, createTaskMutation])
+        const { name, dueDate } = extractDueDate((e.target as HTMLInputElement).value.trim())
+        // The new task is open, so it shows among the open tasks
+        navigate('/')
+        createTaskMutation({ name, dueDate: dueDate?.toISO() ?? null })
+    }, [navigate, createTaskMutation])
 
     const closeOrReopenTask = useCallback(async (id: number) => {
         if (taskListId === TASK_LIST_ID.INBOX) {
@@ -65,7 +73,6 @@ const InboxView: FC = () => {
         updateTaskMutation({ id, request })
     }, [updateTaskMutation])
 
-    const taskListTasks = useSelector(selectTaskListTasks)
     const [dragging, setDragging] = useState(false)
     const dayStripHover = useDayStripHover(dragging)
     const hoveredDay = useRef<string | null>(null)
@@ -76,10 +83,10 @@ const InboxView: FC = () => {
         const previousDueDate = task?.dueDate ?? null
         const dueDate = DateTime.fromISO(day).endOf('day')
         if (previousDueDate && DateTime.fromISO(previousDueDate).hasSame(dueDate, 'day')) return
-        updateTaskMutation({ id, request: { dueDate: dueDate.toUTC() } })
+        updateTaskMutation({ id, request: { dueDate: dueDate.toUTC().toISO() } })
         showUndoToast(t('scheduledFor', { date: t('dueDate', { date: day }) }), () => updateTaskMutation({
             id,
-            request: previousDueDate ? { dueDate: DateTime.fromISO(previousDueDate) } : { deleteDueDate: true }
+            request: previousDueDate ? { dueDate: previousDueDate } : { deleteDueDate: true }
         }))
     }, [taskListTasks, updateTaskMutation, showUndoToast, t])
 
@@ -89,32 +96,27 @@ const InboxView: FC = () => {
         if (hoveredDay.current) {
             scheduleTask(parseInt(draggableId), hoveredDay.current)
         } else if (userReallyChangedOrder(source, destination)) {
-            updateTasksOrderAsyncMutation({
+            moveTaskMutation({
                 sourceListId: source.droppableId,
                 taskId: parseInt(draggableId),
                 destinationListId: source.droppableId,
                 destinationIndex: destination!.index
             })
         }
-    }, [updateTasksOrderAsyncMutation, scheduleTask])
+    }, [moveTaskMutation, scheduleTask])
 
-    const onToggleOpenClosedTasks = useCallback(() => dispatch(toggleTaskListId()), [dispatch, toggleTaskListId])
-
-    useEffect(() => {
-        if (taskListStatus === 'IDLE' || taskListStatus === 'STALE') dispatch(fetchTaskLists({ type: taskListId, offset: 0, limit: DEFAULT_LIMIT }))
-    }, [taskListStatus, taskListId])
-
-    const taskListTotalElements = useSelector(selectTaskListTotalElements)
-    const taskListLength = useSelector(selectTaskListLength)
-
-    const initialized = ['SUCCEEDED', 'FAILED', 'STALE'].includes(taskListStatus) || taskListLength > 0
-    const hasMore = taskListTasks.length < taskListTotalElements
-    const loadingMore = taskListStatus === 'PENDING'
-    const loadMore = useCallback(
-        () => dispatch(fetchTaskLists({ type: taskListId, offset: taskListLength, limit: DEFAULT_LIMIT })),
-        [dispatch, taskListId, taskListLength]
+    const onToggleOpenClosedTasks = useCallback(
+        () => navigate(taskListId === TASK_LIST_ID.CLOSED ? '/' : '/closed'),
+        [navigate, taskListId]
     )
-    const listEnd = useLoadMore({ hasMore, loading: loadingMore, failed: taskListStatus === 'FAILED', loadMore })
+
+    const initialized = !!taskList || isError
+    const hasMore = taskListTasks.length < taskListTotalElements
+    const loadMore = useCallback(
+        () => loadMoreTasks({ type: taskListId, offset: taskListTasks.length }),
+        [loadMoreTasks, taskListId, taskListTasks.length]
+    )
+    const listEnd = useLoadMore({ hasMore, loading: loadingMore, failed: loadMoreFailed, loadMore })
     return (
         <>
             <AddNewTask onAddNewTask={onAddNewTask}/>
@@ -129,7 +131,7 @@ const InboxView: FC = () => {
                 onDragEnd={updateTaskPositionIndex}
                 autoScrollerOptions={{ disabled: dayStripHover.nearStrip }}
             >
-                {taskListStatus === 'SUCCEEDED' && taskListTotalElements === 0 && <NoTasksImage/>}
+                {taskList && taskListTotalElements === 0 && <NoTasksImage/>}
                 {taskListTasks.length > 0 &&
                     <OverDayProvider value={dayStripHover.day !== null}>
                     <DroppableTaskListWithHeader

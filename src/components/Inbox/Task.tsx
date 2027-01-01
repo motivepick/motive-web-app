@@ -220,7 +220,7 @@ const Task: FC<Props> = props => {
 
     const saveName = useCallback((name: string) => {
         const task = extractDueDate(name.trim())
-        saveTask(id, task)
+        saveTask(id, { name: task.name, ...task.dueDate && { dueDate: task.dueDate.toISO() } })
         return task.name
     }, [id, saveTask])
 
@@ -235,7 +235,7 @@ const Task: FC<Props> = props => {
     const saveDate = useCallback((date: DateTime | null) => {
         const unchanged = date === null ? parsedDueDate === null : parsedDueDate !== null && date.hasSame(parsedDueDate, 'day')
         if (!unchanged) {
-            saveTask(id, { dueDate: date ? date.endOf('day').toUTC() : null, deleteDueDate: !date })
+            saveTask(id, { dueDate: date ? date.endOf('day').toUTC().toISO() : null, deleteDueDate: !date })
         }
     }, [id, saveTask, dueDate])
 
