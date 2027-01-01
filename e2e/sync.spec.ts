@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { addTask, anotherDevice, close, logInAsGuest, remove, rename, saved, sent, task } from './devices'
+import { addTask, anotherDevice, close, logInAsGuest, logOutGuests, remove, rename, saved, sent, task } from './devices'
+
+test.afterEach(logOutGuests)
 
 test('a task added on one device shows on another one at once', async ({ browser }) => {
     const laptop = await logInAsGuest(browser)

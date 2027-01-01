@@ -3,8 +3,16 @@ import { Browser, BrowserContext, expect, Page } from '@playwright/test'
 /** A device of the user: a browser of its own with the same session */
 export type Device = { context: BrowserContext, page: Page }
 
+const guests: BrowserContext[] = []
+
+/** Logging out deletes a guest with the tasks, so the tests leave nothing, e.g. in production */
+export const logOutGuests = async () => {
+    for (const context of guests.splice(0)) await context.request.get('/api/logout', { maxRedirects: 0 })
+}
+
 export const logInAsGuest = async (browser: Browser): Promise<Device> => {
     const context = await browser.newContext()
+    guests.push(context)
     const page = await context.newPage()
     await page.goto('/login')
     await page.getByText('Try without logging in').click()

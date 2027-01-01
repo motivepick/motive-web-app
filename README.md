@@ -17,7 +17,7 @@ once: offline changes, conflicts, live updates, the service worker. Run them wit
 [back end](https://github.com/motivepick/milestone-back-end) from its sources in `../milestone-back-end` (set
 `BACKEND_DIR` to use another folder) on port 8090 and the production build on port 3090, and need the database of the back end
 running, see its README. Servers already running on these ports are used as they are, e.g. to run the
-tests again quickly.
+tests again quickly. To test a deployed app set `E2E_BASE_URL`, e.g. `E2E_BASE_URL=https://milestone.yaskovdev.com npm run test:e2e`.
 
 To check the code run `npm run lint` ([oxlint](https://oxc.rs/docs/guide/usage/linter), the config is in `.oxlintrc.json`).
 

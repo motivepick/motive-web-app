@@ -3,7 +3,9 @@ import { defineConfig } from '@playwright/test'
 // The back end from its sources and the production build, on ports of their own, so the ones of development are free
 const BACK_END_PORT = 8090
 const WEB_PORT = 3090
-const WEB = `http://localhost:${WEB_PORT}`
+// Set to test a deployed app, e.g. production, then nothing is started
+const DEPLOYED = process.env.E2E_BASE_URL
+const WEB = DEPLOYED ?? `http://localhost:${WEB_PORT}`
 
 export default defineConfig({
     testDir: 'e2e',
@@ -19,7 +21,7 @@ export default defineConfig({
         trace: 'retain-on-failure'
     },
     projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
-    webServer: [
+    webServer: DEPLOYED ? undefined : [
         {
             command: [
                 './mvnw -q spring-boot:run -Dspring-boot.run.profiles=local',
