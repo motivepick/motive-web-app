@@ -1,4 +1,5 @@
 import React, { FC, KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { t } from '../../../i18n'
 
 interface Props {
     value: string
@@ -61,6 +62,7 @@ export const TaskNameInput: FC<Props> = ({ value, maxLength, onSave }) => {
             rows={1}
             value={draft}
             className="form-control task-name-input"
+            aria-label={t('task.name')}
             onChange={e => setDraft(e.target.value.replace(/\n/g, ' '))}
             onBlur={handleBlur}
             onKeyDown={handleKeyDown}

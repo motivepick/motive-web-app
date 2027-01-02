@@ -39,7 +39,7 @@ const Root: FC<PropsWithChildren> = ({ children }) => {
             <div className="app-container">
                 {isLoading && !user ? <Spinner/> : <ProtectedRoute isAllowed={!!user} redirectPath="/login">
                     <Navigation isTemporaryUserLoggedIn={user?.temporary} onSynchronize={handleSynchronize} onLogout={handleLogout}/>
-                    {children}
+                    <main>{children}</main>
                     <Footer/>
                 </ProtectedRoute>}
             </div>

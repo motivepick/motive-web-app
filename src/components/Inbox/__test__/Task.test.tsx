@@ -55,6 +55,13 @@ describe('Task', () => {
         expect(screen.queryByTestId('task-form')).not.toBeInTheDocument()
     })
 
+    it('names the check mark and the name field for screen readers', () => {
+        render(task())
+        fireEvent.click(screen.getByTestId('description-icon'))
+        expect(screen.getByRole('button', { name: 'task.close' })).toBeInTheDocument()
+        expect(screen.getByRole('textbox', { name: 'task.name' })).toBeInTheDocument()
+    })
+
     it('does not open task form when the anchor (link) is clicked', () => {
         render(task())
         fireEvent.click(screen.getByRole('link', { name: 'tripadvisor.com' }))
