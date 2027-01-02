@@ -2,7 +2,7 @@ import { generateKeyBetween } from 'fractional-indexing'
 
 /**
  * Keys that order the tasks: a key between two others is always there, so a move changes one task. The back end and the
- * iOS app use the same algorithm, fractional-indexing 3.2.0. The keys compare as plain strings, code unit by code unit,
+ * iOS app use the same algorithm as fractional-indexing 3.2.0 (4.0.0 gives the same keys). The keys compare as plain strings, code unit by code unit,
  * like in the back end's database.
  */
 export const compareKeys = (a: string | null, b: string | null): number => {
