@@ -132,7 +132,7 @@ const InboxView: FC = () => {
                 {hasMore && <div ref={listEnd}>
                     <button type="button" className="btn btn-outline-secondary w-100" onClick={showMore}>{t('showMore')}</button>
                 </div>}
-                <DayStrip visible={dragging} activeDay={dayStripHover.day}/>
+                <DayStrip visible={dragging} activeDay={dayStripHover.day} scrollDown={dayStripHover.scrollDown}/>
             </DragDropContext> : <TaskListSkeleton/>}
         </>
     )

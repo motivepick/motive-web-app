@@ -80,10 +80,15 @@ test('the page stays still while a task is dragged to a day, and scrolls down wh
     await moveTo(tomorrow.left + tomorrow.width / 2, tomorrow.top + tomorrow.height / 2, 20)
     await sleep(SCROLL_DOWN_DELAY_MS * 2)
     expect(window.scrollY).toBe(0)
+    expect(screen.queryByTestId('day-strip-scroll')).toBeNull()
 
     const strip = document.querySelector('.day-strip')!.getBoundingClientRect()
     await moveTo(x, strip.top - 40, 5)
+    // The strip tells to hold the task, the dragged one covers the space above the strip
+    expect(screen.getByTestId('day-strip-scroll')).toHaveClass('waiting')
+    expect(window.scrollY).toBe(0)
     await expect.poll(() => window.scrollY, { timeout: SCROLL_DOWN_DELAY_MS * 4 }).toBeGreaterThan(0)
+    expect(screen.getByTestId('day-strip-scroll')).toHaveClass('scrolling')
 
     fireEvent.mouseUp(window, { clientX: x, clientY: y })
     local.close()

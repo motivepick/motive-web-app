@@ -1,8 +1,10 @@
-import React, { createContext, FC, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import React, { createContext, CSSProperties, FC, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { DateTime } from 'luxon'
 import { useTranslation } from 'react-i18next'
 import { DraggableStateSnapshot, DraggingStyle, NotDraggingStyle } from '@hello-pangea/dnd'
+import { faArrowDown } from '@fortawesome/free-solid-svg-icons/faArrowDown'
 import { useToday } from '../../utils/useToday'
+import Icon from '../Icon'
 
 import './DayStrip.css'
 
@@ -27,14 +29,18 @@ interface Pointer {
     zone: Zone
 }
 
+/** Whether the page waits for the pointer held above the strip to scroll down, or already scrolls */
+export type ScrollDown = 'no' | 'waiting' | 'scrolling'
+
 interface DayStripHover {
     day: string | null
     autoScroll: boolean
+    scrollDown: ScrollDown
 }
 
 const NOWHERE: Pointer = { day: null, zone: 'elsewhere' }
 
-const NO_HOVER: DayStripHover = { day: null, autoScroll: true }
+const NO_HOVER: DayStripHover = { day: null, autoScroll: true, scrollDown: 'no' }
 
 const nextDays = (today: string): DateTime[] => {
     const start = DateTime.fromISO(today)
@@ -97,13 +103,14 @@ export const useDayStripHover = (dragging: boolean): DayStripHover => {
     }, [dragging])
 
     const scrollingDown = dragging && pointer.zone === 'scrollDown' && held
+    const scrollDown: ScrollDown = pointer.zone !== 'scrollDown' ? 'no' : held ? 'scrolling' : 'waiting'
 
     // The library scrolls on a move, and a held pointer does not move: a nudge starts the scroll that goes on by itself
     useEffect(() => {
         if (scrollingDown) window.scrollBy(0, 1)
     }, [scrollingDown])
 
-    return dragging ? { day: pointer.day, autoScroll: pointer.zone === 'elsewhere' || scrollingDown } : NO_HOVER
+    return dragging ? { day: pointer.day, autoScroll: pointer.zone === 'elsewhere' || scrollingDown, scrollDown } : NO_HOVER
 }
 
 const OverDayContext = createContext(false)
@@ -126,9 +133,10 @@ export const useDayDropStyle = (style: DraggingStyle | NotDraggingStyle | undefi
 interface Props {
     visible: boolean
     activeDay: string | null
+    scrollDown: ScrollDown
 }
 
-export const DayStrip: FC<Props> = ({ visible, activeDay }) => {
+export const DayStrip: FC<Props> = ({ visible, activeDay, scrollDown }) => {
     const { t, i18n } = useTranslation()
     const today = useToday()
     const days = useMemo(() => nextDays(today), [today])
@@ -148,7 +156,16 @@ export const DayStrip: FC<Props> = ({ visible, activeDay }) => {
     return (
         <div className={`day-strip-container${visible ? ' visible' : ''}`} aria-hidden={!visible}>
             <div className="day-strip" ref={strip}>
-                <div className="day-strip-hint">{t('dayStrip.hint')}</div>
+                {/* The dragged task covers the space above the strip, so the strip itself tells to hold the task to scroll down */}
+                {scrollDown === 'no'
+                    ? <div className="day-strip-hint">{t('dayStrip.hint')}</div>
+                    : <div
+                        className={`day-strip-hint day-strip-scroll ${scrollDown}`}
+                        style={{ '--ms-scroll-down-delay': `${SCROLL_DOWN_DELAY_MS}ms` } as CSSProperties}
+                        data-testid="day-strip-scroll"
+                    >
+                        <Icon icon={faArrowDown}/> {t(scrollDown === 'waiting' ? 'dayStrip.holdToScroll' : 'dayStrip.scrolling')}
+                    </div>}
                 <div className="day-strip-days">
                     {days.map((day, i) => {
                         const iso = day.toISODate() as string

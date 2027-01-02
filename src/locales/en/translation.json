@@ -49,6 +49,8 @@
   "feedbackSubtitle": "What works, what doesn't, what's missing. Any thoughts are welcome.",
   "scheduledFor": "Scheduled for {{date}}",
   "dayStrip.hint": "Drop on a day to schedule",
+  "dayStrip.holdToScroll": "Hold to scroll down",
+  "dayStrip.scrolling": "Scrolling down",
   "showLaterTasks": "Later",
   "laterTasks": "Later",
   "task.later": "Later",

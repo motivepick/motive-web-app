@@ -85,3 +85,35 @@
 .day-strip-day.active .day-strip-number {
     color: #fff;
 }
+
+/* Fills up while the task is held above the strip, the page scrolls down once it is full */
+.day-strip-scroll {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--ms-radius-lg);
+    color: var(--ms-accent);
+    font-weight: 600;
+}
+
+.day-strip-scroll::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: color-mix(in srgb, var(--ms-accent) 18%, transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: day-strip-scroll-fill var(--ms-scroll-down-delay) linear forwards;
+}
+
+.day-strip-scroll.scrolling::before {
+    animation: none;
+    transform: none;
+}
+
+@keyframes day-strip-scroll-fill {
+    to {
+        transform: none;
+    }
+}

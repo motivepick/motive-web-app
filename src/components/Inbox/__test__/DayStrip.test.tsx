@@ -14,11 +14,11 @@ describe('DayStrip', () => {
 
     it('starts from the new day once the midnight has passed', () => {
         vi.setSystemTime(new Date(2027, 0, 1, 23, 59))
-        const { container, rerender } = render(<DayStrip visible={false} activeDay={null} />)
+        const { container, rerender } = render(<DayStrip visible={false} activeDay={null} scrollDown="no"/>)
         expect(firstDay(container)).toBe('2027-01-01')
 
         act(() => vi.advanceTimersByTime(2 * 60 * 1000))
-        rerender(<DayStrip visible activeDay={null} />)
+        rerender(<DayStrip visible activeDay={null} scrollDown="no"/>)
 
         expect(firstDay(container)).toBe('2027-01-02')
     })
