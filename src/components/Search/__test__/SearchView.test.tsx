@@ -84,6 +84,35 @@ test('Escape clears the query first and closes the search then', async () => {
     local.close()
 })
 
+test('Escape works wherever the focus is, a cleared query gets the focus back', async () => {
+    const { router, local } = await renderSearch('milk', SEARCH_OPENED_IN_APP)
+    const input = await screen.findByRole('searchbox')
+    await screen.findByText('milk')
+    act(() => input.blur())
+
+    act(() => void fireEvent.keyDown(document.body, { key: 'Escape' }))
+    expect(input).toHaveValue('')
+    expect(input).toHaveFocus()
+
+    act(() => input.blur())
+    act(() => void fireEvent.keyDown(document.body, { key: 'Escape' }))
+    expect(await screen.findByText('The tasks')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
+    local.close()
+})
+
+test('Escape that closes an open task keeps the search as it is', async () => {
+    const { local } = await renderSearch('milk', SEARCH_OPENED_IN_APP)
+    const input = await screen.findByRole('searchbox')
+    fireEvent.click(await screen.findByText('milk'))
+    expect(document.querySelector('.task-expanded')).toBeInTheDocument()
+
+    act(() => void fireEvent.keyDown(document.body, { key: 'Escape' }))
+    expect(document.querySelector('.task-expanded')).not.toBeInTheDocument()
+    expect(input).toHaveValue('milk')
+    local.close()
+})
+
 test('says when nothing is found', async () => {
     const { local } = await renderSearch('nonexistent')
     expect(await screen.findByText('search.nothingFound')).toBeInTheDocument()

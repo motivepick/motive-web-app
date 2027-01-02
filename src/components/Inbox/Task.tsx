@@ -113,7 +113,11 @@ const TaskItem: FC<TaskItemProps> = props => {
             if (pressedOutside && isOutside(e)) hideDetails()
         }
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') hideDetails()
+            if (e.key === 'Escape') {
+                // Handled, so the page under the card, e.g. the search, does not close as well
+                e.preventDefault()
+                hideDetails()
+            }
             // Like Done, e.g. right after typing the note. The fields save what is typed when the card closes
             else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !isOutside(e)) {
                 e.preventDefault()

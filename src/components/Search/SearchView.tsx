@@ -1,6 +1,6 @@
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons/faMagnifyingGlass'
 import { faCircleXmark } from '@fortawesome/free-solid-svg-icons/faCircleXmark'
-import React, { FC, KeyboardEvent, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react'
+import React, { FC, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { DEFAULT_LIMIT } from '../../config'
@@ -121,12 +121,21 @@ const SearchView: FC = () => {
         else navigate('/')
     }, [location.state, navigate])
 
-    // Like in the search fields of the system, Escape clears the query first and closes the search then
-    const handleKeyDown = useCallback((event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key !== 'Escape') return
-        event.preventDefault()
-        if (query) changeQuery('')
-        else close()
+    // Like in the search fields of the system, Escape clears the query first and closes the search then, wherever
+    // the focus is. The window hears it last, so an Escape that closed an open card or the menu does nothing more
+    useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+            event.preventDefault()
+            if (query) {
+                changeQuery('')
+                input.current?.focus()
+            } else {
+                close()
+            }
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
     }, [query, changeQuery, close])
 
     return (
@@ -143,7 +152,6 @@ const SearchView: FC = () => {
                     aria-label={t('search.title')}
                     value={query}
                     onChange={e => changeQuery(e.target.value)}
-                    onKeyDown={handleKeyDown}
                     ref={input}
                     autoFocus
                 />

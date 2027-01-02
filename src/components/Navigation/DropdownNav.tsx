@@ -41,6 +41,7 @@ const DropdownNav: FC<Props> = ({ onSynchronize, onLogout, isTemporaryUserLogged
     // Like in native menus, Escape closes the menu and the arrows move between the items
     const handleKeyDown = useCallback((event: KeyboardEvent) => {
         if (event.key === 'Escape' && open) {
+            event.preventDefault()
             setOpen(false)
             toggleRef.current?.focus()
         } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
