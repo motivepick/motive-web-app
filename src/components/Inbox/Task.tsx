@@ -26,6 +26,8 @@ const DELETE_CONFIRMATION_TIMEOUT_MS = 3000
 
 const CLOSE_WITHOUT_CLICK_DELAY_MS = 300
 
+const DONE_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘Enter' : 'Ctrl+Enter'
+
 const DeleteButton: FC<{ onDelete: () => void }> = ({ onDelete }) => {
     const { t } = useTranslation()
     const [confirming, setConfirming] = useState(false)
@@ -110,8 +112,13 @@ const TaskItem: FC<TaskItemProps> = props => {
             window.clearTimeout(fallback)
             if (pressedOutside && isOutside(e)) hideDetails()
         }
-        const onKeyDown = (e: { key: string }) => {
+        const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') hideDetails()
+            // Like Done, e.g. right after typing the note. The fields save what is typed when the card closes
+            else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !isOutside(e)) {
+                e.preventDefault()
+                hideDetails()
+            }
         }
         document.addEventListener('pointerdown', onPointerDown, true)
         document.addEventListener('pointerup', onPointerUp, true)
@@ -157,7 +164,7 @@ const TaskItem: FC<TaskItemProps> = props => {
                         <div className="task-form-actions">
                             <DeleteButton onDelete={deleteTask}/>
                             {moveTask && <button type="button" className="btn btn-sm btn-outline-secondary task-move" onClick={moveTask}>{moveLabel}</button>}
-                            <button type="button" className="btn btn-sm btn-primary" onClick={hideDetails}>{t('task.done')}</button>
+                            <button type="button" className="btn btn-sm btn-primary" onClick={hideDetails} title={DONE_SHORTCUT}>{t('task.done')}</button>
                         </div>
                     </div>
                 }

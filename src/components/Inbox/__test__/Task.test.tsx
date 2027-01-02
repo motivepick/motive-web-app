@@ -110,6 +110,30 @@ describe('Task', () => {
         expect(screen.queryByTestId('task-form')).not.toBeInTheDocument()
     })
 
+    it('saves the note typed a moment ago and closes task form on Cmd+Enter or Ctrl+Enter, but not on Enter', async () => {
+        for (const modifier of [{ metaKey: true }, { ctrlKey: true }]) {
+            const saveTask = saving()
+            const { unmount } = render(task(saveTask))
+            fireEvent.click(screen.getByTestId('description-icon'))
+            const note = screen.getByPlaceholderText('task.description')
+            note.focus()
+            fireEvent.change(note, { target: { value: 'Book the ferry' } })
+            fireEvent.keyDown(note, { key: 'Enter' })
+            expect(screen.queryByTestId('task-form')).toBeInTheDocument()
+            fireEvent.keyDown(note, { key: 'Enter', ...modifier })
+            expect(screen.queryByTestId('task-form')).not.toBeInTheDocument()
+            await waitFor(() => expect(saveTask).toHaveBeenCalledWith('0b4a7c1e-5f2d-4e6a-9c3b-382000000382', { description: 'Book the ferry' }))
+            unmount()
+        }
+    })
+
+    it('does not close task form on Cmd+Enter outside of it', () => {
+        render(task())
+        fireEvent.click(screen.getByTestId('description-icon'))
+        fireEvent.keyDown(document.body, { key: 'Enter', metaKey: true })
+        expect(screen.queryByTestId('task-form')).toBeInTheDocument()
+    })
+
     it('does not save the name if it was not changed', () => {
         const saveTask = saving()
         render(task(saveTask))
