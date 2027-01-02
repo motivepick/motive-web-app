@@ -1,5 +1,5 @@
 import React, { FC } from 'react'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 import TaskInputWithSuggestion from './TaskInputWithSuggestion'
 
 interface AddNewTaskProps {
@@ -7,7 +7,6 @@ interface AddNewTaskProps {
 }
 
 const AddNewTask: FC<AddNewTaskProps> = ({ onAddNewTask }) => {
-    const { t } = useTranslation()
     return (
         <div className="mt-2">
             <TaskInputWithSuggestion onSubmit={onAddNewTask} placeholder={t('new.task')}/>

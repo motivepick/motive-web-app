@@ -1,9 +1,8 @@
 import React, { Fragment } from 'react'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 import { Link, useRoute } from 'wouter'
 
 const ExpandedNav: React.FC = () => {
-    const { t } = useTranslation()
     // The later and the closed tasks are a part of all tasks
     const [later] = useRoute('/later')
     const [closed] = useRoute('/closed')

@@ -9,7 +9,7 @@ import { DragDropContext, OnDragEndResponder } from '@hello-pangea/dnd'
 import { userReallyChangedOrder } from '../../utils/dragAndDropUtils'
 import { TASK_LIST_ID, TASK_LIST_PATHS, TaskListType, UpdateTaskRequest } from '../../models/appModel'
 import NoTasksImage from '../common/NoTasksImage'
-import { useTranslation } from 'react-i18next'
+import { t, formatDueDate } from '../../i18n'
 import { useUndoToast } from '../common/UndoToast'
 import { DateTime } from 'luxon'
 import { DayStrip, OverDayProvider, useDayStripHover } from './DayStrip'
@@ -18,7 +18,6 @@ import { DEFAULT_LIMIT } from '../../config'
 import { useTaskList, useTasks, useTasksPulled } from '../../sync/TasksContext'
 
 const InboxView: FC = () => {
-    const { t } = useTranslation()
     const showUndoToast = useUndoToast()
     const [, navigate] = useLocation()
     const [closed] = useRoute('/closed')
@@ -47,7 +46,7 @@ const InboxView: FC = () => {
         } else {
             tasks.reopen(id)
         }
-    }, [taskListId, tasks, showUndoToast, t])
+    }, [taskListId, tasks, showUndoToast])
 
     const deleteTask = useCallback((id: string) => {
         tasks.delete(id)
@@ -60,7 +59,7 @@ const InboxView: FC = () => {
         const index = allTasks.findIndex(it => it.id === id)
         tasks.moveTo(id, to)
         showUndoToast(t(to === TASK_LIST_ID.LATER ? 'movedToLater' : 'movedToTasks'), () => tasks.moveTo(id, from, Math.max(index, 0)))
-    }, [taskListId, allTasks, tasks, showUndoToast, t])
+    }, [taskListId, allTasks, tasks, showUndoToast])
 
     const updateTask = useCallback((id: string, request: UpdateTaskRequest) => tasks.update(id, request), [tasks])
 
@@ -77,11 +76,11 @@ const InboxView: FC = () => {
         const dueDate = DateTime.fromISO(day).endOf('day')
         if (previousDueDate && DateTime.fromISO(previousDueDate).hasSame(dueDate, 'day')) return
         tasks.update(id, { dueDate: dueDate.toUTC().toISO() })
-        showUndoToast(t('scheduledFor', { date: t('dueDate', { date: day }) }), () => tasks.update(
+        showUndoToast(t('scheduledFor', { date: formatDueDate(day) }), () => tasks.update(
             id,
             previousDueDate ? { dueDate: previousDueDate } : { deleteDueDate: true }
         ))
-    }, [allTasks, tasks, showUndoToast, t])
+    }, [allTasks, tasks, showUndoToast])
 
     const updateTaskPositionIndex: OnDragEndResponder = useCallback((result) => {
         const { draggableId, source, destination } = result

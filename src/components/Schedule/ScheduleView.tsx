@@ -1,6 +1,6 @@
 import React, { FC, useCallback, useMemo } from 'react'
 import { DragDropContext, DraggableLocation, DropResult } from '@hello-pangea/dnd'
-import { useTranslation } from 'react-i18next'
+import { t, formatDueDate } from '../../i18n'
 import { DateTime } from 'luxon'
 import { UpdateTaskRequest } from '../../models/appModel'
 import { useSchedule, useTasks, useTasksPulled } from '../../sync/TasksContext'
@@ -13,7 +13,6 @@ import { useUndoToast } from '../common/UndoToast'
 import { useToday } from '../../utils/useToday'
 
 const ScheduleView: FC = () => {
-    const { t } = useTranslation()
     const showUndoToast = useUndoToast()
 
     const tasks = useTasks()
@@ -38,7 +37,7 @@ const ScheduleView: FC = () => {
     const closeTask = useCallback((id: string) => {
         tasks.close(id)
         showUndoToast(t('taskCompleted'), () => tasks.reopen(id))
-    }, [tasks, showUndoToast, t])
+    }, [tasks, showUndoToast])
 
     const deleteTask = useCallback((id: string) => {
         tasks.delete(id)
@@ -77,7 +76,7 @@ const ScheduleView: FC = () => {
                         droppableId={day.id}
                         isDraggable
                         showDueDate={false}
-                        header={t('dueDate', { date: day.start })}
+                        header={formatDueDate(day.start!)}
                         tasks={day.tasks}
                         onTaskClose={closeTask}
                         onTaskDelete={deleteTask}

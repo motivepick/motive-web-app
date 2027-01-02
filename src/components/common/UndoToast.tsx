@@ -1,5 +1,5 @@
 import React, { createContext, FC, PropsWithChildren, useCallback, useContext, useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 import { onSaveFailed } from '../../sync/tasks'
 import { onUpdateReady } from '../../serviceWorker/register'
 
@@ -24,7 +24,6 @@ const UndoToastContext = createContext<ShowUndoToast>(() => {
 export const useUndoToast = (): ShowUndoToast => useContext(UndoToastContext)
 
 export const UndoToastProvider: FC<PropsWithChildren> = ({ children }) => {
-    const { t } = useTranslation()
     const [toast, setToast] = useState<Toast | null>(null)
 
     useEffect(() => {
@@ -36,13 +35,13 @@ export const UndoToastProvider: FC<PropsWithChildren> = ({ children }) => {
     const show = useCallback<ShowUndoToast>((message, onUndo) => setToast({ id: Date.now(), message, onUndo }), [])
 
     // A change that was not saved or the back end did not take, there is nothing to undo
-    useEffect(() => onSaveFailed(() => setToast({ id: Date.now(), message: t('saveFailed') })), [t])
+    useEffect(() => onSaveFailed(() => setToast({ id: Date.now(), message: t('saveFailed') })), [])
 
     useEffect(() => onUpdateReady(() => setToast({
         id: Date.now(),
         message: t('newVersion'),
         action: { label: t('reload'), run: () => window.location.reload() }
-    })), [t])
+    })), [])
 
     const undo = () => {
         toast?.onUndo?.()

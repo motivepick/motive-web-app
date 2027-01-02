@@ -11,9 +11,7 @@ import TaskInputWithSuggestion from '../Inbox/TaskInputWithSuggestion'
 import DroppableTaskListWithHeader from '../Schedule/DroppableTaskListWithHeader'
 import TaskListSkeleton from '../common/TaskListSkeleton'
 
-vi.mock('react-i18next', () => ({
-    useTranslation: () => ({ t: (str: string) => str })
-}))
+vi.mock('../../i18n', async importOriginal => ({ ...await importOriginal<object>(), t: (key: string) => key }))
 
 const ONE_LINE_CARD_HEIGHT = 54
 

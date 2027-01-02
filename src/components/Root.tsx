@@ -1,5 +1,5 @@
 import React, { FC, PropsWithChildren, useCallback, useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
+import { t } from '../i18n'
 import Navigation from './Navigation/Navigation'
 import Footer from './common/Footer'
 import { useFetchUserQuery } from '../redux/api'
@@ -23,8 +23,6 @@ const Root: FC<PropsWithChildren> = ({ children }) => {
     useEffect(() => {
         if (loggedOut) clearCache()
     }, [loggedOut])
-
-    const { t } = useTranslation()
     const { local } = useTasks()
     const temporary = user?.temporary
     const handleLogout = useCallback(async () => {
@@ -34,7 +32,7 @@ const Root: FC<PropsWithChildren> = ({ children }) => {
         clearUnsavedTexts()
         await local.wipe()
         window.location.href = `${API_URL}/logout`
-    }, [temporary, local, t])
+    }, [temporary, local])
 
     return (
         <UndoToastProvider>

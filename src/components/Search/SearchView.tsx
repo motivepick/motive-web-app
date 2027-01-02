@@ -1,7 +1,7 @@
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons/faMagnifyingGlass'
 import { faCircleXmark } from '@fortawesome/free-solid-svg-icons/faCircleXmark'
 import React, { FC, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 import { useLocation, useSearchParams } from 'wouter'
 import { DEFAULT_LIMIT } from '../../config'
 import { TASK_LIST_ID, TaskListType, UpdateTaskRequest } from '../../models/appModel'
@@ -35,7 +35,6 @@ interface ResultGroupProps {
 }
 
 const ResultGroup: FC<ResultGroupProps> = ({ list, tasks: found }) => {
-    const { t } = useTranslation()
     const tasks = useTasks()
     const showUndoToast = useUndoToast()
     const all = useTaskList(list)
@@ -50,7 +49,7 @@ const ResultGroup: FC<ResultGroupProps> = ({ list, tasks: found }) => {
             tasks.close(id)
             showUndoToast(t('taskCompleted'), () => tasks.reopen(id))
         }
-    }, [list, tasks, showUndoToast, t])
+    }, [list, tasks, showUndoToast])
 
     // As in the list, the task comes back to its place on undo
     const move = useCallback((id: string) => {
@@ -58,7 +57,7 @@ const ResultGroup: FC<ResultGroupProps> = ({ list, tasks: found }) => {
         const index = all.findIndex(it => it.id === id)
         tasks.moveTo(id, to)
         showUndoToast(t(to === TASK_LIST_ID.LATER ? 'movedToLater' : 'movedToTasks'), () => tasks.moveTo(id, list, Math.max(index, 0)))
-    }, [list, all, tasks, showUndoToast, t])
+    }, [list, all, tasks, showUndoToast])
 
     const deleteTask = useCallback((id: string) => tasks.delete(id), [tasks])
     const update = useCallback((id: string, request: UpdateTaskRequest) => tasks.update(id, request), [tasks])
@@ -98,7 +97,6 @@ const ResultGroup: FC<ResultGroupProps> = ({ list, tasks: found }) => {
 
 /** Finds any task on the device as the user types: the open ones, the later ones and the closed ones */
 const SearchView: FC = () => {
-    const { t } = useTranslation()
     const [, navigate] = useLocation()
     const [params, setParams] = useSearchParams()
     const [query, setQuery] = useState(() => params.get('q') ?? '')

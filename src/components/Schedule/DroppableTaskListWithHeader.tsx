@@ -1,6 +1,6 @@
 import { DraggableChildrenFn, Droppable, DroppableProvided, DroppableStateSnapshot } from '@hello-pangea/dnd'
 import React, { FC, KeyboardEvent, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 import { ITask, TASK_LIST_ID, UpdateTaskRequest } from '../../models/appModel'
 import ScheduleHeader from '../common/ScheduleHeader'
 import Task from '.././Inbox/Task'
@@ -81,7 +81,6 @@ interface AddTaskInputProps {
 }
 
 const AddTaskInput: FC<AddTaskInputProps> = ({ inputKey, onAddTask, onDone, onFailedAway }) => {
-    const { t } = useTranslation()
     const { defaultValue, onInput, submit } = useNewTaskInput(inputKey, onAddTask, onFailedAway)
     const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
         if (e.key === 'Enter' && e.currentTarget.value.trim()) {

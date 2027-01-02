@@ -1,7 +1,7 @@
 import { faBars, faComment, faRightFromBracket, faRotate } from '@fortawesome/free-solid-svg-icons'
 import { faGithub, faVk } from '@fortawesome/free-brands-svg-icons'
 import React, { FC, KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 import { GITHUB_AUTH_URL, VK_AUTH_URL } from '../../config'
 import Icon from '../Icon'
 import { Link } from 'wouter'
@@ -13,7 +13,6 @@ interface Props {
 }
 
 const DropdownNav: FC<Props> = ({ onSynchronize, onLogout, isTemporaryUserLoggedIn }) => {
-    const { t } = useTranslation()
 
     const handleVkLogin = useCallback(() => window.location.href = VK_AUTH_URL, [])
     const handleGitHubLogin = useCallback(() => window.location.href = GITHUB_AUTH_URL, [])

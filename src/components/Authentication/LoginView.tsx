@@ -1,6 +1,6 @@
 import { faGithub, faVk } from '@fortawesome/free-brands-svg-icons'
 import React, { FC, PropsWithChildren, useCallback, useState } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 import { Link } from 'wouter'
 import { API_URL, CONTACT_EMAIL, GITHUB_AUTH_URL, GITHUB_REPOSITORY_URL, VK_AUTH_URL } from '../../config'
 import Icon from '../Icon'
@@ -19,8 +19,13 @@ export const LinkText: FC<PropsWithChildren<Props>> = (props) =>
         {props.children}
     </a>
 
+// The description with the link in the place the translation marks as <link1>...</link1>
+const Description: FC = () => {
+    const [before, link, after] = t('description').split(/<\/?link1>/)
+    return <>{before}<LinkText to={GITHUB_REPOSITORY_URL}>{link}</LinkText>{after}</>
+}
+
 const LoginView: FC<LoginViewProps> = () => {
-    const { t } = useTranslation()
     const [disabled, setDisabled] = useState(false)
     const handleLogin = useCallback(() => setDisabled(true), [])
 
@@ -30,7 +35,7 @@ const LoginView: FC<LoginViewProps> = () => {
                 <img className="page-logo" src="/logo.png" alt="Milestone Logo"/>
                 <h1 className="page-title">{t('welcome')}</h1>
                 <p className="page-subtitle">
-                    <Trans i18nKey="description" components={{ 'link1': <LinkText to={GITHUB_REPOSITORY_URL}/> }}/>
+                    <Description/>
                 </p>
                 <div className="page-actions">
                     <a

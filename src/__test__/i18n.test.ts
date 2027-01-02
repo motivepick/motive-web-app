@@ -1,10 +1,7 @@
-import i18n from '../i18n'
+import { formatDueDate, t } from '../i18n'
 import { DateTime, Settings } from 'luxon'
-import translation from '../locales/en/translation.json'
 
-i18n.addResources('en', 'translation', translation)
-
-const formatDateShort = (date: string, lng: string) => i18n.t('dueDate', { date: date, lng: lng })
+const formatDateShort = (date: string, lng: string) => formatDueDate(date, lng)
 
 Settings.defaultZone = 'UTC+3'
 Settings.now = () => DateTime.fromJSDate(new Date('2024-08-25T00:59:59.999999999+03:00')).valueOf()
@@ -46,5 +43,28 @@ describe('i18n', () => {
     it('should format end of tomorrow as "tomorrow"', () => {
         const formattedDate = formatDateShort('2024-08-26T23:59:59.999999999+03:00', 'en')
         expect(formattedDate).toEqual('tomorrow')
+    })
+})
+
+describe('t', () => {
+    it('puts the values in the text and picks the plural form by the count', () => {
+        expect(t('scheduledFor', { date: 'today' })).toEqual('Scheduled for today')
+        expect(t('numberOfTasks', { count: 1 })).toEqual('1 task')
+        expect(t('numberOfTasks', { count: 5 })).toEqual('5 tasks')
+    })
+
+    it('gives the key if there is no text for it', () => {
+        expect(t('no.such.key')).toEqual('no.such.key')
+    })
+
+    it('takes the first language of the browser the app has, with the Russian plural forms', async () => {
+        vi.stubGlobal('navigator', { languages: ['de-DE', 'ru-RU', 'en-US'] })
+        vi.resetModules()
+        const ru = await import('../i18n')
+        vi.unstubAllGlobals()
+        expect(ru.language).toEqual('ru')
+        expect(document.documentElement.lang).toEqual('ru')
+        expect([1, 3, 5, 21].map(count => ru.t('numberOfTasks', { count }))).toEqual(['1 задача', '3 задачи', '5 задач', '21 задача'])
+        expect(ru.t('taskCompleted')).not.toEqual(t('taskCompleted'))
     })
 })

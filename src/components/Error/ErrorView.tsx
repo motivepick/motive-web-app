@@ -1,13 +1,12 @@
 import React, { FC } from 'react'
 import { Link } from 'wouter'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 
 interface Props {
     notFound?: boolean
 }
 
 const ErrorView: FC<Props> = ({ notFound = false }) => {
-    const { t } = useTranslation()
     return (
         <div className="app-container">
             <main className="page page-centered">

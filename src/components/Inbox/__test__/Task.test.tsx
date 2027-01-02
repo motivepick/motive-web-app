@@ -5,11 +5,7 @@ import { DraggableChildrenFn } from '@hello-pangea/dnd'
 import { DateTime } from 'luxon'
 import { clearUnsavedTexts, reloadUnsavedTexts, taskKey } from '../../../redux/unsaved'
 
-vi.mock('react-i18next', () => ({
-    useTranslation: () => ({
-        t: (str: string) => str
-    })
-}))
+vi.mock('../../../i18n', async importOriginal => ({ ...await importOriginal<object>(), t: (key: string) => key }))
 
 const noop: DraggableChildrenFn = () => null
 

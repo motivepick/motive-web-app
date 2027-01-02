@@ -4,11 +4,7 @@ import { Router } from 'wouter'
 import { memoryLocation } from 'wouter/memory-location'
 import DropdownNav from '../DropdownNav'
 
-vi.mock('react-i18next', () => ({
-    useTranslation: () => ({
-        t: (str: string) => str
-    })
-}))
+vi.mock('../../../i18n', async importOriginal => ({ ...await importOriginal<object>(), t: (key: string) => key }))
 
 const renderMenu = (onSynchronize = vi.fn()) => render(
     <Router hook={memoryLocation().hook}>

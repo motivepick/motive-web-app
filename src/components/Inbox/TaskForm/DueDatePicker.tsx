@@ -3,7 +3,7 @@ import { faXmark } from '@fortawesome/free-solid-svg-icons/faXmark'
 import Icon from '../../Icon'
 import { DateTime } from 'luxon'
 import React, { FC, MouseEvent } from 'react'
-import { useTranslation } from 'react-i18next'
+import { t, formatDueDate } from '../../../i18n'
 
 import './DueDatePicker.css'
 
@@ -29,7 +29,6 @@ const openPicker = (e: MouseEvent<HTMLInputElement>) => {
 }
 
 export const DueDatePicker: FC<Props> = ({ value, onChange }) => {
-    const { t } = useTranslation()
     const activeOption = value ? QUICK_OPTIONS.find(it => value.hasSame(it.date(), 'day')) ?? null : null
     const customDateSelected = value !== null && activeOption === null
 
@@ -58,7 +57,7 @@ export const DueDatePicker: FC<Props> = ({ value, onChange }) => {
                 </button>
             )}
             <label className={`btn btn-sm due-date-picker-calendar ${customDateSelected ? 'btn-primary' : 'btn-outline-secondary'}`}>
-                <Icon icon={faCalendar}/> {customDateSelected ? t('dueDate', { date: value.toISODate() }) : t('dueDatePicker.pickDate')}
+                <Icon icon={faCalendar}/> {customDateSelected ? formatDueDate(value.toISODate()!) : t('dueDatePicker.pickDate')}
                 <input
                     type="date"
                     value={value?.toISODate() ?? ''}

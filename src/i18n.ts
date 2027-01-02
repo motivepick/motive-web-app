@@ -1,45 +1,33 @@
-import i18n, { InitOptions } from 'i18next'
-import LanguageDetector from 'i18next-browser-languagedetector'
-import { initReactI18next } from 'react-i18next'
-import { I18N_DEBUG } from './config'
 import { DateTime } from 'luxon'
 import en from './locales/en/translation.json'
 import ru from './locales/ru/translation.json'
 
-// The translations are bundled rather than fetched, so the first render does not wait for them
-const i18nOptions: InitOptions = {
-    resources: {
-        en: { translation: en },
-        ru: { translation: ru }
-    },
-    initAsync: false,
-    load: 'languageOnly',
-    fallbackLng: 'en',
-    debug: I18N_DEBUG,
+type Translation = Record<string, string>
 
-    keySeparator: 'false',
+const TRANSLATIONS: Record<string, Translation> = { en, ru }
 
-    interpolation: {
-        escapeValue: false,
-        formatSeparator: ','
-    },
+const detect = (languages: readonly string[]): string =>
+    languages.map(it => it.split('-')[0].toLowerCase()).find(it => it in TRANSLATIONS) ?? 'en'
 
-    detection: {
-        order: ['navigator', 'querystring', 'cookie', 'localStorage', 'htmlTag', 'path', 'subdomain']
-    }
+/** The first language of the browser the app has, the translations are bundled, so the first render does not wait */
+export const language = detect(typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language])
+
+if (typeof document !== 'undefined') document.documentElement.lang = language
+
+const plurals = new Intl.PluralRules(language)
+
+/** The text of a key in the language, with the {{values}} in it. A count picks the plural form, e.g. key_one */
+export const t = (key: string, values: Record<string, string | number> = {}): string => {
+    const lookup = (it: string) => TRANSLATIONS[language][it] ?? TRANSLATIONS.en[it]
+    const text = (typeof values.count === 'number' ? lookup(`${key}_${plurals.select(values.count)}`) ?? lookup(`${key}_other`) : undefined)
+        ?? lookup(key) ?? key
+    return text.replace(/\{\{\s*(\w+)\s*}}/g, (match, name: string) => name in values ? String(values[name]) : match)
 }
 
-i18n
-    .use(LanguageDetector)
-    .use(initReactI18next)
-    .init(i18nOptions)
-    .then(() => document.documentElement.lang = i18n.resolvedLanguage || i18n.language)
-
-i18n.services.formatter?.add('DATE_SHORT_RELATIVE', (value, lng) => {
-    const date = DateTime.fromISO(value)
+/** Yesterday, today and tomorrow in words, the weekday within a week ahead, the date otherwise */
+export const formatDueDate = (value: DateTime | string, locale = language): string => {
+    const date = typeof value === 'string' ? DateTime.fromISO(value) : value
     const dayDiff = date.endOf('day').diff(DateTime.local().endOf('day'), 'days').days
-    if (-1 <= dayDiff && dayDiff <= 1) return i18n.t('yesterdayTodayOrTomorrow', { val: dayDiff, numeric: 'auto' })
-    return date.setLocale(lng as string).toFormat(1 < dayDiff && dayDiff <= 6 ? 'cccc' : 'dd.MM.yyyy')
-})
-
-export default i18n
+    if (-1 <= dayDiff && dayDiff <= 1) return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(dayDiff, 'day')
+    return date.setLocale(locale).toFormat(1 < dayDiff && dayDiff <= 6 ? 'cccc' : 'dd.MM.yyyy')
+}

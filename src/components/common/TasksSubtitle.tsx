@@ -1,5 +1,5 @@
 import React from 'react'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 import { TASK_LIST_ID, TaskListType } from '../../models/appModel'
 
 interface Props {
@@ -10,7 +10,6 @@ interface Props {
 }
 
 const TasksSubtitle: React.FC<Props> = props => {
-    const { t } = useTranslation()
     const { showNumberOfTasks, numberOfTasks, taskListId, onShowList } = props
     const count = showNumberOfTasks !== false && t('numberOfTasks', { count: numberOfTasks })
     const action = (list: TaskListType, label: string) =>

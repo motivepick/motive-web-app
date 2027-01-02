@@ -3,11 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import TasksSubtitle from '../TasksSubtitle'
 import { TASK_LIST_ID } from '../../../models/appModel'
 
-vi.mock('react-i18next', () => ({
-    useTranslation: () => ({
-        t: (str: string) => str
-    })
-}))
+vi.mock('../../../i18n', async importOriginal => ({ ...await importOriginal<object>(), t: (key: string) => key }))
 
 describe('TasksSubtitle', () => {
     it('renders a button that shows closed tasks if task list ID is INBOX', () => {

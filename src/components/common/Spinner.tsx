@@ -1,8 +1,7 @@
 import React, { FC } from 'react'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 
 const Spinner: FC = () => {
-    const { t } = useTranslation()
     return (
         <div className="text-center delayed-appear" style={{ paddingTop: '150px' }}>
             <div className="spinner-grow text-secondary" role="status">

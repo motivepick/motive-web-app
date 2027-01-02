@@ -2,9 +2,7 @@ import * as React from 'react'
 import { act, render } from '@testing-library/react'
 import { DayStrip } from '../DayStrip'
 
-vi.mock('react-i18next', () => ({
-    useTranslation: () => ({ t: (str: string) => str, i18n: { language: 'en' } })
-}))
+vi.mock('../../../i18n', async importOriginal => ({ ...await importOriginal<object>(), t: (key: string) => key }))
 
 const firstDay = (container: HTMLElement) => container.querySelector('[data-day]')?.getAttribute('data-day')
 

@@ -1,6 +1,6 @@
 import React, { createContext, CSSProperties, FC, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { DateTime } from 'luxon'
-import { useTranslation } from 'react-i18next'
+import { t, language } from '../../i18n'
 import { DraggableStateSnapshot, DraggingStyle, NotDraggingStyle } from '@hello-pangea/dnd'
 import { faArrowDown } from '@fortawesome/free-solid-svg-icons/faArrowDown'
 import { useToday } from '../../utils/useToday'
@@ -137,7 +137,6 @@ interface Props {
 }
 
 export const DayStrip: FC<Props> = ({ visible, activeDay, scrollDown }) => {
-    const { t, i18n } = useTranslation()
     const today = useToday()
     const days = useMemo(() => nextDays(today), [today])
 
@@ -175,7 +174,7 @@ export const DayStrip: FC<Props> = ({ visible, activeDay, scrollDown }) => {
                                 data-day={iso}
                                 className={`day-strip-day${iso === activeDay ? ' active' : ''}${i === 0 ? ' today' : ''}`}
                             >
-                                <span className="day-strip-weekday">{day.setLocale(i18n.resolvedLanguage ?? 'en').toFormat('ccc')}</span>
+                                <span className="day-strip-weekday">{day.setLocale(language).toFormat('ccc')}</span>
                                 <span className="day-strip-number">{day.day}</span>
                             </div>
                         )

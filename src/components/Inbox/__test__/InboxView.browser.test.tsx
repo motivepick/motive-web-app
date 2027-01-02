@@ -13,9 +13,7 @@ import { TasksProvider } from '../../../sync/TasksContext'
 import { generateNKeysBetween } from 'fractional-indexing'
 import { SCROLL_DOWN_DELAY_MS } from '../DayStrip'
 
-vi.mock('react-i18next', () => ({
-    useTranslation: () => ({ t: (str: string) => str, i18n: { resolvedLanguage: 'en' } })
-}))
+vi.mock('../../../i18n', async importOriginal => ({ ...await importOriginal<object>(), t: (key: string) => key }))
 
 const TOTAL = 100
 

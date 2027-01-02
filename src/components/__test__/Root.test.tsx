@@ -4,9 +4,7 @@ import { render, screen } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { Route, Switch } from 'wouter'
 
-vi.mock('react-i18next', () => ({
-    useTranslation: () => ({ t: (str: string) => str, i18n: { resolvedLanguage: 'en' } })
-}))
+vi.mock('../../i18n', async importOriginal => ({ ...await importOriginal<object>(), t: (key: string) => key }))
 
 const renderApp = async (answer: () => Promise<Response>) => {
     localStorage.setItem('milestone.cache.v3', JSON.stringify({

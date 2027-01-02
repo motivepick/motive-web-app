@@ -9,9 +9,7 @@ import { Tasks } from '../../../sync/tasks'
 import { TasksProvider } from '../../../sync/TasksContext'
 import SearchView, { SEARCH_OPENED_IN_APP } from '../SearchView'
 
-vi.mock('react-i18next', () => ({
-    useTranslation: () => ({ t: (str: string) => str, i18n: { resolvedLanguage: 'en' } })
-}))
+vi.mock('../../../i18n', async importOriginal => ({ ...await importOriginal<object>(), t: (key: string) => key }))
 
 const TASKS = [
     { name: 'Renew the passport', description: '', listId: 1 },

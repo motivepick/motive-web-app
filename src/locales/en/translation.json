@@ -22,8 +22,6 @@
   "showOpenTasks": "Open",
   "showClosedTasks": "Closed",
   "allTasks": "Tasks",
-  "yesterdayTodayOrTomorrow": "{{ val, relativetime(day) }}",
-  "dueDate": "{{ date, DATE_SHORT_RELATIVE }}",
   "schedule": "Schedule",
   "futureTasks": "Future tasks",
   "overdueTasks": "Overdue tasks",

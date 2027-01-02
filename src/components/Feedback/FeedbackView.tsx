@@ -1,5 +1,5 @@
 import React, { FC, useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 import './FeedbackView.css'
 
 const BOTPOISON_SCRIPT_ID = 'botpoison'
@@ -15,7 +15,6 @@ const loadBotpoison = () => {
 }
 
 const FeedbackView: FC = () => {
-    const { t } = useTranslation()
     const redirectUrl = window.location.origin + '/'
     const [feedback, setFeedback] = useState('')
 

@@ -1,7 +1,7 @@
 import { faCalendar } from '@fortawesome/free-regular-svg-icons/faCalendar'
 import Icon from '../../../Icon'
 import React, { FC } from 'react'
-import { useTranslation } from 'react-i18next'
+import { formatDueDate } from '../../../../i18n'
 import { DateTime } from 'luxon'
 
 import './styles.css'
@@ -20,10 +20,9 @@ const classOf = (dueDate: DateTime | undefined, dimmedStyle: boolean): string =>
 
 const DueDate: FC<Props> = props => {
     const { dimmedStyle = false, value } = props
-    const { t } = useTranslation()
     return (
         <span style={{ flexShrink: 0 }} className={classOf(value, dimmedStyle)}>
-            <Icon icon={faCalendar}/> {t('dueDate', { date: value.toISODate() })}
+            <Icon icon={faCalendar}/> {formatDueDate(value.toISODate()!)}
         </span>
     )
 }

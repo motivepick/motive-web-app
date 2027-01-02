@@ -5,9 +5,7 @@ import { createStore } from '../../../redux/store'
 import { clearUnsavedTexts, reloadUnsavedTexts } from '../../../redux/unsaved'
 import AddNewTask from '../AddNewTask'
 
-vi.mock('react-i18next', () => ({
-    useTranslation: () => ({ t: (str: string) => str })
-}))
+vi.mock('../../../i18n', async importOriginal => ({ ...await importOriginal<object>(), t: (key: string) => key }))
 
 const addNewTask = (onAddNewTask: (name: string) => Promise<boolean>) => render(
     <Provider store={createStore()}>

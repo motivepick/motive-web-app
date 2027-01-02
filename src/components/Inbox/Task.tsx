@@ -3,7 +3,7 @@ import Icon from '../Icon'
 import { DateTime } from 'luxon'
 import React, { FC, MouseEvent, PropsWithChildren, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Draggable, DraggableProps, DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 import { CheckMark } from '../common/task-header/check-mark'
 import { Title } from '../common/task-header/title'
 import { TASK_DESCRIPTION_LIMIT, TASK_NAME_LIMIT } from '../../config'
@@ -29,7 +29,6 @@ const CLOSE_WITHOUT_CLICK_DELAY_MS = 300
 const DONE_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘Enter' : 'Ctrl+Enter'
 
 const DeleteButton: FC<{ onDelete: () => void }> = ({ onDelete }) => {
-    const { t } = useTranslation()
     const [confirming, setConfirming] = useState(false)
 
     useEffect(() => {
@@ -87,7 +86,6 @@ const TaskItem: FC<TaskItemProps> = props => {
         moveTask,
         moveLabel
     } = props
-    const { t } = useTranslation()
     // In the search, the part of the note with the words found, if the name does not have them all
     const searchWords = useContext(HighlightContext)
     const summary = searchWords.length > 0 && description ? descriptionSnippet(name, description, searchWords) ?? description : description

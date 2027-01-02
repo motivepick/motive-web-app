@@ -1,5 +1,5 @@
 import React, { FC } from 'react'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 
 import './TaskListSkeleton.css'
 
@@ -15,7 +15,6 @@ interface Props {
  * a while, so a fast load shows nothing in between and nothing blinks.
  */
 const TaskListSkeleton: FC<Props> = ({ count = CARDS.length }) => {
-    const { t } = useTranslation()
     return (
         <div className="task-list-skeleton delayed-appear" role="status" aria-label={t('loading')}>
             {CARDS.slice(0, count).map(([width, withDate], i) =>

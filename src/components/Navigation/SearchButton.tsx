@@ -1,6 +1,6 @@
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons/faMagnifyingGlass'
 import React, { FC, MouseEvent, useCallback, useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
+import { t } from '../../i18n'
 import { Link, useLocation } from 'wouter'
 import Icon from '../Icon'
 import { SEARCH_INPUT_ID, SEARCH_OPENED_IN_APP } from '../Search/SearchView'
@@ -14,7 +14,6 @@ const SHORTCUT = isMac ? '⌘K' : 'Ctrl+K'
 
 /** Opens the search, also by Cmd+K (Ctrl+K not on a Mac) anywhere and by "/" when not typing */
 const SearchButton: FC = () => {
-    const { t } = useTranslation()
     const [, navigate] = useLocation()
 
     // In the search, the query is selected to type a new one
