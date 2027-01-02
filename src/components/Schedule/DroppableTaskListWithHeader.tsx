@@ -5,6 +5,7 @@ import { ITask, TASK_LIST_ID, UpdateTaskRequest } from '../../models/appModel'
 import ScheduleHeader from '../common/ScheduleHeader'
 import Task from '.././Inbox/Task'
 import { forgetUnsavedText, newTaskKey, unsavedText } from '../../redux/unsaved'
+import { NewTaskTextarea } from '../common/NewTaskTextarea'
 import { useNewTaskInput } from '../common/useNewTaskInput'
 
 import './DroppableTaskListWithHeader.css'
@@ -82,7 +83,7 @@ interface AddTaskInputProps {
 const AddTaskInput: FC<AddTaskInputProps> = ({ inputKey, onAddTask, onDone, onFailedAway }) => {
     const { t } = useTranslation()
     const { defaultValue, onInput, submit } = useNewTaskInput(inputKey, onAddTask, onFailedAway)
-    const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
         if (e.key === 'Enter' && e.currentTarget.value.trim()) {
             submit(e.currentTarget)
         } else if (e.key === 'Escape') {
@@ -91,9 +92,7 @@ const AddTaskInput: FC<AddTaskInputProps> = ({ inputKey, onAddTask, onDone, onFa
         }
     }
     return (
-        <input
-            className="form-control task-input"
-            type="text"
+        <NewTaskTextarea
             placeholder={t('new.task')}
             defaultValue={defaultValue}
             onInput={onInput}

@@ -1,4 +1,5 @@
 import { FormEvent, useCallback } from 'react'
+import { fitHeight } from './NewTaskTextarea'
 import { forgetUnsavedText, keepUnsavedText, sendingKey, unsavedText } from '../../redux/unsaved'
 
 /**
@@ -11,25 +12,29 @@ export const useNewTaskInput = (
     onAdd: (name: string) => Promise<boolean>,
     onFailedAway?: () => void
 ) => {
-    const onInput = useCallback((e: FormEvent<HTMLInputElement>) => {
+    const onInput = useCallback((e: FormEvent<HTMLTextAreaElement>) => {
         const value = e.currentTarget.value
         if (value.trim()) keepUnsavedText(key, value)
         else forgetUnsavedText(key)
     }, [key])
 
-    const submit = useCallback(async (input: HTMLInputElement) => {
+    const submit = useCallback(async (input: HTMLTextAreaElement) => {
         const name = input.value.trim()
         const sending = sendingKey(key)
         keepUnsavedText(sending, name)
         forgetUnsavedText(key)
         input.value = ''
+        fitHeight(input)
         const saved = await onAdd(name)
         forgetUnsavedText(sending)
         if (saved) return
         const typed = (input.isConnected ? input.value : unsavedText(key) ?? '').trim()
         const text = typed ? `${name} ${typed}` : name
         keepUnsavedText(key, text)
-        if (input.isConnected) input.value = text
+        if (input.isConnected) {
+            input.value = text
+            fitHeight(input)
+        }
         else onFailedAway?.()
     }, [key, onAdd, onFailedAway])
 

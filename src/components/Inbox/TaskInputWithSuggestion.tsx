@@ -4,6 +4,7 @@ import Icon from '../Icon'
 import React, { FC, KeyboardEvent, useCallback, useRef } from 'react'
 import { useRephraseTaskMutation } from '../../redux/api'
 import { newTaskKey } from '../../redux/unsaved'
+import { NewTaskTextarea } from '../common/NewTaskTextarea'
 import { useNewTaskInput } from '../common/useNewTaskInput'
 
 // With a mouse the input is focused at once, on a touch screen that would pop up the keyboard
@@ -16,7 +17,7 @@ interface TaskInputWithSuggestionProps {
 }
 
 const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, placeholder }) => {
-    const inputRef = useRef<HTMLInputElement>(null)
+    const inputRef = useRef<HTMLTextAreaElement>(null)
     const [gptSuggestions, setGptSuggestions] = React.useState<string[]>([])
     const [gptAsked, setGptAsked] = React.useState(false)
     const [gptIndex, setGptIndex] = React.useState(-1)
@@ -25,7 +26,7 @@ const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, p
     const gptEnabled = false
     const { defaultValue, onInput, submit } = useNewTaskInput(newTaskKey('inbox'), onSubmit)
 
-    const submitTask = useCallback((e: KeyboardEvent<HTMLInputElement>) => {
+    const submitTask = useCallback((e: KeyboardEvent<HTMLTextAreaElement>) => {
         if (e.key === 'Enter' && e.currentTarget.value.trim() !== '') {
             setGptAsked(false)
             setGptSuggestions([])
@@ -74,9 +75,7 @@ const TaskInputWithSuggestion: FC<TaskInputWithSuggestionProps> = ({ onSubmit, p
                 <button className="btn btn-outline-secondary" type="button" onClick={onGoBack}>
                     <Icon icon={faChevronLeft}/>
                 </button>}
-            <input
-                className="form-control task-input"
-                type="text"
+            <NewTaskTextarea
                 placeholder={placeholder}
                 defaultValue={defaultValue}
                 onInput={onInput}

@@ -57,3 +57,11 @@ test('the text being typed or sent comes back after a reload', () => {
 
     expect(screen.getAllByPlaceholderText('new.task')[1]).toHaveValue('Sent typed')
 })
+
+test('a pasted line break becomes a space, a task name is one line', () => {
+    addNewTask(() => new Promise(() => null))
+    const input = screen.getByPlaceholderText('new.task')
+    type(input, 'Call the bank\nabout the card')
+
+    expect(input).toHaveValue('Call the bank about the card')
+})

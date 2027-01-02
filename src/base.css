@@ -235,6 +235,13 @@ textarea.form-control {
     min-height: var(--ms-task-height);
 }
 
+/* One line of a new task is exactly as tall as a card, longer ones grow line by line */
+textarea.form-control.task-input {
+    padding-block: calc((var(--ms-task-height) - 1.5em) / 2);
+    overflow: hidden;
+    resize: none;
+}
+
 /* An input with buttons attached to its sides */
 .input-group {
     position: relative;

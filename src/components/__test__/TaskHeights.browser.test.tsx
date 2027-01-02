@@ -76,7 +76,21 @@ describe('Task card heights', () => {
             <DragDropContext onDragEnd={vi.fn()}><Day header="Today" tasks={[]}/></DragDropContext>
         </Provider>)
         fireEvent.click(screen.getByRole('button', { name: 'addTask' }))
-        expect(heights('input.form-control')).toEqual([ONE_LINE_CARD_HEIGHT, ONE_LINE_CARD_HEIGHT])
+        expect(heights('.task-input')).toEqual([ONE_LINE_CARD_HEIGHT, ONE_LINE_CARD_HEIGHT])
+    })
+
+    it('grows the new task input with the text and shrinks it back once the task is added', async () => {
+        render(<Provider store={store}>
+            <TaskInputWithSuggestion placeholder="new.task" onSubmit={() => Promise.resolve(true)}/>
+        </Provider>)
+        const input = screen.getByPlaceholderText('new.task')
+        fireEvent.input(input, { target: { value: 'A long thought that I want to read once more before I add it '.repeat(4) } })
+        const [grown] = heights('.task-input')
+        expect(grown).toBeGreaterThan(ONE_LINE_CARD_HEIGHT)
+        expect(input.scrollHeight).toBe(input.clientHeight)
+
+        fireEvent.keyDown(input, { key: 'Enter' })
+        expect(heights('.task-input')).toEqual([ONE_LINE_CARD_HEIGHT])
     })
 
     it('makes an empty day as tall as a day with one task', () => {
