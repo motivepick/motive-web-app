@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# One deployment at a time, so a slow build of an older commit cannot deploy over a newer one
+concurrency:
+  group: production
+  cancel-in-progress: false
+
 jobs:
   build:
 
