@@ -1,6 +1,5 @@
-import React, { FC, useCallback, useEffect } from 'react'
+import React, { FC, PropsWithChildren, useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Outlet } from 'react-router'
 import Navigation from './Navigation/Navigation'
 import Footer from './common/Footer'
 import { useFetchUserQuery } from '../redux/api'
@@ -14,7 +13,7 @@ import { API_URL } from '../config'
 
 const cachedUser = readCache()?.user
 
-const Root: FC = () => {
+const Root: FC<PropsWithChildren> = ({ children }) => {
     const handleSynchronize = useSync()
 
     const { data, isLoading, error } = useFetchUserQuery()
@@ -42,7 +41,7 @@ const Root: FC = () => {
             <div className="app-container">
                 {isLoading && !user ? <Spinner/> : <ProtectedRoute isAllowed={!!user} redirectPath="/login">
                     <Navigation isTemporaryUserLoggedIn={user?.temporary} onSynchronize={handleSynchronize} onLogout={handleLogout}/>
-                    <Outlet/>
+                    {children}
                     <Footer/>
                 </ProtectedRoute>}
             </div>

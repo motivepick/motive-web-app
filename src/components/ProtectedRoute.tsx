@@ -1,5 +1,5 @@
 import React, { FC, PropsWithChildren } from 'react'
-import { Navigate } from 'react-router'
+import { Redirect } from 'wouter'
 
 interface Props {
     isAllowed: boolean,
@@ -7,6 +7,6 @@ interface Props {
 }
 
 const ProtectedRoute: FC<PropsWithChildren<Props>> = ({ isAllowed, redirectPath, children }) =>
-    isAllowed ? <>{children}</> : <Navigate to={redirectPath} replace/>
+    isAllowed ? <>{children}</> : <Redirect to={redirectPath} replace/>
 
 export default ProtectedRoute

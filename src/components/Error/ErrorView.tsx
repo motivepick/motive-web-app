@@ -1,11 +1,13 @@
 import React, { FC } from 'react'
-import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
+import { Link } from 'wouter'
 import { useTranslation } from 'react-i18next'
 
-const ErrorView: FC = () => {
+interface Props {
+    notFound?: boolean
+}
+
+const ErrorView: FC<Props> = ({ notFound = false }) => {
     const { t } = useTranslation()
-    const error = useRouteError()
-    const notFound = isRouteErrorResponse(error) && error.status === 404
     return (
         <div className="app-container">
             <main className="page page-centered">

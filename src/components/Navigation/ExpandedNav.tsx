@@ -1,18 +1,18 @@
 import React, { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, useMatch } from 'react-router'
+import { Link, useRoute } from 'wouter'
 
 const ExpandedNav: React.FC = () => {
     const { t } = useTranslation()
     // The later and the closed tasks are a part of all tasks
-    const later = useMatch('/later')
-    const closed = useMatch('/closed')
+    const [later] = useRoute('/later')
+    const [closed] = useRoute('/closed')
     return <Fragment>
         <li>
-            <NavLink to="/" className={({ isActive }) => `nav-link ${isActive || later || closed ? 'active' : ''}`}>{t('allTasks')}</NavLink>
+            <Link to="/" className={active => `nav-link ${active || later || closed ? 'active' : ''}`}>{t('allTasks')}</Link>
         </li>
         <li>
-            <NavLink to="/schedule" className="nav-link">{t('schedule')}</NavLink>
+            <Link to="/schedule" className={active => `nav-link ${active ? 'active' : ''}`}>{t('schedule')}</Link>
         </li>
     </Fragment>
 }

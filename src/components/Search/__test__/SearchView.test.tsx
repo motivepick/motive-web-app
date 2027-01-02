@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import * as React from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { Provider } from 'react-redux'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { Route, Switch } from 'wouter'
 import { createStore } from '../../../redux/store'
 import { LocalTasks } from '../../../sync/localTasks'
 import { Tasks } from '../../../sync/tasks'
@@ -31,18 +31,19 @@ const renderSearch = async (query = '', state?: unknown) => {
             orderKey: 'a0', scheduleOrderKey: null, deleted: false
         }))
     })
-    const router = createMemoryRouter([
-        { path: '/', element: <p>The tasks</p> },
-        { path: '/search', element: <SearchView/> }
-    ], { initialEntries: ['/', { pathname: '/search', search: query && `?q=${query}`, state }], initialIndex: 1 })
+    window.history.replaceState(null, '', '/')
+    window.history.pushState(state ?? null, '', `/search${query && `?q=${query}`}`)
     render(
         <Provider store={createStore()}>
             <TasksProvider tasks={new Tasks(local)}>
-                <RouterProvider router={router}/>
+                <Switch>
+                    <Route path="/"><p>The tasks</p></Route>
+                    <Route path="/search"><SearchView/></Route>
+                </Switch>
             </TasksProvider>
         </Provider>
     )
-    return { router, local }
+    return { local }
 }
 
 const group = (list: string) => screen.getByTestId(`search-group-${list}`)
@@ -70,13 +71,13 @@ test('a task closed in the results goes to the closed ones', async () => {
 })
 
 test('Escape clears the query first and closes the search then', async () => {
-    const { router, local } = await renderSearch('milk', SEARCH_OPENED_IN_APP)
+    const { local } = await renderSearch('milk', SEARCH_OPENED_IN_APP)
     const input = await screen.findByRole('searchbox')
     await screen.findByText('milk')
 
     act(() => void fireEvent.keyDown(input, { key: 'Escape' }))
     expect(input).toHaveValue('')
-    expect(router.state.location.search).toBe('')
+    expect(window.location.search).toBe('')
     expect(screen.getByText('search.hint')).toBeInTheDocument()
 
     act(() => void fireEvent.keyDown(input, { key: 'Escape' }))
@@ -85,7 +86,7 @@ test('Escape clears the query first and closes the search then', async () => {
 })
 
 test('Escape works wherever the focus is, a cleared query gets the focus back', async () => {
-    const { router, local } = await renderSearch('milk', SEARCH_OPENED_IN_APP)
+    const { local } = await renderSearch('milk', SEARCH_OPENED_IN_APP)
     const input = await screen.findByRole('searchbox')
     await screen.findByText('milk')
     act(() => input.blur())
@@ -97,7 +98,7 @@ test('Escape works wherever the focus is, a cleared query gets the focus back', 
     act(() => input.blur())
     act(() => void fireEvent.keyDown(document.body, { key: 'Escape' }))
     expect(await screen.findByText('The tasks')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/')
+    expect(window.location.pathname).toBe('/')
     local.close()
 })
 

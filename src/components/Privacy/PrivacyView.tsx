@@ -1,5 +1,5 @@
 import React, { FC } from 'react'
-import { Link } from 'react-router'
+import { Link } from 'wouter'
 import { CONTACT_EMAIL } from '../../config'
 
 const PrivacyView: FC = () =>

@@ -1,5 +1,5 @@
 import React, { StrictMode, Suspense } from 'react'
-import { createBrowserRouter, RouterProvider } from 'react-router'
+import { Route, Switch } from 'wouter'
 import { Provider } from 'react-redux'
 import { createRoot } from 'react-dom/client'
 import './base.css'
@@ -24,51 +24,28 @@ import Fallback from './components/Fallback'
 import FeedbackView from './components/Feedback/FeedbackView'
 import SearchView from './components/Search/SearchView'
 import ErrorView from './components/Error/ErrorView'
+import ErrorBoundary from './components/Error/ErrorBoundary'
 
 const container = document.getElementById('root') as Element
 const root = createRoot(container)
 
-const router = createBrowserRouter([
-    {
-        path: '/',
-        element: <Root/>,
-        errorElement: <ErrorView/>,
-        children: [
-            {
-                path: '/',
-                element: <InboxView/>
-            },
-            {
-                path: '/later',
-                element: <InboxView/>
-            },
-            {
-                path: '/closed',
-                element: <InboxView/>
-            },
-            {
-                path: '/schedule',
-                element: <ScheduleView/>
-            },
-            {
-                path: '/search',
-                element: <SearchView/>
-            },
-            {
-                path: '/feedback',
-                element: <FeedbackView/>
-            }
-        ]
-    },
-    {
-        path: '/login',
-        element: <LoginView/>
-    },
-    {
-        path: '/privacy',
-        element: <PrivacyView/>
-    }
-])
+const Routes = () =>
+    <Switch>
+        <Route path="/login"><LoginView/></Route>
+        <Route path="/privacy"><PrivacyView/></Route>
+        {/* The pages inside the app, with the navigation */}
+        <Route path={/^\/(later|closed|schedule|search|feedback)?\/?$/}>
+            <Root>
+                <Switch>
+                    <Route path="/schedule"><ScheduleView/></Route>
+                    <Route path="/search"><SearchView/></Route>
+                    <Route path="/feedback"><FeedbackView/></Route>
+                    <Route><InboxView/></Route>
+                </Switch>
+            </Root>
+        </Route>
+        <Route><ErrorView notFound/></Route>
+    </Switch>
 
 const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
 setTheme(mediaQuery.matches ? 'dark' : 'light')
@@ -107,7 +84,9 @@ const start = async () => {
             <Provider store={store}>
                 <TasksProvider tasks={tasks} sync={sync}>
                     <Suspense fallback={<Fallback/>}>
-                        <RouterProvider router={router}/>
+                        <ErrorBoundary>
+                            <Routes/>
+                        </ErrorBoundary>
                     </Suspense>
                 </TasksProvider>
             </Provider>

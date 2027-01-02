@@ -2,7 +2,7 @@ import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons/faMagnifyin
 import { faCircleXmark } from '@fortawesome/free-solid-svg-icons/faCircleXmark'
 import React, { FC, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useLocation, useSearchParams } from 'wouter'
 import { DEFAULT_LIMIT } from '../../config'
 import { TASK_LIST_ID, TaskListType, UpdateTaskRequest } from '../../models/appModel'
 import { HighlightContext } from '../../search/Highlight'
@@ -99,8 +99,7 @@ const ResultGroup: FC<ResultGroupProps> = ({ list, tasks: found }) => {
 /** Finds any task on the device as the user types: the open ones, the later ones and the closed ones */
 const SearchView: FC = () => {
     const { t } = useTranslation()
-    const navigate = useNavigate()
-    const location = useLocation()
+    const [, navigate] = useLocation()
     const [params, setParams] = useSearchParams()
     const [query, setQuery] = useState(() => params.get('q') ?? '')
     // Typing stays instant with many tasks, the results catch up
@@ -113,13 +112,13 @@ const SearchView: FC = () => {
     const changeQuery = useCallback((value: string) => {
         setQuery(value)
         // In the address, so the back button and a reload keep it, but not a step of the history per letter
-        setParams(value ? { q: value } : {}, { replace: true, state: location.state })
-    }, [setParams, location.state])
+        setParams(value ? { q: value } : {}, { replace: true, state: window.history.state })
+    }, [setParams])
 
     const close = useCallback(() => {
-        if (location.state?.openedInApp) navigate(-1)
+        if (window.history.state?.openedInApp) window.history.back()
         else navigate('/')
-    }, [location.state, navigate])
+    }, [navigate])
 
     // Like in the search fields of the system, Escape clears the query first and closes the search then, wherever
     // the focus is. The window hears it last, so an Escape that closed an open card or the menu does nothing more

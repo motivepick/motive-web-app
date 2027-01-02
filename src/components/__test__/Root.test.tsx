@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import * as React from 'react'
 import { render, screen } from '@testing-library/react'
 import { Provider } from 'react-redux'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { Route, Switch } from 'wouter'
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (str: string) => str, i18n: { resolvedLanguage: 'en' } })
@@ -20,18 +20,17 @@ const renderApp = async (answer: () => Promise<Response>) => {
     const { LocalTasks } = await import('../../sync/localTasks')
     const { Tasks } = await import('../../sync/tasks')
     const { TasksProvider } = await import('../../sync/TasksContext')
-    const router = createMemoryRouter([
-        { path: '/', element: <Root/>, children: [{ path: '/', element: <p>The tasks</p> }] },
-        { path: '/login', element: <p>The login page</p> }
-    ])
+    window.history.replaceState(null, '', '/')
     render(
         <Provider store={createStore()}>
             <TasksProvider tasks={new Tasks(await LocalTasks.open(`test-${crypto.randomUUID()}`))}>
-                <RouterProvider router={router}/>
+                <Switch>
+                    <Route path="/login"><p>The login page</p></Route>
+                    <Route path="/"><Root><p>The tasks</p></Root></Route>
+                </Switch>
             </TasksProvider>
         </Provider>
     )
-    return router
 }
 
 afterEach(() => {
@@ -40,10 +39,10 @@ afterEach(() => {
 })
 
 test('offline the user from the last visit stays logged in', async () => {
-    const router = await renderApp(() => Promise.reject(new TypeError('Failed to fetch')))
+    await renderApp(() => Promise.reject(new TypeError('Failed to fetch')))
     await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
     await new Promise(resolve => setTimeout(resolve, 50))
-    expect(router.state.location.pathname).toBe('/')
+    expect(window.location.pathname).toBe('/')
     expect(screen.getByText('The tasks')).toBeInTheDocument()
 })
 

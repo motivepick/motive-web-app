@@ -1,5 +1,5 @@
 import React, { FC, useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { useMatch, useNavigate } from 'react-router'
+import { useLocation, useRoute } from 'wouter'
 import DroppableTaskListWithHeader from '../Schedule/DroppableTaskListWithHeader'
 import AddNewTask from './AddNewTask'
 import { extractDueDate } from '../../utils/extractDueDate'
@@ -20,9 +20,9 @@ import { useTaskList, useTasks, useTasksPulled } from '../../sync/TasksContext'
 const InboxView: FC = () => {
     const { t } = useTranslation()
     const showUndoToast = useUndoToast()
-    const navigate = useNavigate()
-    const closed = useMatch('/closed')
-    const later = useMatch('/later')
+    const [, navigate] = useLocation()
+    const [closed] = useRoute('/closed')
+    const [later] = useRoute('/later')
     const taskListId = closed ? TASK_LIST_ID.CLOSED : later ? TASK_LIST_ID.LATER : TASK_LIST_ID.INBOX
     const tasks = useTasks()
     const pulled = useTasksPulled()

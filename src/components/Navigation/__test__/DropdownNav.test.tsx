@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { Router } from 'wouter'
+import { memoryLocation } from 'wouter/memory-location'
 import DropdownNav from '../DropdownNav'
 
 vi.mock('react-i18next', () => ({
@@ -10,10 +11,10 @@ vi.mock('react-i18next', () => ({
 }))
 
 const renderMenu = (onSynchronize = vi.fn()) => render(
-    <MemoryRouter>
+    <Router hook={memoryLocation().hook}>
         <DropdownNav onSynchronize={onSynchronize} onLogout={vi.fn()}/>
         <button type="button">Outside</button>
-    </MemoryRouter>
+    </Router>
 )
 
 const toggle = () => screen.getByRole('button', { name: 'Menu' })

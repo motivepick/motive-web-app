@@ -1,7 +1,7 @@
 import { faGithub, faVk } from '@fortawesome/free-brands-svg-icons'
 import React, { FC, PropsWithChildren, useCallback, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link } from 'wouter'
 import { API_URL, CONTACT_EMAIL, GITHUB_AUTH_URL, GITHUB_REPOSITORY_URL, VK_AUTH_URL } from '../../config'
 import Icon from '../Icon'
 

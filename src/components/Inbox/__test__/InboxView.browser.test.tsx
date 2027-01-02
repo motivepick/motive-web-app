@@ -3,7 +3,8 @@ import '../../../index.css'
 import * as React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { Provider } from 'react-redux'
-import { MemoryRouter } from 'react-router'
+import { Router } from 'wouter'
+import { memoryLocation } from 'wouter/memory-location'
 import { createStore } from '../../../redux/store'
 import InboxView from '../InboxView'
 import { LocalTasks } from '../../../sync/localTasks'
@@ -34,9 +35,9 @@ const renderInbox = async (total: number) => {
     render(
         <Provider store={createStore()}>
             <TasksProvider tasks={new Tasks(local)}>
-                <MemoryRouter>
+                <Router hook={memoryLocation().hook}>
                     <InboxView/>
-                </MemoryRouter>
+                </Router>
             </TasksProvider>
         </Provider>
     )
