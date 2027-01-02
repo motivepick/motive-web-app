@@ -2,7 +2,8 @@
 
 Milestone is a TODO list made of four parts: this web app, the
 [back end](https://github.com/motivepick/milestone-back-end), the
-[iOS app](https://github.com/motivepick/milestone-ios-app) and an MCP server. The owner uses it every day.
+[iOS app](https://github.com/motivepick/milestone-ios-app) and the
+[MCP server](https://github.com/motivepick/milestone-mcp-server) for agents. The owner uses it every day.
 
 ## Priorities
 
