@@ -334,4 +334,5 @@ const Task: FC<Props> = props => {
     )
 }
 
-export default Task
+// A long list shows more tasks a part at a time, the tasks already shown are not rendered again
+export default React.memo(Task)

@@ -52,14 +52,20 @@ const InboxView: FC = () => {
         tasks.delete(id)
     }, [tasks])
 
+    // Read through a ref, so a change of the list does not make a new handler and render every task again
+    const allTasksNow = useRef(allTasks)
+    useLayoutEffect(() => {
+        allTasksNow.current = allTasks
+    })
+
     // Between the inbox and the later tasks, the task goes on top of the other list and comes back to its place on undo
     const moveToOtherList = useCallback((id: string) => {
         const from = taskListId
         const to = from === TASK_LIST_ID.INBOX ? TASK_LIST_ID.LATER : TASK_LIST_ID.INBOX
-        const index = allTasks.findIndex(it => it.id === id)
+        const index = allTasksNow.current.findIndex(it => it.id === id)
         tasks.moveTo(id, to)
         showUndoToast(t(to === TASK_LIST_ID.LATER ? 'movedToLater' : 'movedToTasks'), () => tasks.moveTo(id, from, Math.max(index, 0)))
-    }, [taskListId, allTasks, tasks, showUndoToast])
+    }, [taskListId, tasks, showUndoToast])
 
     const updateTask = useCallback((id: string, request: UpdateTaskRequest) => tasks.update(id, request), [tasks])
 
@@ -128,7 +134,8 @@ const InboxView: FC = () => {
                         moveLabel={t(taskListId === TASK_LIST_ID.LATER ? 'task.backToTasks' : 'task.later')}
                     />
                     </OverDayProvider>}
-                {hasMore && <div ref={listEnd}>
+                {/* Not an anchor of the scroll: the browser would keep it in view as the next part is shown above, which shows more again and again */}
+                {hasMore && <div ref={listEnd} style={{ overflowAnchor: 'none' }}>
                     <button type="button" className="btn btn-outline-secondary w-100" onClick={showMore}>{t('showMore')}</button>
                 </div>}
                 <DayStrip visible={dragging} activeDay={dayStripHover.day} scrollDown={dayStripHover.scrollDown}/>
