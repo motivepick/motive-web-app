@@ -11,24 +11,42 @@ const NUMBER_OF_DAYS = 7
 // Extra room around the strip where auto-scroll stops, so the page does not move while the user aims at a day
 const STRIP_MARGIN_PX = 32
 
-interface DayStripHover {
+// The part of the window at the bottom where the library scrolls the page down, its default
+const SCROLL_DOWN_ZONE = .25
+
+// The library scrolls on the same move that enters its zone, before the new options apply, so the zone is caught earlier
+const SCROLL_DOWN_ZONE_LEAD_PX = 32
+
+// Above the strip the page scrolls down only after the pointer stays there this long, not on the way to a day
+export const SCROLL_DOWN_DELAY_MS = 500
+
+type Zone = 'strip' | 'scrollDown' | 'elsewhere'
+
+interface Pointer {
     day: string | null
-    nearStrip: boolean
+    zone: Zone
 }
 
-const NO_HOVER: DayStripHover = { day: null, nearStrip: false }
+interface DayStripHover {
+    day: string | null
+    autoScroll: boolean
+}
+
+const NOWHERE: Pointer = { day: null, zone: 'elsewhere' }
+
+const NO_HOVER: DayStripHover = { day: null, autoScroll: true }
 
 const nextDays = (today: string): DateTime[] => {
     const start = DateTime.fromISO(today)
     return Array.from({ length: NUMBER_OF_DAYS }, (_, i) => start.plus({ days: i }))
 }
 
-const findHover = (x: number, y: number): DayStripHover => {
+const findPointer = (x: number, y: number): Pointer => {
     const strip = document.querySelector<HTMLElement>('.day-strip')
-    if (!strip) return NO_HOVER
+    if (!strip) return NOWHERE
     const rect = strip.getBoundingClientRect()
-    const nearStrip = y >= rect.top - STRIP_MARGIN_PX
-    if (y < rect.top || x < rect.left || x > rect.right) return { day: null, nearStrip }
+    const zone: Zone = y >= rect.top - STRIP_MARGIN_PX ? 'strip' : y >= window.innerHeight * (1 - SCROLL_DOWN_ZONE) - SCROLL_DOWN_ZONE_LEAD_PX ? 'scrollDown' : 'elsewhere'
+    if (y < rect.top || x < rect.left || x > rect.right) return { day: null, zone }
     // Inside the strip the closest day wins, so the gaps between days are not dead zones
     let day: string | null = null
     let distance = Infinity
@@ -40,7 +58,7 @@ const findHover = (x: number, y: number): DayStripHover => {
             day = element.dataset.day ?? null
         }
     })
-    return { day, nearStrip }
+    return { day, zone }
 }
 
 /**
@@ -48,26 +66,44 @@ const findHover = (x: number, y: number): DayStripHover => {
  * so the strip tracks the pointer itself and the drop is resolved in onDragEnd.
  */
 export const useDayStripHover = (dragging: boolean): DayStripHover => {
-    const [hover, setHover] = useState<DayStripHover>(NO_HOVER)
+    const [pointer, setPointer] = useState<Pointer>(NOWHERE)
+    const [held, setHeld] = useState(false)
 
     useEffect(() => {
         if (!dragging) return
+        let timer = 0
+        let zone: Zone = 'elsewhere'
         const update = (x: number, y: number) => {
-            const next = findHover(x, y)
-            setHover(current => current.day === next.day && current.nearStrip === next.nearStrip ? current : next)
+            const next = findPointer(x, y)
+            if (next.zone !== zone) {
+                zone = next.zone
+                window.clearTimeout(timer)
+                setHeld(false)
+                if (zone === 'scrollDown') timer = window.setTimeout(() => setHeld(true), SCROLL_DOWN_DELAY_MS)
+            }
+            setPointer(current => current.day === next.day && current.zone === next.zone ? current : next)
         }
         const onMouseMove = (e: MouseEvent) => update(e.clientX, e.clientY)
         const onTouchMove = (e: TouchEvent) => e.touches.length > 0 && update(e.touches[0].clientX, e.touches[0].clientY)
         window.addEventListener('mousemove', onMouseMove, { capture: true, passive: true })
         window.addEventListener('touchmove', onTouchMove, { capture: true, passive: true })
         return () => {
+            window.clearTimeout(timer)
             window.removeEventListener('mousemove', onMouseMove, { capture: true })
             window.removeEventListener('touchmove', onTouchMove, { capture: true })
-            setHover(NO_HOVER)
+            setPointer(NOWHERE)
+            setHeld(false)
         }
     }, [dragging])
 
-    return dragging ? hover : NO_HOVER
+    const scrollingDown = dragging && pointer.zone === 'scrollDown' && held
+
+    // The library scrolls on a move, and a held pointer does not move: a nudge starts the scroll that goes on by itself
+    useEffect(() => {
+        if (scrollingDown) window.scrollBy(0, 1)
+    }, [scrollingDown])
+
+    return dragging ? { day: pointer.day, autoScroll: pointer.zone === 'elsewhere' || scrollingDown } : NO_HOVER
 }
 
 const OverDayContext = createContext(false)

@@ -113,7 +113,7 @@ const InboxView: FC = () => {
             {pulled || allTasks.length > 0 ? <DragDropContext
                 onDragStart={() => setDragging(taskListId === TASK_LIST_ID.INBOX)}
                 onDragEnd={updateTaskPositionIndex}
-                autoScrollerOptions={{ disabled: dayStripHover.nearStrip }}
+                autoScrollerOptions={{ disabled: !dayStripHover.autoScroll }}
             >
                 {allTasks.length === 0 && <NoTasksImage/>}
                 {taskListTasks.length > 0 &&
