@@ -49,9 +49,13 @@ test('a long list shows the next tasks as the user scrolls to its end', async ()
     const local = await renderInbox(TOTAL)
     expect(screen.queryByText(`Task ${TOTAL}`)).toBeNull()
     const scrollToEnd = setInterval(() => window.scrollTo(0, document.body.scrollHeight), 50)
-    await screen.findByText(`Task ${TOTAL}`, undefined, { timeout: 5000 })
-    clearInterval(scrollToEnd)
-    local.close()
+    try {
+        await screen.findByText(`Task ${TOTAL}`, undefined, { timeout: 5000 })
+    } finally {
+        // Also on a failure, otherwise the next test scrolls
+        clearInterval(scrollToEnd)
+        local.close()
+    }
 })
 
 test('the page stays still while a task is dragged to a day, and scrolls down when the task is held above the days', async () => {

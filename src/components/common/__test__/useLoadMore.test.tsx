@@ -9,14 +9,19 @@ const List = ({ hasMore = true, shown = 40, showMore }: Props) => {
     return <div ref={end} data-testid="end"/>
 }
 
+const FAR = 10 * window.innerHeight
+
 let reportEndInView: (inView: boolean) => void
 let endTop: number
 
 beforeEach(() => {
-    endTop = 0
+    endTop = FAR
     vi.stubGlobal('IntersectionObserver', class {
         constructor(callback: IntersectionObserverCallback) {
-            reportEndInView = isIntersecting => act(() => callback([{ isIntersecting } as IntersectionObserverEntry], this as never))
+            reportEndInView = isIntersecting => {
+                endTop = isIntersecting ? 0 : FAR
+                act(() => callback([{ isIntersecting } as IntersectionObserverEntry], this as never))
+            }
         }
         observe() {}
         disconnect() {}
@@ -55,10 +60,23 @@ test('does not show more if the part shown pushed the end of the list away', () 
     const { rerender } = render(<List showMore={showMore}/>)
     reportEndInView(true)
 
-    endTop = 10 * window.innerHeight
+    endTop = FAR
     rerender(<List shown={80} showMore={showMore}/>)
 
     expect(showMore).toHaveBeenCalledTimes(1)
+})
+
+test('shows more when the end comes back before the observer saw it leave', () => {
+    const showMore = vi.fn()
+    const { rerender } = render(<List showMore={showMore}/>)
+    reportEndInView(true)
+    endTop = FAR
+    rerender(<List shown={80} showMore={showMore}/>)
+
+    // A new observation after the part, as a browser reports where the element is when it starts to observe it
+    reportEndInView(true)
+
+    expect(showMore).toHaveBeenCalledTimes(2)
 })
 
 test('does not show past the end', () => {
